@@ -3,7 +3,14 @@ title: "The Third Eye: sensor-switch-aware wildfire trend auditing (MODIS Aqua t
 message: "If you use this software or benchmark, please cite it as below."
 type: software
 authors:
-  - name: "Parallax Zero team"
+  - family-names: "Hamri"
+    given-names: "Yassir"
+  - family-names: "Achbout"
+    given-names: "Fatima"
+  - family-names: "Alyassoul"
+    given-names: "Siham"
+  - family-names: "Mazgout"
+    given-names: "Rim"
 version: "1.0.0"
 date-released: 2026-12-07
 license: MIT

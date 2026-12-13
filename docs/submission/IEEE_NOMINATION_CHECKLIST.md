@@ -11,6 +11,12 @@ Check the [live IEEE award page](https://www.computer.org/volunteering/awards/ai
 ## Draft 25-Word Award Citation
 > "For developing interpretable AI that helps analysts assess historical fire trends across satellite changes and identify comparisons with insufficient observational evidence."
 
+Run `python docs/submission/check_submission_readiness.py` for IEEE document checks. The [historical NASA validator](check_nasa_readiness.py) checks the original 30-second format separately.
+
+- [x] [Student authors and mentor](../TEAM.md) listed separately. Verify each student’s role and learning outcome before filing.
+- [x] [Recruitment status](PILOT_STUDY_PROTOCOL.md) recorded. Invitations sent, no feedback received as of 13 December 2026.
+- [ ] Open the public demo routes in a fresh browser, confirm the uploaded film meets the portal limits and record the final commit after both CI jobs pass.
+
 ## Evidence to collect privately
 
 - [ ] For each student, confirm enrollment or graduation date, project dates, individual contribution and a supporting commit or deliverable. Record mentor contributions separately.
@@ -23,8 +29,8 @@ Check the [live IEEE award page](https://www.computer.org/volunteering/awards/ai
 - [ ] **Second endorsement letter** (faculty / supervisor attesting original student contributions and evaluation rigor).
 - [ ] **Practitioner briefing pilot run** (aim for **8 practitioners**, 4 minimum floor, using `/pilot` + `docs/submission/PILOT_STUDY_PROTOCOL.md` + post-pilot 2-sentence blind-reviewable briefing exercise; aggregate with `python benchmark/aggregate_pilot_results.py`).
 - [ ] **External 10-minute independent reproduction check** (follow `docs/submission/REPRODUCTION_AUDIT_GUIDE.md` and record verifier log).
-- [ ] **4-minute video recording** (California July 2024 1-minute opening -> BC Sep 2022 supported counterexample -> Risk-Coverage & Equal-Budget proof -> Blind Pilot; script in `docs/submission/DEMO_SCRIPT.md`).
-- [ ] **Final nominee roster & role attribution** (max 4 student nominees + 2 mentors).
+- [ ] **Verify the existing 4:58 video against portal requirements**. The [four-minute script](DEMO_SCRIPT.md) is an alternate cut.
+- [ ] **Confirm final nominee roster & role attribution** (max 4 student nominees + 2 mentors).
 
 ## Priority 2 — Technical & Product Deliverables (Completed)
 - [x] **1-Minute California July 2024 Sentence Challenge opening** in `/mission?view=case` (proposed sentence vs. defensible report sentence, 3-click matched-date replay proving `59.3%` date shift, 1-click Evidence Brief `.md` export, plus BC Sep 2022 supported counterexample and BC Nov 2022 honest failure).

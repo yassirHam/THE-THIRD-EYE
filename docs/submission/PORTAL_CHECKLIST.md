@@ -7,7 +7,7 @@ Official cutoff: **Sunday November 15, 11:59 PM local time**, minute precision, 
 extra seconds ([deadline capture](../../challenge/CHALLENGE_CAPTURE.md#2-deadline-and-cutoff-precision)).
 After 22:00, only portal verification and critical corrections are allowed.
 
-Run `python docs/submission/check_submission_readiness.py` before each section sign-off.
+Run `python docs/submission/check_nasa_readiness.py` before each section sign-off.
 
 ## A. Before Sunday 20:00
 

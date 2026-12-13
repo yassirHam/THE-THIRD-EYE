@@ -128,6 +128,8 @@ const A11Y_ROUTES = ['/?arrival=0', '/story/two-eyes', '/mission?view=case&mode=
 for (const r of A11Y_ROUTES) {
   await page.goto(BASE + r, { waitUntil: 'domcontentloaded' })
   await page.waitForTimeout(3500)
+  // Slow runners may still be opening the loading screen at 3.5 seconds.
+  await page.locator('.loader').waitFor({ state: 'hidden', timeout: 30000 })
   const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).exclude('.leaflet-container').analyze()
   const bad = res.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
   if (bad.length) fail(`axe ${r}: ${bad.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`).join('; ')}`)

@@ -57,3 +57,30 @@ def test_case_and_transfer_limits():
     assert all("/" not in name and "\\" not in name for name in report["source_sha256"])
     for base in ("frontend/public/artifacts", "artifact_pipeline/build/bundle"):
         assert load(f"{base}/ieee_benchmark/regional_transfer_top_end.json") == report
+
+
+def test_appendix_matches_city_and_year_evidence():
+    from benchmark.year_block_sensitivity import estimate
+
+    appendix = (ROOT / "docs/SCIENTIFIC_APPENDIX.md").read_text(encoding="utf-8")
+    city = load("frontend/public/artifacts/global_cities/global_cities_summary.json")["method_comparison_summary"]
+    counts = city["lowest_mae_winner_counts"]
+    assert f"Across {city['n_calibrated_cities_scored']} locally calibrated boxes" in appendix
+    assert f"raw VIIRS had the lowest MAE in {counts['raw_handover']}" in appendix
+    assert f"single-factor calibration in {counts['stage_a_point']}" in appendix
+    assert f"seasonal ratio in {counts['seasonal_ratio']} and Residual AI in {counts['residual_ai']}" in appendix
+    result = estimate()
+    assert result["year_resamples"] == 256
+    assert f"{result['paired_mae_reduction']:.6f}" in appendix
+    low, high = result["central_95_percent"]
+    assert f"{low:+.6f} to {high:+.6f}".replace("-", "−") in appendix
+    assert f"{result['omit_year'][2022]:.6f}".replace("-", "−") in appendix
+
+
+def test_stage_a_decisions():
+    counts = load("benchmark/reproduced_eval_summary.json")["baseline_d_stage_a_finite_audit"]["confusion_breakdown"]
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    correct = counts["correct_directional"]
+    wrong = counts["opposite_direction_reversals"]
+    assert f"answered `{correct + wrong}` of 48 decisive cases, with **{correct} correct directions**" in readme
+    assert f"`{wrong}` opposite reversal" in readme

@@ -63,7 +63,8 @@ export default function Loader({ onDone }: { onDone?: () => void }) {
     const tl = gsap.timeline({ delay: 0.35, onComplete: finish })
     tl.to(lid, { h: 46, duration: 0.5, ease: 'power2.out', onUpdate: () => shapes.forEach((p) => p.setAttribute('d', almond(lid.h))) }, 0)
       .to(el.querySelector('.loader__dial'), { rotate: 30, scale: 1.25, autoAlpha: 0, duration: 0.9, ease: 'power2.in', transformOrigin: '50% 50%' }, 0.25)
-      .to(el.querySelectorAll('.loader__text, .loader__meta'), { autoAlpha: 0, y: 8, duration: 0.45, ease: 'power2.in' }, 0.25)
+      .to(el.querySelectorAll('.loader__text, .loader__meta'), { y: 8, duration: 0.45, ease: 'power2.in' }, 0.25)
+      .set(el.querySelectorAll('.loader__text, .loader__meta'), { autoAlpha: 0 }, 0.7)
       .to(el.querySelector('.loader__lid--top'), { yPercent: -100, duration: 1.1, ease: 'expo.inOut' }, 0.75)
       .to(el.querySelector('.loader__lid--bot'), { yPercent: 100, duration: 1.1, ease: 'expo.inOut' }, 0.75)
     return () => { tl.kill() }

@@ -1,5 +1,10 @@
 # Practitioner Briefing Pilot Study Protocol (THE THIRD EYE — v4 Calibrated Comparator)
 
+## Recruitment update · 13 December 2026
+
+The team sent invitations to researchers and reported **no feedback received** as of this date. The invitation count is unconfirmed. We have no participant outcomes to report. Invitations alone establish neither adoption nor an improvement in briefing decisions. Keep contact details, correspondence and individual exports private.
+
+
 Purpose: Measure whether an analyst using **THE THIRD EYE** writes a more defensible seasonal fire briefing than an analyst using a **competent conventional calibrated calendar** (`a_H` single-factor correction + target-month sensor file counts), without excessive unnecessary abstentions.
 
 ## 1. Blind Trial Interface (`/pilot`)

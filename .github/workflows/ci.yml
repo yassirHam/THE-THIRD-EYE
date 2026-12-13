@@ -15,6 +15,7 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m pip check
       - run: python -m pytest -q
+      - run: python docs/submission/check_submission_readiness.py
       - name: Reproduce the open benchmark (fails if any number changes)
         run: python benchmark/run_benchmark.py --check
       - name: Verify risk-coverage results and published holdout citation
