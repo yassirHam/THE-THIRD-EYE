@@ -39,7 +39,7 @@ The report includes all three standard masks and adds the first qualifying local
 
 ## Recorded Top End qualification result (`AU-TOP-END-SAVANNA-V1`)
 
-All seven NASA LP DAAC daily exports (`2016–2018` and `2022–2025`, `lp_daac_granules` route, 42,048 native 1 km cells) passed protocol SHA-256 verification (`9ec4c906dd8014b74626e1af699ba7a072eb54dbdcc8624f6b46ac6ba339f35e`) and daily accounting checks. Under the frozen `tte-regional-transfer-v1` gate, the region returned **`insufficient_overlap`** and test scores remain closed:
+All seven NASA LP DAAC daily exports (`2016–2018` and `2022–2025`, `lp_daac_granules` route, 42,048 native 1 km cells) passed protocol SHA-256 verification (`benchmark/regional_transfer_protocol.json` `9ec4c906dd8014b74626e1af699ba7a072eb54dbdcc8624f6b46ac6ba339f35e`) and daily accounting checks. Under the frozen `tte-regional-transfer-v1` gate, the region returned **`insufficient_overlap`** and test scores remain closed:
 
 - **Eligible evaluation months**: **22 / 48** across all four evaluation years (`2022–2025`), two months below the preregistered minimum of **24**.
 - **Complete paired training weeks**: `2016: 50`, `2017: 50`, `2018: 48` (all above the 26-week minimum).

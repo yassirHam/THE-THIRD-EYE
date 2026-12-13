@@ -9,13 +9,17 @@
 **Team Parallax Zero** · NASA Space Apps Challenge 2026 (MODIS and VIIRS hot spots) · IEEE CS AI Rising Stars submission
 
 When NASA's fire record moves from MODIS Aqua to VIIRS, charts can jump up or down even when the fires did not change.
-The Third Eye tells you which trends survive the switch, and stays silent when the data cannot prove it.
+The Third Eye estimates a comparable fire-detection rate and flags comparisons too uncertain to publish.
+
+**What the AI adds.** Across 46 eligible holdout months, the learned correction reduced mean absolute rate error by 10.3%. It issued 25 correct directional claims. The same decision rule without the correction issued 26. Neither issued an incorrect or unsupported claim in this sample.
+
+[Read the one-page results](docs/submission/ONE_PAGE_RESULTS.md) · [Reproduce the public numbers](docs/submission/REPRODUCTION_AUDIT_GUIDE.md)
 
 ## Quick start (3 commands)
 
 ```bash
 pip install -r requirements.txt                 # Python 3.11
-python -m pytest -q                             # 1,340 tests
+python -m pytest -q                             # includes jury summary checks
 python benchmark/run_benchmark.py --check       # reproduces every open-benchmark number; changes no file
 ```
 
@@ -125,5 +129,5 @@ cd frontend && npm install && npm run dev
 
 - **Sealed `2020–2021` Holdout Notebook (~15 min in Colab)**: Open [THE_THIRD_EYE_Sealed_2020_2021_Holdout_Colab.ipynb](notebooks/THE_THIRD_EYE_Sealed_2020_2021_Holdout_Colab.ipynb) to extract NASA `MYD14A1.061` + `VNP14A1.002` strictly for `2020–2021` across the 7 CA/BC tiles, save `sealed_daily_CA_BC_2020_2021.parquet` to Google Drive, and execute `eval/run_eval.py` one-shot.
 - **Global Expansion (Google Colab)**: Open [THE_THIRD_EYE_Global_NASA_Colab.ipynb](notebooks/THE_THIRD_EYE_Global_NASA_Colab.ipynb) in Colab to extract NASA `MYD14A1.061` + `VNP14A1.002` for any city or country, enforce `D <= O` and `2020–2021` sealed quarantine, calibrate local Stage A / Seasonal / Residual AI models, and export a SHA-256 verified bundle for the Global Map.
-- **Registered Top End savanna transfer pilot**: Follow the [regional transfer protocol](docs/submission/REGIONAL_TRANSFER_PROTOCOL.md) to export with NASA Earthdata or Earth Engine and score the first new region.
+- **Registered Top End savanna transfer pilot**: Only 22 of 48 months qualified against a minimum of 24. We withheld scores for this Australian region. [Qualification record](docs/submission/REGIONAL_TRANSFER_PROTOCOL.md).
 - Full documentation: [ONE_PAGE_RESULTS.md](docs/submission/ONE_PAGE_RESULTS.md) · [PILOT_STUDY_PROTOCOL.md](docs/submission/PILOT_STUDY_PROTOCOL.md) · [DEMO_SCRIPT.md](docs/submission/DEMO_SCRIPT.md) · [IEEE_NOMINATION_CHECKLIST.md](docs/submission/IEEE_NOMINATION_CHECKLIST.md).

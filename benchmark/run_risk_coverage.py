@@ -12,6 +12,7 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -24,6 +25,9 @@ from science.methods.risk_coverage import compute_risk_coverage_audit
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Compare all published copies without writing")
+    args = parser.parse_args()
     bench_dir = ROOT / "benchmark"
     cases = json.loads((bench_dir / "cases_open_dev_applicability.json").read_text(encoding="utf-8"))
     residual_model = json.loads((bench_dir / "residual_model.json").read_text(encoding="utf-8"))
@@ -51,11 +55,22 @@ def main() -> int:
 
     # Also embed read-only citation of the frozen sealed 2020–2021 one-shot holdout
     sealed_path = ROOT / "eval" / "sealed_2020_2021" / "eval_summary_sealed_2020_2021_primary.json"
+    if args.check and not sealed_path.is_file():
+        print(f"Missing published holdout summary: {sealed_path}", file=sys.stderr)
+        return 1
     if sealed_path.exists():
         sealed = json.loads(sealed_path.read_text(encoding="utf-8"))
+        ai = sealed["baseline_e_residual_ai"]
+        confusion = ai["confusion_breakdown"]
+        ablation = sealed["baseline_e_residual_ablation"]
+        improvement = 100 * (1 - ai["all_predictions_rate_error"]["mae"]
+                             / ablation["all_predictions_rate_error"]["mae"])
         result["frozen_sealed_2020_2021_citation"] = {
-            "n_eligible_months": 46,
-            "n_decisive_months": 31,
+            "n_eligible_months": confusion["n_total"],
+            "n_decisive_months": (
+                confusion["correct_directional"] + confusion["opposite_direction_reversals"]
+                + confusion["missed_changes"] + confusion["abstentions_on_decisive_ref"]
+            ),
             "residual_ai": {
                 "correct_directional": sealed["baseline_e_residual_ai"]["confusion_breakdown"]["correct_directional"],
                 "unsupported_claims": sealed["baseline_e_residual_ai"]["confusion_breakdown"]["unsupported_directional_claims"],
@@ -73,7 +88,7 @@ def main() -> int:
                 "unsupported_claims": sealed["baseline_d_stage_a_finite_audit"]["confusion_breakdown"]["unsupported_directional_claims"],
                 "all_46_mae": sealed["baseline_d_stage_a_finite_audit"]["all_predictions_rate_error"]["mae"],
             },
-            "mae_improvement_vs_ablation_pct": 10.3,
+            "mae_improvement_vs_ablation_pct": round(improvement, 1),
         }
 
     payload = json.dumps(result, indent=2) + "\n"
@@ -82,9 +97,17 @@ def main() -> int:
         ROOT / "artifact_pipeline" / "build" / "bundle" / "ieee_benchmark" / "risk_coverage_results.json",
         ROOT / "frontend" / "public" / "artifacts" / "ieee_benchmark" / "risk_coverage_results.json",
     ]
-    for p in out_paths:
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(payload, encoding="utf-8")
+    if args.check:
+        stale = [p for p in out_paths if not p.is_file() or p.read_text(encoding="utf-8") != payload]
+        if stale:
+            for p in stale:
+                print(f"Missing or stale: {p.relative_to(ROOT)}", file=sys.stderr)
+            return 1
+        print("All three risk-coverage reports match.")
+    else:
+        for p in out_paths:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(payload, encoding="utf-8")
 
     print("=== Risk-Coverage Frontier (72 Open Paired-Eligible Months) ===")
     print("Zero-error max claims:", result["zero_error_max_claims"])

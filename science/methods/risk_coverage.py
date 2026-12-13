@@ -293,14 +293,12 @@ def compute_risk_coverage_audit(
         else ""
     )
     summary_finding = (
-        f"On the 72 open paired-eligible months at zero incorrect/unsupported claims, "
+        f"On the {len(records)} open paired-eligible months at zero incorrect/unsupported claims, "
         f"Residual AI reaches {ai_zero} directional claims vs {ah_zero} with the learned residual removed "
         f"(single-factor a_H under the identical OOF gate){seas_clause}, and thresholded raw handover reaches {raw_zero} "
         f"(AURC over 10–48 claims: Residual AI={aurc_scores['residual_ai']}, "
         f"a_H ablation={aurc_scores['ablation_a_h_gated']}, raw={aurc_scores['raw_handover_gated']}). "
-        f"Because simple thresholded baselines match or slightly edge open-sweep zero-error count (42 vs 41), "
-        f"the clearest evidence that the learned residual earns its complexity is the -10.3% lower continuous "
-        f"rate-estimation error on the frozen sealed 2020–2021 holdout (MAE 0.01910 vs 0.02128)."
+        "These maxima use thresholds selected on the open data. They do not estimate performance on new months."
     )
 
     return {

@@ -1,6 +1,6 @@
-# 10-Minute Independent Reproduction Audit Guide (THE THIRD EYE)
+# Independent Reproduction Audit Guide (THE THIRD EYE)
 
-Designed for an external reviewer outside the development team starting from a clean checkout. No NASA Earthdata credentials or raw downloads are required to reproduce the public benchmark, Risk–Coverage Frontier, California July 2024 `59.3%` matched-date proof, or sealed `2020–2021` summary hashes.
+Designed for an external reviewer outside the development team starting from a clean checkout. No NASA Earthdata credentials or raw downloads are required to reproduce the public benchmark, Risk–Coverage Frontier, California July 2024 `59.3%` matched-date proof, or inspect the published holdout summaries. The raw holdout is offline. The manifest records hashes of those offline inputs, so this audit cannot verify them or rerun the holdout.
 
 ---
 
@@ -10,12 +10,14 @@ git clone https://github.com/yassirHam/THE-THIRD-EYE-NASA-APPS-CHALLENGE.git
 cd THE-THIRD-EYE-NASA-APPS-CHALLENGE
 git checkout ieee/submission
 git rev-parse --short HEAD
-python -m pip install numpy pytest  # optional: pyarrow pandas only for local daily-parquet scripts
+python --version  # use Python 3.11 in a fresh environment
+python -m pip install -r requirements.txt
+python -m pip check
 ```
 
 ## Step 2 — Reproduce the 72-Month Public Open Benchmark (2 min)
 ```bash
-python benchmark/run_benchmark.py --split eligible_paired_2022_2025
+python benchmark/run_benchmark.py --check
 ```
 Expected verified metrics on `benchmark/reproduced_eval_summary.json`:
 - `baseline_a_raw_handover`: MAE `0.02450`, `5` missed changes, `3` unsupported claims
@@ -24,7 +26,7 @@ Expected verified metrics on `benchmark/reproduced_eval_summary.json`:
 
 ## Step 3 — Reproduce the Risk–Coverage Frontier (1 min)
 ```bash
-python benchmark/run_risk_coverage.py
+python benchmark/run_risk_coverage.py --check
 ```
 Expected verified metrics on `benchmark/risk_coverage_results.json`:
 - Zero-error maximum directional claims (72 open paired-eligible months): Seasonal competitor `42`, Margin-gated raw handover `42`, Residual AI `41`, `a_H` ablation `40` (under the identical OOF error gate)
@@ -39,11 +41,11 @@ Confirm:
 - `view_1_available_days.aqua_rate`: `0.3022`, `view_2_matched_dates_fixed_aqua.aqua_matched_rate`: `0.2093`
 - `view_2_matched_dates_fixed_aqua.share_of_total_gap_percent`: `59.3`
 
-## Step 5 — Verify Sealed `2020–2021` One-Shot Holdout Integrity & Unit Tests (3 min)
+## Step 5 — Run Unit Tests and Inspect the Holdout Citation (3 min)
 ```bash
-python -m pytest eval/test_eval_harness.py tests/test_risk_coverage_and_equal_budget.py tests/test_aggregate_pilot_results.py -v
+python -m pytest tests/test_ieee_summary.py eval/test_eval_harness.py tests/test_risk_coverage_and_equal_budget.py tests/test_aggregate_pilot_results.py -v
 ```
-Verify frozen sealed summary files without touching or re-tuning on `2020–2021`:
+Step 3 recomputes the improvement from published summary MAEs and compares all three copies of the report. Inspect the source records below.
 - `eval/sealed_2020_2021/sealed_manifest.json` (`n_cases_scored: 46`, `cases_sha256: 775d4f32682ece33...`, `daily_parquet_sha256: e1847dedac7af3ef...`)
 - `eval/sealed_2020_2021/eval_summary_sealed_2020_2021_primary.json` (`baseline_e_residual_ai` all-46 MAE `0.01910` vs. `0.02128` for `a_H` and ablation = `-10.3%`; `25/31` vs `26/31` decisive correct, `0` unsupported for both)
 
@@ -51,15 +53,15 @@ Verify frozen sealed summary files without touching or re-tuning on `2020–2021
 
 ---
 
-## Independent Verifier Log (Record & Attach to IEEE Nomination)
+## Independent Verifier Log (Complete only after independent review)
 
 | Field | Recorded Value |
 |---|---|
-| External verifier name & affiliation | _[Fill]_ |
-| Date & OS / Python version | _[Fill]_ |
-| Git commit checked out | _[Fill]_ |
+| External verifier name & affiliation |  |
+| Date & OS / Python version |  |
+| Git commit checked out |  |
 | Step 2 (`run_benchmark.py`) matched? | _[Yes / No + notes]_ |
 | Step 3 (`run_risk_coverage.py`) matched? | _[Yes / No + notes]_ |
 | Step 4 (CA Jul 2024 `59.3%`) located? | _[Yes / No + notes]_ |
-| Step 5 (Pytest + Sealed manifest) passed? | _[Yes / No + notes]_ |
+| Step 5 (Tests + summary inspection) passed? | _[Yes / No + notes]_ |
 | Anything that could not be reproduced | _[State honestly]_ |

@@ -1,3 +1,5 @@
+> Archived NASA Space Apps checklist. For IEEE, use the [nomination checklist](IEEE_NOMINATION_CHECKLIST.md).
+
 # THE THIRD EYE: portal submission checklist
 
 Owner: P5. Internal freeze: **Sunday 22:00 local event time** (TEAM CHOICE).

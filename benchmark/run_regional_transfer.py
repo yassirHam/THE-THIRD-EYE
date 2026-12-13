@@ -330,6 +330,8 @@ def main() -> int:
     parser.add_argument("--qualification-only", action="store_true",
                         help="Report support and exclusions with no test predictions or scores.")
     args = parser.parse_args()
+    if len({path.name for path in args.csv}) != len(args.csv):
+        parser.error("Use distinct CSV filenames so each published source hash is unambiguous.")
     protocol = json.loads(PROTOCOL_PATH.read_text(encoding="utf-8"))
     protocol_hash = file_digest(PROTOCOL_PATH)
     for name, digest in protocol["frozen_inputs_sha256"].items():
@@ -343,7 +345,7 @@ def main() -> int:
         protocol_version=protocol["protocol_version"], protocol_sha256=protocol_hash,
         frozen_base_commit=protocol["base_commit"],
         acquisition_route=acquisition,
-        source_sha256={str(path): file_digest(path) for path in args.csv},
+        source_sha256={path.name: file_digest(path) for path in args.csv},
     )
     args.out.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(f"{result['status']}: {result['eligible_evaluation_months']} eligible months. {args.out}")

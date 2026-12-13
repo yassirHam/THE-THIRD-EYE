@@ -1,0 +1,59 @@
+"""Check jury-facing claims against published data without opening holdout inputs."""
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SUMMARY = (ROOT / "docs/submission/ONE_PAGE_RESULTS.md").read_text(encoding="utf-8").replace("**", "")
+
+
+def load(path):
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+def test_holdout_table_and_relative_gain():
+    results = load("eval/sealed_2020_2021/eval_summary_sealed_2020_2021_primary.json")
+    methods = {
+        "Raw handover": "baseline_a_raw_handover",
+        "Single factor": "baseline_b_point_a_h",
+        "Single factor with uncertainty gate": "baseline_e_residual_ablation",
+        "Residual AI with uncertainty gate": "baseline_e_residual_ai",
+    }
+    for label, key in methods.items():
+        counts = results[key]["confusion_breakdown"]
+        mae = results[key]["all_predictions_rate_error"]["mae"]
+        correct = counts["correct_directional"]
+        unsupported = counts["unsupported_directional_claims"]
+        assert counts["n_total"] == 46
+        assert f"| {label} | {mae:.5f} | {correct} | {unsupported} |" in SUMMARY
+    ai = results["baseline_e_residual_ai"]
+    ablation = results["baseline_e_residual_ablation"]
+    gain = 1 - ai["all_predictions_rate_error"]["mae"] / ablation["all_predictions_rate_error"]["mae"]
+    assert f"reduced mean absolute error by {gain:.1%}" in SUMMARY
+    assert ai["confusion_breakdown"]["abstentions_on_decisive_ref"] == 6
+    assert ai["confusion_breakdown"]["abstentions_on_within_margin_ref"] == 15
+
+
+def test_open_thresholds_and_default_are_distinct():
+    audit = load("benchmark/risk_coverage_results.json")
+    maxima = audit["zero_error_max_claims"]
+    assert maxima["raw_handover_gated"] == maxima["seasonal_competitor_gated"]
+    assert f"each reached {maxima['raw_handover_gated']} claims" in SUMMARY
+    assert f"{maxima['residual_ai']} for Residual AI and {maxima['ablation_a_h_gated']} without" in SUMMARY
+    default = load("benchmark/reproduced_eval_summary.json")["baseline_e_residual_ai"]["confusion_breakdown"]
+    assert f"answered {default['correct_directional']} of {audit['n_decisive_reference']}" in SUMMARY
+
+
+def test_case_and_transfer_limits():
+    cases = load("frontend/public/artifacts/ieee_benchmark/sensor_switch_benchmark.json")["cases"]
+    july = next(c for c in cases if c["case_id"] == "GAUL-3218:2024-07")
+    diagnostic = july["matched_date_diagnostic"]
+    matched = diagnostic["view_2_matched_dates_fixed_aqua"]
+    assert f"{matched['share_of_total_gap_percent']:.1f}% of the gap" in SUMMARY
+    report = load("benchmark/regional_transfer_top_end.json")
+    assert report["status"] == "insufficient_overlap"
+    assert f"only {report['eligible_evaluation_months']} months" in SUMMARY
+    assert len(report["source_sha256"]) == 7
+    assert all("/" not in name and "\\" not in name for name in report["source_sha256"])
+    for base in ("frontend/public/artifacts", "artifact_pipeline/build/bundle"):
+        assert load(f"{base}/ieee_benchmark/regional_transfer_top_end.json") == report

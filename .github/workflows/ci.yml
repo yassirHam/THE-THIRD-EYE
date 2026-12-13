@@ -13,9 +13,12 @@ jobs:
           python-version: '3.11'
           cache: pip
       - run: pip install -r requirements.txt
+      - run: python -m pip check
       - run: python -m pytest -q
       - name: Reproduce the open benchmark (fails if any number changes)
         run: python benchmark/run_benchmark.py --check
+      - name: Verify risk-coverage results and published holdout citation
+        run: python benchmark/run_risk_coverage.py --check
 
   frontend:
     runs-on: ubuntu-latest

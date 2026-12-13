@@ -33,3 +33,8 @@ sealed_holdouts/
 data/sealed/
 eval/sealed/
 *.parquet.tmp
+
+# Private outreach and raw practitioner exports
+/researcher_outreach_contacts.xlsx
+pilot_results*.csv
+briefing_researcher_key_*.json

@@ -1,16 +1,24 @@
 # IEEE AI Rising Stars Nomination Package Checklist
 
-**Official Deadline**: December 15, 2026 at 11:59 p.m. EST (December 16, 2026 at 5:59 a.m. Casablanca / UTC+1).
-**Rubric Weighting**: **40% Originality · 30% Impact · 20% Technical Rigor · 10% Presentation**.
+Check the [live IEEE award page](https://www.computer.org/volunteering/awards/ai-rising-stars) for the deadline, weights, video limit and endorsement rules before filing.
+
+**Working deadline**: December 15, 2026 at 11:59 p.m. EST (December 16, 2026 at 5:59 a.m. Casablanca / UTC+1).
+**Working rubric weights**: **40% Originality · 30% Impact · 20% Technical Rigor · 10% Presentation**.
 **Eligibility**: Undergraduates or equivalent and graduates within 6 months; up to **4 student nominees** and **2 mentors**.
 
-> **CRITICAL NON-SELF-NOMINATION RULE (DO FIRST):** Self-nominations are **ineligible**. Someone else must submit the official nomination, plus **two endorsements** (including at least **one from outside your institution**).
+> **Confirm nomination rules first.** Plan for a separate nominator and two endorsements, including one from outside the students’ institution. Verify the portal’s eligibility and independence requirements before filing.
 
-## Draft 25-Word Award Citation (23 words)
+## Draft 25-Word Award Citation
 > "For developing interpretable AI that helps analysts assess historical fire trends across satellite changes and identify comparisons with insufficient observational evidence."
 
+## Evidence to collect privately
+
+- [ ] For each student, confirm enrollment or graduation date, project dates, individual contribution and a supporting commit or deliverable. Record mentor contributions separately.
+- [ ] Check that the submitted commit passes both GitHub Actions jobs. Give the same commit to the independent reviewer.
+- [ ] Record pilot participant count, recruitment method, paired outcomes and exclusions before claiming any effect on practitioners. Keep contact lists and participant exports private.
+
 ## Priority 1 — Human & External Deliverables (Protect First)
-- [ ] **External nominator secured** (non-self-nomination submitted via IEEE CS portal).
+- [ ] **Nominator secured** and able to submit through the IEEE CS portal.
 - [ ] **External endorsement letter** (outside students' current institution — remote-sensing scientist, wildfire analyst, or land-management practitioner).
 - [ ] **Second endorsement letter** (faculty / supervisor attesting original student contributions and evaluation rigor).
 - [ ] **Practitioner briefing pilot run** (aim for **8 practitioners**, 4 minimum floor, using `/pilot` + `docs/submission/PILOT_STUDY_PROTOCOL.md` + post-pilot 2-sentence blind-reviewable briefing exercise; aggregate with `python benchmark/aggregate_pilot_results.py`).
