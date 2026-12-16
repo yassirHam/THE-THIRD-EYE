@@ -57,6 +57,28 @@ if (!/withheld 3 unsupported directions and 4 that agreed/.test(await page.locat
   fail('Unexpected error allowance trade-off')
 }
 
+// Selecting a country must not leave the previous city's raw-only evidence on screen.
+await page.goto(BASE + '/lab?mode=expert', { waitUntil: 'domcontentloaded' })
+const map = page.locator('.gmap').first()
+const countryButton = map.getByRole('button', { name: 'Morocco', exact: true })
+await countryButton.waitFor()
+const citySearch = map.locator('.gmap__search')
+await citySearch.fill('Rabat')
+await citySearch.press('Enter')
+await map.locator('.gmap__selection .gmap__tag--raw').waitFor()
+await countryButton.click()
+const overview = map.locator('.gmap__overview')
+const calibrated = overview.getByRole('group', { name: 'Locally calibrated Moroccan areas' })
+await calibrated.waitFor()
+if (await map.locator('.gmap__selection,.gmap__citycard,.gmap__evidence').count()
+  || await calibrated.locator('button').count() !== 7 || await overview.locator('details button').count() !== 14) {
+  fail('Morocco overview must clear old evidence and separate 7 calibrated areas from 14 raw areas')
+} else pass('Morocco overview clears stale city status')
+await calibrated.getByRole('button', { name: 'Casablanca' }).press('Enter')
+await map.locator('.gmap__selection .gmap__tag--city').waitFor()
+if (!(await map.locator('.gmap__profile').first().innerText()).includes('Calibrated locally')) fail('Calibration missing on Casablanca profile')
+else pass('Casablanca has local calibration with limited evaluation scope')
+
 // 2. Claim checker always answers
 const CLAIMS = [
   ['British Columbia fire activity rose in September 2022.', /supported/i],
