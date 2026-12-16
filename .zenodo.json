@@ -1,0 +1,38 @@
+{
+  "title": "THE THIRD EYE: Sensor-Switch-Aware Wildfire Trend Auditing (MODIS Aqua to VIIRS)",
+  "description": "Interpretable sensor-switch calibration, calibrated abstention, matched-date missing-day auditing, counterfactual stability diagnostics, and open benchmark for MODIS Aqua (MYD14A1.061) to Suomi NPP VIIRS (VNP14A1.002) wildfire trend analysis.",
+  "upload_type": "software",
+  "license": "MIT",
+  "access_right": "open",
+  "version": "1.1.0",
+  "creators": [
+    { "name": "Hamri, Yassir" },
+    { "name": "Achbout, Fatima" },
+    { "name": "Alyassoul, Siham" },
+    { "name": "Mazgout, Rim" }
+  ],
+  "contributors": [
+    { "name": "Ouhadi, Chaimae", "type": "Supervisor" }
+  ],
+  "keywords": [
+    "wildfire",
+    "MODIS",
+    "VIIRS",
+    "satellite calibration",
+    "selective prediction",
+    "uncertainty quantification",
+    "remote sensing"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/yassirHam/THE-THIRD-EYE",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://the-third-eye-redemption.vercel.app",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}

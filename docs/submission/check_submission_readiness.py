@@ -14,8 +14,9 @@ def main():
     docs = [ROOT / "README.md", ROOT / "docs/TEAM.md", ROOT / "docs/RELATED_WORK.md",
             ROOT / "docs/SCIENTIFIC_APPENDIX.md"]
     docs.extend(SUBMISSION_DIR / name for name in (
-        "ONE_PAGE_RESULTS.md", "IEEE_NOMINATION_CHECKLIST.md", "DEMO_SCRIPT.md",
-        "PILOT_STUDY_PROTOCOL.md", "REGIONAL_TRANSFER_PROTOCOL.md", "REPRODUCTION_AUDIT_GUIDE.md",
+        "ONE_PAGE_RESULTS.md", "IEEE_NOMINATION_CHECKLIST.md", "IEEE_NOMINATION_DRAFT.md",
+        "DEMO_SCRIPT.md", "PILOT_STUDY_PROTOCOL.md", "REGIONAL_TRANSFER_PROTOCOL.md",
+        "REPRODUCTION_AUDIT_GUIDE.md",
     ))
     report = Report()
     missing = [str(doc) for doc in docs if not doc.is_file()]

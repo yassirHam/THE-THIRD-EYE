@@ -1,0 +1,202 @@
+{
+  "scope": "Retrospective diagnostic across all 43 locally calibrated geographies (2022\u20132025). Selection uses strictly 2016\u20132018 training-fold stability; frozen published models are unchanged.",
+  "primary_spread_threshold": 0.1,
+  "zero_detection_audit": {
+    "city_eligible_box_months": 1377,
+    "city_zero_viirs_box_months": 884,
+    "city_zero_viirs_share_pct": 64.2,
+    "cities_improved_by_zero_gate": 37,
+    "cities_worse_by_zero_gate": 1,
+    "cities_equal_by_zero_gate": 3,
+    "cities_residual_ai_beats_raw_before": 8,
+    "cities_residual_ai_beats_raw_after_zero_gate": 14
+  },
+  "all_43": {
+    "n_geographies": 43,
+    "total_eligible_months": 1449,
+    "selected_for_ai_count": 6,
+    "selected_for_raw_count": 37,
+    "equal_geography_mae": {
+      "raw": 0.018638,
+      "a_h": 0.020628,
+      "residual_ai": 0.022372,
+      "residual_ai_zp": 0.021064,
+      "regime_adaptive": 0.018335
+    },
+    "month_weighted_mae": {
+      "raw": 0.018674,
+      "a_h": 0.020634,
+      "residual_ai": 0.022363,
+      "residual_ai_zp": 0.021065,
+      "regime_adaptive": 0.018328
+    }
+  },
+  "cities_41": {
+    "n_geographies": 41,
+    "total_eligible_months": 1377,
+    "selected_for_ai_count": 4,
+    "equal_geography_mae": {
+      "raw": 0.018335,
+      "a_h": 0.021167,
+      "residual_ai": 0.023017,
+      "residual_ai_zp": 0.021645,
+      "regime_adaptive": 0.018783
+    },
+    "month_weighted_mae": {
+      "raw": 0.018369,
+      "a_h": 0.021215,
+      "residual_ai": 0.023057,
+      "residual_ai_zp": 0.021692,
+      "regime_adaptive": 0.018811
+    }
+  },
+  "morocco_7": {
+    "n_geographies": 7,
+    "total_eligible_months": 231,
+    "selected_for_ai_count": 0,
+    "equal_geography_mae": {
+      "raw": 0.018872,
+      "a_h": 0.020101,
+      "residual_ai": 0.01977,
+      "residual_ai_zp": 0.019009,
+      "regime_adaptive": 0.018872
+    },
+    "month_weighted_mae": {
+      "raw": 0.018872,
+      "a_h": 0.020101,
+      "residual_ai": 0.01977,
+      "residual_ai_zp": 0.019009,
+      "regime_adaptive": 0.018872
+    }
+  },
+  "selected_for_ai": [
+    {
+      "id": "GAUL-3218",
+      "name": "California",
+      "scope": "region",
+      "country": "United States",
+      "eligible_months": 37,
+      "zero_viirs_months": 0,
+      "a_h_full": 1.473337,
+      "fold_rel_spread": 0.004837,
+      "selected_primary": "residual_ai_zp",
+      "mae": {
+        "raw": 0.012851,
+        "a_h": 0.007267,
+        "residual_ai": 0.006859,
+        "residual_ai_zp": 0.006859
+      }
+    },
+    {
+      "id": "GAUL-826",
+      "name": "British Columbia",
+      "scope": "region",
+      "country": "Canada",
+      "eligible_months": 35,
+      "zero_viirs_months": 0,
+      "a_h_full": 1.554908,
+      "fold_rel_spread": 0.012401,
+      "selected_primary": "residual_ai_zp",
+      "mae": {
+        "raw": 0.03682,
+        "a_h": 0.011893,
+        "residual_ai": 0.011446,
+        "residual_ai_zp": 0.011446
+      }
+    },
+    {
+      "id": "US-BOULDER",
+      "name": "Boulder / Front Range, CO, USA",
+      "scope": "city",
+      "country": "USA",
+      "eligible_months": 33,
+      "zero_viirs_months": 30,
+      "a_h_full": 1.42345,
+      "fold_rel_spread": 0.092904,
+      "selected_primary": "residual_ai_zp",
+      "mae": {
+        "raw": 0.01012,
+        "a_h": 0.011021,
+        "residual_ai": 0.011408,
+        "residual_ai_zp": 0.010945
+      }
+    },
+    {
+      "id": "US-DETROIT",
+      "name": "Detroit, MI, USA",
+      "scope": "city",
+      "country": "USA",
+      "eligible_months": 33,
+      "zero_viirs_months": 12,
+      "a_h_full": 1.202076,
+      "fold_rel_spread": 0.028324,
+      "selected_primary": "residual_ai_zp",
+      "mae": {
+        "raw": 0.039028,
+        "a_h": 0.044112,
+        "residual_ai": 0.059415,
+        "residual_ai_zp": 0.053449
+      }
+    },
+    {
+      "id": "US-FRESNO",
+      "name": "Fresno / Sierra Foothills, CA, USA",
+      "scope": "city",
+      "country": "USA",
+      "eligible_months": 34,
+      "zero_viirs_months": 8,
+      "a_h_full": 1.532148,
+      "fold_rel_spread": 0.057397,
+      "selected_primary": "residual_ai_zp",
+      "mae": {
+        "raw": 0.025569,
+        "a_h": 0.029474,
+        "residual_ai": 0.028319,
+        "residual_ai_zp": 0.028242
+      }
+    },
+    {
+      "id": "US-SACRAMENTO",
+      "name": "Sacramento, CA, USA",
+      "scope": "city",
+      "country": "USA",
+      "eligible_months": 34,
+      "zero_viirs_months": 20,
+      "a_h_full": 1.402375,
+      "fold_rel_spread": 0.05334,
+      "selected_primary": "residual_ai_zp",
+      "mae": {
+        "raw": 0.013487,
+        "a_h": 0.014522,
+        "residual_ai": 0.015676,
+        "residual_ai_zp": 0.013917
+      }
+    }
+  ],
+  "threshold_sensitivity": [
+    {
+      "spread_threshold": 0.05,
+      "selected_for_ai_count": 3,
+      "month_weighted_mae": 0.018236,
+      "equal_geography_mae": 0.018244
+    },
+    {
+      "spread_threshold": 0.1,
+      "selected_for_ai_count": 6,
+      "month_weighted_mae": 0.018328,
+      "equal_geography_mae": 0.018335
+    },
+    {
+      "spread_threshold": 0.15,
+      "selected_for_ai_count": 9,
+      "month_weighted_mae": 0.01865,
+      "equal_geography_mae": 0.018651
+    },
+    {
+      "spread_threshold": 0.2,
+      "selected_for_ai_count": 10,
+      "month_weighted_mae": 0.018925,
+      "equal_geography_mae": 0.018932
+    }
+  ]
+}

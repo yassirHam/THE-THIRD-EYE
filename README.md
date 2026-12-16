@@ -2,7 +2,7 @@
 
 **Is that wildfire trend real, or just a satellite switch?**
 
-[**▶ Live demo**](https://the-third-eye-redemption.vercel.app) · [Methods](https://the-third-eye-redemption.vercel.app/methods) · [Judges: 3-minute tour](https://the-third-eye-redemption.vercel.app/methods#judges) · [![CI](https://github.com/yassirHam/THE-THIRD-EYE-NASA-APPS-CHALLENGE/actions/workflows/ci.yml/badge.svg?branch=ieee/submission)](https://github.com/yassirHam/THE-THIRD-EYE-NASA-APPS-CHALLENGE/actions/workflows/ci.yml)
+[**▶ Live demo**](https://the-third-eye-redemption.vercel.app) · [Methods](https://the-third-eye-redemption.vercel.app/methods) · [Judges: 3-minute tour](https://the-third-eye-redemption.vercel.app/methods#judges) · [![CI](https://github.com/yassirHam/THE-THIRD-EYE/actions/workflows/ci.yml/badge.svg?branch=ieee/submission)](https://github.com/yassirHam/THE-THIRD-EYE/actions/workflows/ci.yml)
 
 ![The Third Eye home page](frontend/public/og/home.png)
 

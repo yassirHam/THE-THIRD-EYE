@@ -6,8 +6,8 @@ Designed for an external reviewer outside the development team starting from a c
 
 ## Step 1 — Clean Checkout & Environment (2 min)
 ```bash
-git clone https://github.com/yassirHam/THE-THIRD-EYE-NASA-APPS-CHALLENGE.git
-cd THE-THIRD-EYE-NASA-APPS-CHALLENGE
+git clone https://github.com/yassirHam/THE-THIRD-EYE.git
+cd THE-THIRD-EYE
 git checkout ieee/submission
 git rev-parse --short HEAD
 python --version  # use Python 3.11 in a fresh environment

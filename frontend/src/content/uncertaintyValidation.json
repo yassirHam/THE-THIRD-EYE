@@ -1,6 +1,8 @@
 {
   "scope": "54 eligible open region-months across California and British Columbia (2023–2025; 2022 reserved as warmup). Retrospective diagnostic; published model remains frozen.",
   "months": 54,
+  "published_pooled_pct": 85.2,
+  "nested_pooled_pct": 83.3,
   "reliability": [
     {
       "nominal_pct": 50,
@@ -26,7 +28,7 @@
   ],
   "methods": [
     {
-      "label": "Fixed margin (0.010)",
+      "label": "Fixed margin (0.010, no nominal target)",
       "covered": 34,
       "mean_half_width": 0.01,
       "mean_interval_score": 0.058649,
@@ -35,7 +37,7 @@
       "incorrect": 0
     },
     {
-      "label": "Published learned scale (frozen)",
+      "label": "Published learned scale (frozen, no nominal target)",
       "covered": 46,
       "mean_half_width": 0.016425,
       "mean_interval_score": 0.044127,
@@ -71,6 +73,15 @@
       "incorrect": 0
     },
     {
+      "label": "Conservative yearly multiplier (published, 80%)",
+      "covered": 49,
+      "mean_half_width": 0.018656,
+      "mean_interval_score": 0.045165,
+      "issued": 28,
+      "correct": 28,
+      "incorrect": 0
+    },
+    {
       "label": "Combined nested + conservative (80%)",
       "covered": 49,
       "mean_half_width": 0.018286,
@@ -88,8 +99,10 @@
   "conservative_2025": {
     "published_covered": 13,
     "candidate_covered": 16,
+    "combined_covered": 15,
     "months": 18,
     "published_score": 0.047617,
-    "candidate_score": 0.048421
+    "candidate_score": 0.048421,
+    "combined_score": 0.047712
   }
 }

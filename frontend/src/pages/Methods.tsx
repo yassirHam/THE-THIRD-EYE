@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import SiteHeader from '../components/SiteHeader'
 import { FACTS } from '../content/facts'
 import uncertaintyValidation from '../content/uncertaintyValidation.json'
+import regimeHarmonizer from '../content/regimeHarmonizer.json'
 import { NASA_BRANDING_RULE, SI_USE } from '../lib/credits'
 import './methods.css'
 import { setPageTitle } from '../content/pageTitles'
@@ -90,11 +91,13 @@ function MoroccoComparison() {
 
 function UncertaintyValidation() {
   const rel = uncertaintyValidation.reliability
-  const px = (pct: number) => 56 + (pct / 100) * 290
+  const px = (pct: number) => 66 + (pct / 100) * 284
   const py = (pct: number) => 192 - (pct / 100) * 168
   const absPts = rel.map((r) => `${px(r.nominal_pct).toFixed(1)},${py(r.absolute_pct).toFixed(1)}`).join(' ')
   const sclPts = rel.map((r) => `${px(r.nominal_pct).toFixed(1)},${py(r.scaled_pct).toFixed(1)}`).join(' ')
   const c25 = uncertaintyValidation.conservative_2025
+  const pubPct = uncertaintyValidation.published_pooled_pct
+  const nestPct = uncertaintyValidation.nested_pooled_pct
   const desc = rel.map((r) => `${r.nominal_pct}% nominal: absolute ${r.absolute_pct}%, scaled ${r.scaled_pct}%`).join('; ')
 
   return (
@@ -103,23 +106,30 @@ function UncertaintyValidation() {
       <p>
         We audited the published out-of-fold error scale for temporal leakage and tested monthly quantile calibration,
         nested leave-one-year-out penalty selection, and a conservative yearly multiplier across the{' '}
-        {uncertaintyValidation.months} eligible 2023–2025 open months (reserving 2022 as warmup).
+        {uncertaintyValidation.months} eligible 2023–2025 open months (reserving 2022 as warmup). Every allowance is scored
+        under the 80% Winkler interval score (2w + 10·max(0, |e| − w); lower is better). The fixed and published scales
+        carry no nominal 80% guarantee and serve as empirical references.
       </p>
 
       <div className="doc__rel">
-        <svg className="doc__relsvg" viewBox="0 0 380 230" role="img" aria-labelledby="rel-title rel-desc">
+        <svg className="doc__relsvg" viewBox="0 0 390 232" role="img" aria-labelledby="rel-title rel-desc">
           <title id="rel-title">Empirical vs. nominal coverage reliability curve (54 eligible months)</title>
-          <desc id="rel-desc">{desc}. Both monthly quantile calibrators fall below the ideal diagonal.</desc>
+          <desc id="rel-desc">{desc}. Both monthly quantile calibrators fall below the ideal diagonal. Reference pooled empirical coverage: published {pubPct}%, nested LOYO {nestPct}%.</desc>
           {[0, 25, 50, 75, 100].map((v) => (
             <g key={v}>
               <line x1={px(0)} y1={py(v)} x2={px(100)} y2={py(v)} stroke="rgba(229,217,188,0.12)" />
               <text x={px(0) - 8} y={py(v) + 4} textAnchor="end" fill="#e5d9bc" fontSize="11">{v}%</text>
             </g>
           ))}
+          <text x="14" y={py(50)} textAnchor="middle" fill="#b8b09c" fontSize="11" transform={`rotate(-90 14 ${py(50)})`}>
+            Empirical coverage
+          </text>
           {[0, 25, 50, 65, 80, 100].map((v) => (
             <text key={v} x={px(v)} y={py(0) + 16} textAnchor="middle" fill="#e5d9bc" fontSize="10.5">{v}%</text>
           ))}
-          <text x={px(50)} y={224} textAnchor="middle" fill="#b8b09c" fontSize="11">Nominal target coverage</text>
+          <text x={px(50)} y={226} textAnchor="middle" fill="#b8b09c" fontSize="11">Nominal target coverage</text>
+          <line x1={px(0)} y1={py(pubPct)} x2={px(100)} y2={py(pubPct)} stroke="rgba(167,201,158,0.6)" strokeDasharray="2 3" strokeWidth="1.2" />
+          <line x1={px(0)} y1={py(nestPct)} x2={px(100)} y2={py(nestPct)} stroke="rgba(196,162,216,0.55)" strokeDasharray="2 3" strokeWidth="1.2" />
           <line x1={px(0)} y1={py(0)} x2={px(100)} y2={py(100)} stroke="rgba(229,217,188,0.55)" strokeDasharray="4 4" strokeWidth="1.4" />
           <polyline fill="none" stroke="#e5a43b" strokeWidth="2.4" points={absPts} />
           <polyline fill="none" stroke="#729c9e" strokeWidth="2.4" points={sclPts} />
@@ -134,18 +144,20 @@ function UncertaintyValidation() {
           <span><i style={{ borderTop: '2px dashed rgba(229,217,188,0.65)' }} /> Ideal calibration</span>
           <span><i style={{ background: '#e5a43b' }} /> Prior monthly absolute errors (33.3% / 59.3% / 72.2%)</span>
           <span><i style={{ background: '#729c9e' }} /> Prior monthly scaled errors (25.9% / 55.6% / 74.1%)</span>
+          <span><i style={{ borderTop: '2px dotted rgba(167,201,158,0.85)' }} /> Published scale ({pubPct}% pooled)</span>
+          <span><i style={{ borderTop: '2px dotted rgba(196,162,216,0.85)' }} /> Nested LOYO ({nestPct}% pooled)</span>
         </p>
       </div>
 
       <div className="doc__tablewrap" tabIndex={0} role="region" aria-label="Uncertainty validation table (scrolls sideways on small screens)">
         <table className="doc__table">
-          <caption className="sr-only">Comparison of six uncertainty allowances across 54 eligible 2023–2025 months</caption>
+          <caption className="sr-only">Comparison of seven uncertainty allowances across 54 eligible 2023–2025 months</caption>
           <thead>
             <tr>
               <th scope="col">Allowance (2023–2025, n = {uncertaintyValidation.months})</th>
               <th scope="col">Covered</th>
               <th scope="col">Mean half-width</th>
-              <th scope="col">Interval score ↓</th>
+              <th scope="col">80% interval score ↓</th>
               <th scope="col">Correct / issued</th>
             </tr>
           </thead>
@@ -164,8 +176,8 @@ function UncertaintyValidation() {
       </div>
 
       <div className="doc__scorecard">
-        <p><b>What did the audit find?</b> The published scale carries an indirect leave-one-year-out penalty selection dependency on training years. Removing it via nested selection narrows intervals slightly (0.016098 vs 0.016425) with zero change in directional decisions.</p>
-        <p><b>Verdict — keep the published model frozen.</b> Published coverage dipped to {c25.published_covered}/{c25.months} in 2025. A conservative yearly multiplier raised 2025 coverage to {c25.candidate_covered}/{c25.months} but worsened the 2025 interval score ({c25.candidate_score.toFixed(6)} vs {c25.published_score.toFixed(6)}) without improving directional accuracy.</p>
+        <p><b>What did the audit find?</b> The published scale carries an indirect leave-one-year-out penalty selection dependency on training years. Removing it via nested selection narrows intervals slightly (0.016098 vs 0.016425) and improves the pooled 80% interval score (0.041576 vs 0.044127) with zero change in directional decisions.</p>
+        <p><b>Verdict — keep the published model frozen.</b> Published coverage dipped to {c25.published_covered}/{c25.months} in 2025. Applying the standalone conservative yearly multiplier to the published scale raised 2025 coverage to {c25.candidate_covered}/{c25.months} but worsened the 2025 interval score ({c25.candidate_score.toFixed(6)} vs {c25.published_score.toFixed(6)}) and pooled score (0.045165 vs 0.044127). Combining nested selection with the conservative multiplier improved the pooled score (0.041347) and raised 2025 coverage to {c25.combined_covered}/{c25.months}, yet still slightly worsened the 2025 interval score ({c25.combined_score.toFixed(6)} vs {c25.published_score.toFixed(6)}) without improving directional accuracy. All diagnostics are retrospective and kept separate from production (<code>python -m science.methods.nested_uncertainty</code>, <code>python benchmark/monthly_uncertainty.py</code>, <code>python benchmark/uncertainty_correction.py</code>).</p>
       </div>
     </section>
   )
@@ -214,7 +226,7 @@ export default function Methods() {
             <li><Link to="/story/two-eyes">Professor Orez, chapter 2</Link>: why two satellites disagree (1 minute).</li>
             <li><Link to="/mission?view=case&check=1&claim=British%20Columbia%20fire%20activity%20rose%20in%20September%202022">Test a headline</Link>: type any sentence about a California or British Columbia month.</li>
             <li><Link to="/mission?view=case&mode=expert&case=GAUL-826%3A2022-09">British Columbia, September 2022</Link>: raw VIIRS calls it flat; Aqua and Residual AI both see a rise in detection rate.</li>
-            <li><Link to="/mission?view=results&mode=expert">Overall score</Link>: all methods on the same {o.eligible} months.</li>
+            <li><Link to="/mission?view=results&mode=expert">Overall score &amp; counterfactual simulator</Link>: all methods on the same {o.eligible} months, plus interactive outage &amp; k* tipping-point tests.</li>
             <li><Link to="/mission?view=reproduce&mode=expert">Reproduce</Link>: commands and the benchmark hash.</li>
           </ol>
         </section>
@@ -295,6 +307,7 @@ export default function Methods() {
             <dt>Withheld</dt><dd>Months where the method stayed silent.</dd>
             <dt>MAE</dt><dd>Mean absolute error of the estimated rate against Aqua, in {FACTS.unit}.</dd>
             <dt>AURC</dt><dd>Mean risk over the 10 to 44 claims all four methods can issue, using trapezoidal integration. Lower is better.</dd>
+            <dt>80% interval score</dt><dd>Winkler proper scoring rule for symmetric half-width w: 2w + (2/α)·max(0, |error| − w) at α = 0.20 (full width plus 10× any miss outside the band). Lower is better.</dd>
           </dl>
         </section>
 
@@ -362,6 +375,19 @@ export default function Methods() {
           <p className="doc__takeaway">
             Leaving out Kenitra changes the lowest average error from raw VIIRS to Residual AI. That sensitivity makes local checks important before applying a correction elsewhere.
           </p>
+          <h3>Diagnostic: why sparse city boxes lose &amp; training-only regime gating (43 geographies)</h3>
+          <p>
+            Across the {regimeHarmonizer.cities_41.n_geographies} calibrated city boxes ({regimeHarmonizer.zero_detection_audit.city_eligible_box_months.toLocaleString()} eligible box-months),{' '}
+            <b>{regimeHarmonizer.zero_detection_audit.city_zero_viirs_box_months} ({regimeHarmonizer.zero_detection_audit.city_zero_viirs_share_pct}%)</b> had zero VIIRS fire detections, yet an unconstrained additive residual predicts small positive rates.
+            Enforcing zero-preservation on zero-detection months improves Residual AI in{' '}
+            <b>{regimeHarmonizer.zero_detection_audit.cities_improved_by_zero_gate} of {regimeHarmonizer.cities_41.n_geographies}</b> cities ({regimeHarmonizer.zero_detection_audit.cities_worse_by_zero_gate} worse), raising cities beating raw VIIRS from{' '}
+            {regimeHarmonizer.zero_detection_audit.cities_residual_ai_beats_raw_before} to {regimeHarmonizer.zero_detection_audit.cities_residual_ai_beats_raw_after_zero_gate}.
+            Gating Zero-Preserving Residual AI strictly by 2016–2018 LOYO fold stability (a_H ≥ 1.0 and relative fold spread ≤ {regimeHarmonizer.primary_spread_threshold.toFixed(2)}; zero 2022–2025 leakage) achieves the lowest month-weighted MAE across all{' '}
+            {regimeHarmonizer.all_43.n_geographies} geographies ({regimeHarmonizer.all_43.total_eligible_months.toLocaleString()} geography-months):{' '}
+            <b>{regimeHarmonizer.all_43.month_weighted_mae.regime_adaptive.toFixed(6)}</b> vs {regimeHarmonizer.all_43.month_weighted_mae.raw.toFixed(6)} raw,{' '}
+            {regimeHarmonizer.all_43.month_weighted_mae.a_h.toFixed(6)} a_H, and {regimeHarmonizer.all_43.month_weighted_mae.residual_ai.toFixed(6)} always-on Residual AI.
+            Published frozen models remain unchanged (<code>python benchmark/regime_adaptive_harmonizer.py</code>).
+          </p>
         </section>
 
         <section id="sealed" className="doc__section">
@@ -412,7 +438,7 @@ export default function Methods() {
         <section id="reproduce" className="doc__section">
           <h2>11. Reproduce</h2>
           <pre className="doc__code" tabIndex={0}><code>{`git clone ${REPO}.git
-cd THE-THIRD-EYE-NASA-APPS-CHALLENGE
+cd THE-THIRD-EYE
 python benchmark/run_benchmark.py --split eligible_paired_2022_2025
 python benchmark/run_risk_coverage.py
 python benchmark/run_equal_budget_repair.py`}</code></pre>

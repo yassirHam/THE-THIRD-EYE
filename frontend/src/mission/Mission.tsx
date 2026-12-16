@@ -10,6 +10,7 @@ import AreaMap from '../lab/AreaMap'
 import GuidedFireCases from './GuidedFireCases'
 import RiskCoverageCard from './RiskCoverageCard'
 import EnvironmentalComparison from './EnvironmentalComparison'
+import CounterfactualSimulator from './CounterfactualSimulator'
 import type { AreaView } from '../lab/model'
 import {
   evaluateBriefingClaim,
@@ -1735,6 +1736,8 @@ export default function Mission() {
                 revealedBlockIdx={revealedBlockIdx}
                 onRevealBlockIdx={setRevealedBlockIdx}
               />
+
+              <CounterfactualSimulator />
             </div>
           )}
 

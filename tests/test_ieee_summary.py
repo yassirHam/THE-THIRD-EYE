@@ -133,3 +133,28 @@ def test_signed_date_components_close_for_all_partial_months():
         v = diagnostic["view_3_same_date_sensor_and_common_pixel"]
         total = a["date_selection_shift"] + v["sensor_shift_on_shared_dates"] + v["viirs_calendar_shift"]
         assert abs(total - diagnostic["total_raw_gap_viirs_minus_aqua"]) <= 3e-6
+
+
+def test_nomination_draft_matches_verified_numbers():
+    draft = (ROOT / "docs/submission/IEEE_NOMINATION_DRAFT.md").read_text(encoding="utf-8")
+    sealed = load("eval/sealed_2020_2021/eval_summary_sealed_2020_2021_primary.json")
+    open_summary = load("benchmark/reproduced_eval_summary.json")
+    cities = load("frontend/public/artifacts/global_cities/global_cities_summary.json")
+    top_end = load("benchmark/regional_transfer_top_end.json")
+
+    ai_sealed = sealed["baseline_e_residual_ai"]
+    ab_sealed = sealed["baseline_e_residual_ablation"]
+    gain = 1 - ai_sealed["all_predictions_rate_error"]["mae"] / ab_sealed["all_predictions_rate_error"]["mae"]
+    assert f"**{gain:.1%}**" in draft
+    assert f"`{ai_sealed['all_predictions_rate_error']['mae']:.5f}`" in draft
+    assert f"`{ab_sealed['all_predictions_rate_error']['mae']:.5f}`" in draft
+    assert f"`{ai_sealed['confusion_breakdown']['correct_directional']}/31`" in draft
+
+    ai_open = open_summary["baseline_e_residual_ai"]
+    assert f"`{ai_open['confusion_breakdown']['correct_directional']}/48`" in draft
+    assert f"`MAE {ai_open['all_predictions_rate_error']['mae']:.5f}`" in draft
+    total_top_end = len(top_end["evaluation_years"]) * 12
+    assert f"**{top_end['eligible_evaluation_months']} of {total_top_end}**" in draft
+    assert f"**{len(cities['cities'])} city boxes**" in draft
+    assert "https://github.com/yassirHam/THE-THIRD-EYE)" in draft
+

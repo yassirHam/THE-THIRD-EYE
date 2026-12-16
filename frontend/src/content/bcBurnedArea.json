@@ -1,0 +1,84 @@
+{
+  "source": "https://open.canada.ca/data/en/dataset/e2dadc60-292f-4d98-b42b-56ca9e4fe694",
+  "field": "CURRENT_SIZE (hectares, attributed to ignition month)",
+  "eligible_months": 35,
+  "paired_contrasts": 41,
+  "peak_season_contrasts": 16,
+  "total_fires": 7173,
+  "total_burned_ha": 4997721.79,
+  "null_size_fires": 0,
+  "annual_burned_ha": {
+    "2022": 133789.578,
+    "2023": 3886155.702,
+    "2024": 371940.036,
+    "2025": 605836.47
+  },
+  "spearman_vs_burned_ha": {
+    "aqua": 0.403,
+    "raw_handover": 0.3591,
+    "stage_a_point": 0.3591,
+    "seasonal_ratio": 0.4062,
+    "residual_ai": 0.4339
+  },
+  "spearman_vs_ignition_counts": {
+    "aqua": 0.4789,
+    "raw_handover": 0.4361,
+    "stage_a_point": 0.4361,
+    "seasonal_ratio": 0.4679,
+    "residual_ai": 0.5076
+  },
+  "summary_all": {
+    "aqua": {
+      "same": 23,
+      "opposite": 18,
+      "unresolved": 0
+    },
+    "raw_handover": {
+      "same": 24,
+      "opposite": 17,
+      "unresolved": 0
+    },
+    "stage_a_point": {
+      "same": 24,
+      "opposite": 17,
+      "unresolved": 0
+    },
+    "seasonal_ratio": {
+      "same": 24,
+      "opposite": 17,
+      "unresolved": 0
+    },
+    "residual_ai": {
+      "same": 23,
+      "opposite": 18,
+      "unresolved": 0
+    }
+  },
+  "summary_peak_may_oct": {
+    "aqua": {
+      "same": 11,
+      "opposite": 5,
+      "unresolved": 0
+    },
+    "raw_handover": {
+      "same": 12,
+      "opposite": 4,
+      "unresolved": 0
+    },
+    "stage_a_point": {
+      "same": 12,
+      "opposite": 4,
+      "unresolved": 0
+    },
+    "seasonal_ratio": {
+      "same": 12,
+      "opposite": 4,
+      "unresolved": 0
+    },
+    "residual_ai": {
+      "same": 12,
+      "opposite": 4,
+      "unresolved": 0
+    }
+  }
+}

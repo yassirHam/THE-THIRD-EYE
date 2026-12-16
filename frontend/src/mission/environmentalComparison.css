@@ -13,6 +13,8 @@
 .env-check th:first-child { text-align: left; }
 .env-check__example { background: #182126; padding: 10px 12px; border-left: 2px solid #f7c476; }
 .env-check__example strong { display: block; color: #f7cf89; }
+.env-check__burned { background: #142024; padding: 10px 12px; border-left: 2px solid #729c9e; font-size: .875rem; }
+.env-check__burned strong { display: block; color: #a9e3ed; margin-bottom: 2px; }
 @media (max-width: 840px) { .env-check__grid { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 425px) {
   .env-check table { font-size: .8125rem; }

@@ -81,3 +81,30 @@ fire size, or the reliability of individual directional claims.
   two-region UI extract from the California and BC reports.
 - `python -m pytest -q tests/test_bc_environmental_comparison.py` verifies
   aggregation, exclusions, comparisons and frontend parity offline.
+
+## Burned-area check (`CURRENT_SIZE`, hectares)
+
+Using the identical BC Wildfire Service WFS layer and 7,173 verified Fire
+records (`0` null sizes across `2022–2025`, totaling **4,997,721.79 ha**:
+`133,789.58` ha in 2022, `3,886,155.70` ha in 2023, `371,940.04` ha in 2024,
+and `605,836.47` ha in 2025), we also compared satellite detection rates
+against monthly burned hectares attributed to ignition month:
+
+| Province-wide series (35 eligible months / 41 contrasts) | All 41 contrasts (same / opp) | Peak May–Oct 16 contrasts (same / opp) | Spearman ρ vs burned ha | Spearman ρ vs ignition counts |
+|---|---:|---:|---:|---:|
+| MODIS Aqua | 23 / 18 | 11 / 5 | 0.4030 | 0.4789 |
+| Raw VIIRS | 24 / 17 | 12 / 4 | 0.3591 | 0.4361 |
+| Single-factor VIIRS | 24 / 17 | 12 / 4 | 0.3591 | 0.4361 |
+| Seasonal VIIRS | 24 / 17 | 12 / 4 | 0.4062 | 0.4679 |
+| Residual AI | 23 / 18 | 12 / 4 | 0.4339 | 0.5076 |
+
+Because `CURRENT_SIZE` attributes each wildfire's final burned area to its
+ignition month rather than the months it actively burned, multi-month megafires
+and low-fire winter months (Nov–Mar) still create sign disagreements across
+all satellite series. During peak fire season (May–Oct), every VIIRS series
+matched burned-hectare direction in 12 of 16 contrasts, and Residual AI
+recorded the highest rank correlation across all 35 eligible months against
+both burned hectares (`ρ = 0.4339`) and ignition counts (`ρ = 0.5076`).
+
+Reproduce offline with `python benchmark/bc_burned_area.py` and
+`python -m pytest -q tests/test_bc_burned_area.py`.

@@ -1,0 +1,87 @@
+{
+  "source": "https://open.canada.ca/data/en/dataset/e2dadc60-292f-4d98-b42b-56ca9e4fe694",
+  "wfs_layer": "pub:WHSE_LAND_AND_NATURAL_RESOURCE.PROT_HISTORICAL_INCIDENTS_SP",
+  "field": "CURRENT_SIZE (hectares, attributed to ignition month)",
+  "years": {
+    "2022": {
+      "annual_fires": 1788,
+      "duplicate_fires": 0,
+      "null_size_fires": 0,
+      "annual_burned_ha": 133789.578,
+      "burned_ha_by_month": [
+        0.0,
+        0.019,
+        27.865,
+        337.943,
+        754.548,
+        16906.3,
+        20218.474,
+        83824.894,
+        6936.917,
+        4747.646,
+        34.461,
+        0.511
+      ]
+    },
+    "2023": {
+      "annual_fires": 2296,
+      "duplicate_fires": 0,
+      "null_size_fires": 0,
+      "annual_burned_ha": 3886155.702,
+      "burned_ha_by_month": [
+        11.409,
+        0.659,
+        193.095,
+        1250.434,
+        1282059.902,
+        1188459.311,
+        1220838.213,
+        189230.156,
+        3996.55,
+        36.338,
+        51.206,
+        28.429
+      ]
+    },
+    "2024": {
+      "annual_fires": 1724,
+      "duplicate_fires": 0,
+      "null_size_fires": 0,
+      "annual_burned_ha": 371940.036,
+      "burned_ha_by_month": [
+        4.827,
+        4.598,
+        57.558,
+        2308.207,
+        42359.256,
+        2665.026,
+        307205.401,
+        17094.668,
+        211.567,
+        28.519,
+        0.209,
+        0.2
+      ]
+    },
+    "2025": {
+      "annual_fires": 1365,
+      "duplicate_fires": 0,
+      "null_size_fires": 0,
+      "annual_burned_ha": 605836.47,
+      "burned_ha_by_month": [
+        0.009,
+        0.318,
+        389.717,
+        16021.194,
+        386113.247,
+        37299.501,
+        8446.534,
+        154878.345,
+        2643.5,
+        43.857,
+        0.229,
+        0.019
+      ]
+    }
+  }
+}

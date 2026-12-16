@@ -1,4 +1,5 @@
 import comparison from '../content/environmentalComparison.json'
+import bcBurnedArea from '../content/bcBurnedArea.json'
 import './environmentalComparison.css'
 
 const methods = {
@@ -46,6 +47,12 @@ export default function EnvironmentalComparison() {
                 Recorded fires {example.count_change > 0 ? 'rose' : 'fell'} by {Math.abs(example.count_change)}.
                 The Residual AI rate {example.rate_change > 0 ? 'rose' : 'fell'} by {Math.abs(example.rate_change).toFixed(6)}.
               </p>
+              {record.region_id === 'GAUL-826' && (
+                <p className="env-check__burned">
+                  <strong>Official burned area ({bcBurnedArea.total_burned_ha.toLocaleString(undefined, { maximumFractionDigits: 0 })} ha across {bcBurnedArea.total_fires.toLocaleString()} fires, 0 nulls)</strong>
+                  Peak season (May–Oct): all VIIRS series matched burned-hectare direction in {bcBurnedArea.summary_peak_may_oct.residual_ai.same}/{bcBurnedArea.peak_season_contrasts} contrasts ({bcBurnedArea.summary_all.residual_ai.same}/{bcBurnedArea.paired_contrasts} across all months; ignition-month attribution splits multi-month fires). Across 35 eligible months, Residual AI had the highest Spearman rank correlation against both burned hectares (ρ = {bcBurnedArea.spearman_vs_burned_ha.residual_ai.toFixed(4)} vs {bcBurnedArea.spearman_vs_burned_ha.raw_handover.toFixed(4)} raw) and ignition counts (ρ = {bcBurnedArea.spearman_vs_ignition_counts.residual_ai.toFixed(4)}).
+                </p>
+              )}
             </article>
           )
         })}

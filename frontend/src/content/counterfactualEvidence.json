@@ -1,0 +1,4445 @@
+{
+  "scope": "Real NASA sub-period counterfactual stability across all 96 open 2022\u20132025 California & British Columbia months (ISO weeks) and 5 real 3-day-block outage replays. Frozen models unchanged; genuinely unavailable archive periods are never fabricated.",
+  "issued_stability_summary": {
+    "n_issued_open_months": 38,
+    "k_star_1_week_fragile": 8,
+    "k_star_2_weeks": 8,
+    "k_star_3_plus_weeks": 9,
+    "survives_all_nonempty_week_subsets": 13,
+    "mean_1_week_drop_stability_pct": 91.1,
+    "mean_2_week_drop_stability_pct": 86.4,
+    "median_analytical_min_days_bound": 5
+  },
+  "pooled_three_day_budgets": [
+    {
+      "budget_days": 0,
+      "budget_blocks": 0,
+      "n_replays": 5,
+      "random_exact_correct": 2.0,
+      "random_exact_mae": 0.033564,
+      "earliest_correct": 2,
+      "earliest_mae": 0.033564,
+      "highest_neighbor_correct": 2,
+      "highest_neighbor_mae": 0.033564,
+      "max_uncertainty_reduction_correct": 2,
+      "max_uncertainty_reduction_mae": 0.033564,
+      "uncertainty_aware_spread_correct": 2,
+      "uncertainty_aware_spread_mae": 0.033564
+    },
+    {
+      "budget_days": 3,
+      "budget_blocks": 1,
+      "n_replays": 5,
+      "random_exact_correct": 3.667,
+      "random_exact_mae": 0.025956,
+      "earliest_correct": 3,
+      "earliest_mae": 0.025068,
+      "highest_neighbor_correct": 3,
+      "highest_neighbor_mae": 0.025068,
+      "max_uncertainty_reduction_correct": 5,
+      "max_uncertainty_reduction_mae": 0.024407,
+      "uncertainty_aware_spread_correct": 5,
+      "uncertainty_aware_spread_mae": 0.024407
+    },
+    {
+      "budget_days": 6,
+      "budget_blocks": 2,
+      "n_replays": 5,
+      "random_exact_correct": 3.0,
+      "random_exact_mae": 0.020195,
+      "earliest_correct": 3,
+      "earliest_mae": 0.020344,
+      "highest_neighbor_correct": 3,
+      "highest_neighbor_mae": 0.020344,
+      "max_uncertainty_reduction_correct": 3,
+      "max_uncertainty_reduction_mae": 0.019238,
+      "uncertainty_aware_spread_correct": 3,
+      "uncertainty_aware_spread_mae": 0.01973
+    },
+    {
+      "budget_days": 9,
+      "budget_blocks": 3,
+      "n_replays": 5,
+      "random_exact_correct": 3.0,
+      "random_exact_mae": 0.015606,
+      "earliest_correct": 3,
+      "earliest_mae": 0.015606,
+      "highest_neighbor_correct": 3,
+      "highest_neighbor_mae": 0.015606,
+      "max_uncertainty_reduction_correct": 3,
+      "max_uncertainty_reduction_mae": 0.015606,
+      "uncertainty_aware_spread_correct": 3,
+      "uncertainty_aware_spread_mae": 0.015606
+    }
+  ],
+  "three_day_replays": [
+    {
+      "replay_id": "GAUL-3218:2025-06__mid_month_9d",
+      "case_id": "GAUL-3218:2025-06",
+      "region_id": "GAUL-3218",
+      "region_name": "California",
+      "period_label": "June 2025",
+      "mask_label": "Mid-month continuous outage (days 10\u201318, 9 days)",
+      "days_in_month": 30,
+      "visible_days_before": 21,
+      "aqua_baseline_rate": 0.041833,
+      "aqua_full_target_rate": 0.019246,
+      "aqua_reference_direction": "decrease",
+      "practical_margin_tau": 0.01,
+      "blocks": [
+        {
+          "index": 0,
+          "label": "Days 10\u201312",
+          "days": [
+            10,
+            11,
+            12
+          ],
+          "viirs_d": 33.0,
+          "viirs_o": 1391943.0,
+          "viirs_rate": 0.023708,
+          "spread_score": 0.016927,
+          "neighbor_activity_score": 0.017934
+        },
+        {
+          "index": 1,
+          "label": "Days 13\u201315",
+          "days": [
+            13,
+            14,
+            15
+          ],
+          "viirs_d": 35.0,
+          "viirs_o": 1392427.0,
+          "viirs_rate": 0.025136,
+          "spread_score": 0.01696,
+          "neighbor_activity_score": 0.017934
+        },
+        {
+          "index": 2,
+          "label": "Days 16\u201318",
+          "days": [
+            16,
+            17,
+            18
+          ],
+          "viirs_d": 23.0,
+          "viirs_o": 1393549.0,
+          "viirs_rate": 0.016505,
+          "spread_score": 0.016993,
+          "neighbor_activity_score": 0.017934
+        }
+      ],
+      "subsets": {
+        "000": {
+          "days_observed": 21,
+          "days_in_period": 30,
+          "viirs_d": 135.0,
+          "viirs_o": 9657696.0,
+          "viirs_rate": 0.013978,
+          "viirs_usable_fraction": 0.970784,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.013978,
+              "effect": -0.027855,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.020595,
+              "effect": -0.021238,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.021172,
+              "effect": -0.020661,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.018739,
+              "effect": -0.023094,
+              "learned_residual": -0.001856,
+              "sigma": 0.011872,
+              "gate": 0.021872,
+              "margin_slack": 0.001222,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.000507,
+          "included_block_indices": [],
+          "recovered_days": 0,
+          "matches_aqua_direction": true
+        },
+        "100": {
+          "days_observed": 24,
+          "days_in_period": 30,
+          "viirs_d": 168.0,
+          "viirs_o": 11049639.0,
+          "viirs_rate": 0.015204,
+          "viirs_usable_fraction": 0.971863,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.015204,
+              "effect": -0.026629,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.022401,
+              "effect": -0.019432,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.023028,
+              "effect": -0.018805,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.020538,
+              "effect": -0.021295,
+              "learned_residual": -0.001863,
+              "sigma": 0.011913,
+              "gate": 0.021913,
+              "margin_slack": -0.000618,
+              "label": "insufficient_evidence"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.001292,
+          "included_block_indices": [
+            0
+          ],
+          "recovered_days": 3,
+          "matches_aqua_direction": false
+        },
+        "010": {
+          "days_observed": 24,
+          "days_in_period": 30,
+          "viirs_d": 170.0,
+          "viirs_o": 11050123.0,
+          "viirs_rate": 0.015384,
+          "viirs_usable_fraction": 0.971906,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.015384,
+              "effect": -0.026449,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.022666,
+              "effect": -0.019167,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.023301,
+              "effect": -0.018532,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.020803,
+              "effect": -0.02103,
+              "learned_residual": -0.001864,
+              "sigma": 0.011919,
+              "gate": 0.021919,
+              "margin_slack": -0.000888,
+              "label": "insufficient_evidence"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.001557,
+          "included_block_indices": [
+            1
+          ],
+          "recovered_days": 3,
+          "matches_aqua_direction": false
+        },
+        "110": {
+          "days_observed": 27,
+          "days_in_period": 30,
+          "viirs_d": 203.0,
+          "viirs_o": 12442066.0,
+          "viirs_rate": 0.016316,
+          "viirs_usable_fraction": 0.97274,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.016316,
+              "effect": -0.025517,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.024038,
+              "effect": -0.017795,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.024711,
+              "effect": -0.017122,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.022169,
+              "effect": -0.019664,
+              "learned_residual": -0.001869,
+              "sigma": 0.01195,
+              "gate": 0.02195,
+              "margin_slack": -0.002286,
+              "label": "insufficient_evidence"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.002923,
+          "included_block_indices": [
+            0,
+            1
+          ],
+          "recovered_days": 6,
+          "matches_aqua_direction": false
+        },
+        "001": {
+          "days_observed": 24,
+          "days_in_period": 30,
+          "viirs_d": 158.0,
+          "viirs_o": 11051245.0,
+          "viirs_rate": 0.014297,
+          "viirs_usable_fraction": 0.972004,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.014297,
+              "effect": -0.027536,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.021064,
+              "effect": -0.020769,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.021654,
+              "effect": -0.020179,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.019208,
+              "effect": -0.022625,
+              "learned_residual": -0.001856,
+              "sigma": 0.011882,
+              "gate": 0.021882,
+              "margin_slack": 0.000743,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 3.8e-05,
+          "included_block_indices": [
+            2
+          ],
+          "recovered_days": 3,
+          "matches_aqua_direction": true
+        },
+        "101": {
+          "days_observed": 27,
+          "days_in_period": 30,
+          "viirs_d": 191.0,
+          "viirs_o": 12443188.0,
+          "viirs_rate": 0.01535,
+          "viirs_usable_fraction": 0.972828,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.01535,
+              "effect": -0.026483,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.022615,
+              "effect": -0.019218,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.023249,
+              "effect": -0.018584,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.020753,
+              "effect": -0.02108,
+              "learned_residual": -0.001863,
+              "sigma": 0.011918,
+              "gate": 0.021918,
+              "margin_slack": -0.000838,
+              "label": "insufficient_evidence"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.001507,
+          "included_block_indices": [
+            0,
+            2
+          ],
+          "recovered_days": 6,
+          "matches_aqua_direction": false
+        },
+        "011": {
+          "days_observed": 27,
+          "days_in_period": 30,
+          "viirs_d": 193.0,
+          "viirs_o": 12443672.0,
+          "viirs_rate": 0.01551,
+          "viirs_usable_fraction": 0.972866,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.01551,
+              "effect": -0.026323,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.022851,
+              "effect": -0.018982,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.023491,
+              "effect": -0.018342,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.020988,
+              "effect": -0.020845,
+              "learned_residual": -0.001864,
+              "sigma": 0.011923,
+              "gate": 0.021923,
+              "margin_slack": -0.001078,
+              "label": "insufficient_evidence"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.001742,
+          "included_block_indices": [
+            1,
+            2
+          ],
+          "recovered_days": 6,
+          "matches_aqua_direction": false
+        },
+        "111": {
+          "days_observed": 30,
+          "days_in_period": 30,
+          "viirs_d": 226.0,
+          "viirs_o": 13835615.0,
+          "viirs_rate": 0.016335,
+          "viirs_usable_fraction": 0.973521,
+          "production_calendar_complete": true,
+          "methods": {
+            "raw": {
+              "rate": 0.016335,
+              "effect": -0.025498,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.024066,
+              "effect": -0.017767,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.02474,
+              "effect": -0.017093,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.022198,
+              "effect": -0.019635,
+              "learned_residual": -0.001868,
+              "sigma": 0.011951,
+              "gate": 0.021951,
+              "margin_slack": -0.002316,
+              "label": "insufficient_evidence"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.002952,
+          "included_block_indices": [
+            0,
+            1,
+            2
+          ],
+          "recovered_days": 9,
+          "matches_aqua_direction": false
+        }
+      },
+      "multi_budget_optimizer": [
+        {
+          "budget_blocks": 0,
+          "budget_days": 0,
+          "random_exact": {
+            "correct_prob": 1.0,
+            "expected_abs_error": 0.000507
+          },
+          "earliest_available": {
+            "mask_key": "000",
+            "correct": 1.0,
+            "abs_error": 0.000507,
+            "sigma": 0.011872,
+            "label": "decrease"
+          },
+          "highest_neighbor_activity": {
+            "mask_key": "000",
+            "correct": 1.0,
+            "abs_error": 0.000507,
+            "sigma": 0.011872,
+            "label": "decrease"
+          },
+          "max_uncertainty_reduction": {
+            "mask_key": "000",
+            "correct": 1.0,
+            "abs_error": 0.000507,
+            "sigma": 0.011872,
+            "label": "decrease"
+          },
+          "uncertainty_aware_spread": {
+            "mask_key": "000",
+            "correct": 1.0,
+            "abs_error": 0.000507,
+            "sigma": 0.011872,
+            "label": "decrease"
+          }
+        },
+        {
+          "budget_blocks": 1,
+          "budget_days": 3,
+          "random_exact": {
+            "correct_prob": 0.3333,
+            "expected_abs_error": 0.000962
+          },
+          "earliest_available": {
+            "mask_key": "100",
+            "correct": 0.0,
+            "abs_error": 0.001292,
+            "sigma": 0.011913,
+            "label": "insufficient_evidence"
+          },
+          "highest_neighbor_activity": {
+            "mask_key": "100",
+            "correct": 0.0,
+            "abs_error": 0.001292,
+            "sigma": 0.011913,
+            "label": "insufficient_evidence"
+          },
+          "max_uncertainty_reduction": {
+            "mask_key": "001",
+            "correct": 1.0,
+            "abs_error": 3.8e-05,
+            "sigma": 0.011882,
+            "label": "decrease"
+          },
+          "uncertainty_aware_spread": {
+            "mask_key": "001",
+            "correct": 1.0,
+            "abs_error": 3.8e-05,
+            "sigma": 0.011882,
+            "label": "decrease"
+          }
+        },
+        {
+          "budget_blocks": 2,
+          "budget_days": 6,
+          "random_exact": {
+            "correct_prob": 0.0,
+            "expected_abs_error": 0.002057
+          },
+          "earliest_available": {
+            "mask_key": "110",
+            "correct": 0.0,
+            "abs_error": 0.002923,
+            "sigma": 0.01195,
+            "label": "insufficient_evidence"
+          },
+          "highest_neighbor_activity": {
+            "mask_key": "110",
+            "correct": 0.0,
+            "abs_error": 0.002923,
+            "sigma": 0.01195,
+            "label": "insufficient_evidence"
+          },
+          "max_uncertainty_reduction": {
+            "mask_key": "101",
+            "correct": 0.0,
+            "abs_error": 0.001507,
+            "sigma": 0.011918,
+            "label": "insufficient_evidence"
+          },
+          "uncertainty_aware_spread": {
+            "mask_key": "011",
+            "correct": 0.0,
+            "abs_error": 0.001742,
+            "sigma": 0.011923,
+            "label": "insufficient_evidence"
+          }
+        },
+        {
+          "budget_blocks": 3,
+          "budget_days": 9,
+          "random_exact": {
+            "correct_prob": 0.0,
+            "expected_abs_error": 0.002952
+          },
+          "earliest_available": {
+            "mask_key": "111",
+            "correct": 0.0,
+            "abs_error": 0.002952,
+            "sigma": 0.011951,
+            "label": "insufficient_evidence"
+          },
+          "highest_neighbor_activity": {
+            "mask_key": "111",
+            "correct": 0.0,
+            "abs_error": 0.002952,
+            "sigma": 0.011951,
+            "label": "insufficient_evidence"
+          },
+          "max_uncertainty_reduction": {
+            "mask_key": "111",
+            "correct": 0.0,
+            "abs_error": 0.002952,
+            "sigma": 0.011951,
+            "label": "insufficient_evidence"
+          },
+          "uncertainty_aware_spread": {
+            "mask_key": "111",
+            "correct": 0.0,
+            "abs_error": 0.002952,
+            "sigma": 0.011951,
+            "label": "insufficient_evidence"
+          }
+        }
+      ]
+    },
+    {
+      "replay_id": "GAUL-3218:2025-06__split_jul2024_9d",
+      "case_id": "GAUL-3218:2025-06",
+      "region_id": "GAUL-3218",
+      "region_name": "California",
+      "period_label": "June 2025",
+      "mask_label": "Split mid + late outage (CA Jul 2024 style, 9 days)",
+      "days_in_month": 30,
+      "visible_days_before": 21,
+      "aqua_baseline_rate": 0.041833,
+      "aqua_full_target_rate": 0.019246,
+      "aqua_reference_direction": "decrease",
+      "practical_margin_tau": 0.01,
+      "blocks": [
+        {
+          "index": 0,
+          "label": "Days 10\u201312",
+          "days": [
+            10,
+            11,
+            12
+          ],
+          "viirs_d": 33.0,
+          "viirs_o": 1391943.0,
+          "viirs_rate": 0.023708,
+          "spread_score": 0.012602,
+          "neighbor_activity_score": 0.012381
+        },
+        {
+          "index": 1,
+          "label": "Days 13\u201315",
+          "days": [
+            13,
+            14,
+            15
+          ],
+          "viirs_d": 35.0,
+          "viirs_o": 1392427.0,
+          "viirs_rate": 0.025136,
+          "spread_score": 0.012629,
+          "neighbor_activity_score": 0.012381
+        },
+        {
+          "index": 2,
+          "label": "Days 24\u201326",
+          "days": [
+            24,
+            25,
+            26
+          ],
+          "viirs_d": 17.0,
+          "viirs_o": 1394053.0,
+          "viirs_rate": 0.012195,
+          "spread_score": 0.01382,
+          "neighbor_activity_score": 0.009173
+        }
+      ],
+      "subsets": {
+        "000": {
+          "days_observed": 21,
+          "days_in_period": 30,
+          "viirs_d": 141.0,
+          "viirs_o": 9657192.0,
+          "viirs_rate": 0.014601,
+          "viirs_usable_fraction": 0.970733,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.014601,
+              "effect": -0.027232,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.021511,
+              "effect": -0.020322,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.022114,
+              "effect": -0.019719,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.019652,
+              "effect": -0.022181,
+              "learned_residual": -0.00186,
+              "sigma": 0.011892,
+              "gate": 0.021892,
+              "margin_slack": 0.000289,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.000406,
+          "included_block_indices": [],
+          "recovered_days": 0,
+          "matches_aqua_direction": true
+        },
+        "100": {
+          "days_observed": 24,
+          "days_in_period": 30,
+          "viirs_d": 174.0,
+          "viirs_o": 11049135.0,
+          "viirs_rate": 0.015748,
+          "viirs_usable_fraction": 0.971819,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.015748,
+              "effect": -0.026085,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.023202,
+              "effect": -0.018631,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.023852,
+              "effect": -0.017981,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.021335,
+              "effect": -0.020498,
+              "learned_residual": -0.001866,
+              "sigma": 0.011931,
+              "gate": 0.021931,
+              "margin_slack": -0.001433,
+              "label": "insufficient_evidence"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.002089,
+          "included_block_indices": [
+            0
+          ],
+          "recovered_days": 3,
+          "matches_aqua_direction": false
+        },
+        "010": {
+          "days_observed": 24,
+          "days_in_period": 30,
+          "viirs_d": 176.0,
+          "viirs_o": 11049619.0,
+          "viirs_rate": 0.015928,
+          "viirs_usable_fraction": 0.971861,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.015928,
+              "effect": -0.025905,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.023468,
+              "effect": -0.018365,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.024125,
+              "effect": -0.017708,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.0216,
+              "effect": -0.020233,
+              "learned_residual": -0.001868,
+              "sigma": 0.011937,
+              "gate": 0.021937,
+              "margin_slack": -0.001704,
+              "label": "insufficient_evidence"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.002354,
+          "included_block_indices": [
+            1
+          ],
+          "recovered_days": 3,
+          "matches_aqua_direction": false
+        },
+        "110": {
+          "days_observed": 27,
+          "days_in_period": 30,
+          "viirs_d": 209.0,
+          "viirs_o": 12441562.0,
+          "viirs_rate": 0.016799,
+          "viirs_usable_fraction": 0.972701,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.016799,
+              "effect": -0.025034,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.02475,
+              "effect": -0.017083,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.025443,
+              "effect": -0.01639,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.022877,
+              "effect": -0.018956,
+              "learned_residual": -0.001873,
+              "sigma": 0.011966,
+              "gate": 0.021966,
+              "margin_slack": -0.003011,
+              "label": "insufficient_evidence"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.003631,
+          "included_block_indices": [
+            0,
+            1
+          ],
+          "recovered_days": 6,
+          "matches_aqua_direction": false
+        },
+        "001": {
+          "days_observed": 24,
+          "days_in_period": 30,
+          "viirs_d": 158.0,
+          "viirs_o": 11051245.0,
+          "viirs_rate": 0.014297,
+          "viirs_usable_fraction": 0.972004,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.014297,
+              "effect": -0.027536,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.021064,
+              "effect": -0.020769,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.021654,
+              "effect": -0.020179,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.019208,
+              "effect": -0.022625,
+              "learned_residual": -0.001856,
+              "sigma": 0.011882,
+              "gate": 0.021882,
+              "margin_slack": 0.000743,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 3.8e-05,
+          "included_block_indices": [
+            2
+          ],
+          "recovered_days": 3,
+          "matches_aqua_direction": true
+        },
+        "101": {
+          "days_observed": 27,
+          "days_in_period": 30,
+          "viirs_d": 191.0,
+          "viirs_o": 12443188.0,
+          "viirs_rate": 0.01535,
+          "viirs_usable_fraction": 0.972828,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.01535,
+              "effect": -0.026483,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.022615,
+              "effect": -0.019218,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.023249,
+              "effect": -0.018584,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.020753,
+              "effect": -0.02108,
+              "learned_residual": -0.001863,
+              "sigma": 0.011918,
+              "gate": 0.021918,
+              "margin_slack": -0.000838,
+              "label": "insufficient_evidence"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.001507,
+          "included_block_indices": [
+            0,
+            2
+          ],
+          "recovered_days": 6,
+          "matches_aqua_direction": false
+        },
+        "011": {
+          "days_observed": 27,
+          "days_in_period": 30,
+          "viirs_d": 193.0,
+          "viirs_o": 12443672.0,
+          "viirs_rate": 0.01551,
+          "viirs_usable_fraction": 0.972866,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.01551,
+              "effect": -0.026323,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.022851,
+              "effect": -0.018982,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.023491,
+              "effect": -0.018342,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.020988,
+              "effect": -0.020845,
+              "learned_residual": -0.001864,
+              "sigma": 0.011923,
+              "gate": 0.021923,
+              "margin_slack": -0.001078,
+              "label": "insufficient_evidence"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.001742,
+          "included_block_indices": [
+            1,
+            2
+          ],
+          "recovered_days": 6,
+          "matches_aqua_direction": false
+        },
+        "111": {
+          "days_observed": 30,
+          "days_in_period": 30,
+          "viirs_d": 226.0,
+          "viirs_o": 13835615.0,
+          "viirs_rate": 0.016335,
+          "viirs_usable_fraction": 0.973521,
+          "production_calendar_complete": true,
+          "methods": {
+            "raw": {
+              "rate": 0.016335,
+              "effect": -0.025498,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.024066,
+              "effect": -0.017767,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.02474,
+              "effect": -0.017093,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.022198,
+              "effect": -0.019635,
+              "learned_residual": -0.001868,
+              "sigma": 0.011951,
+              "gate": 0.021951,
+              "margin_slack": -0.002316,
+              "label": "insufficient_evidence"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.002952,
+          "included_block_indices": [
+            0,
+            1,
+            2
+          ],
+          "recovered_days": 9,
+          "matches_aqua_direction": false
+        }
+      },
+      "multi_budget_optimizer": [
+        {
+          "budget_blocks": 0,
+          "budget_days": 0,
+          "random_exact": {
+            "correct_prob": 1.0,
+            "expected_abs_error": 0.000406
+          },
+          "earliest_available": {
+            "mask_key": "000",
+            "correct": 1.0,
+            "abs_error": 0.000406,
+            "sigma": 0.011892,
+            "label": "decrease"
+          },
+          "highest_neighbor_activity": {
+            "mask_key": "000",
+            "correct": 1.0,
+            "abs_error": 0.000406,
+            "sigma": 0.011892,
+            "label": "decrease"
+          },
+          "max_uncertainty_reduction": {
+            "mask_key": "000",
+            "correct": 1.0,
+            "abs_error": 0.000406,
+            "sigma": 0.011892,
+            "label": "decrease"
+          },
+          "uncertainty_aware_spread": {
+            "mask_key": "000",
+            "correct": 1.0,
+            "abs_error": 0.000406,
+            "sigma": 0.011892,
+            "label": "decrease"
+          }
+        },
+        {
+          "budget_blocks": 1,
+          "budget_days": 3,
+          "random_exact": {
+            "correct_prob": 0.3333,
+            "expected_abs_error": 0.001494
+          },
+          "earliest_available": {
+            "mask_key": "100",
+            "correct": 0.0,
+            "abs_error": 0.002089,
+            "sigma": 0.011931,
+            "label": "insufficient_evidence"
+          },
+          "highest_neighbor_activity": {
+            "mask_key": "100",
+            "correct": 0.0,
+            "abs_error": 0.002089,
+            "sigma": 0.011931,
+            "label": "insufficient_evidence"
+          },
+          "max_uncertainty_reduction": {
+            "mask_key": "001",
+            "correct": 1.0,
+            "abs_error": 3.8e-05,
+            "sigma": 0.011882,
+            "label": "decrease"
+          },
+          "uncertainty_aware_spread": {
+            "mask_key": "001",
+            "correct": 1.0,
+            "abs_error": 3.8e-05,
+            "sigma": 0.011882,
+            "label": "decrease"
+          }
+        },
+        {
+          "budget_blocks": 2,
+          "budget_days": 6,
+          "random_exact": {
+            "correct_prob": 0.0,
+            "expected_abs_error": 0.002293
+          },
+          "earliest_available": {
+            "mask_key": "110",
+            "correct": 0.0,
+            "abs_error": 0.003631,
+            "sigma": 0.011966,
+            "label": "insufficient_evidence"
+          },
+          "highest_neighbor_activity": {
+            "mask_key": "110",
+            "correct": 0.0,
+            "abs_error": 0.003631,
+            "sigma": 0.011966,
+            "label": "insufficient_evidence"
+          },
+          "max_uncertainty_reduction": {
+            "mask_key": "101",
+            "correct": 0.0,
+            "abs_error": 0.001507,
+            "sigma": 0.011918,
+            "label": "insufficient_evidence"
+          },
+          "uncertainty_aware_spread": {
+            "mask_key": "011",
+            "correct": 0.0,
+            "abs_error": 0.001742,
+            "sigma": 0.011923,
+            "label": "insufficient_evidence"
+          }
+        },
+        {
+          "budget_blocks": 3,
+          "budget_days": 9,
+          "random_exact": {
+            "correct_prob": 0.0,
+            "expected_abs_error": 0.002952
+          },
+          "earliest_available": {
+            "mask_key": "111",
+            "correct": 0.0,
+            "abs_error": 0.002952,
+            "sigma": 0.011951,
+            "label": "insufficient_evidence"
+          },
+          "highest_neighbor_activity": {
+            "mask_key": "111",
+            "correct": 0.0,
+            "abs_error": 0.002952,
+            "sigma": 0.011951,
+            "label": "insufficient_evidence"
+          },
+          "max_uncertainty_reduction": {
+            "mask_key": "111",
+            "correct": 0.0,
+            "abs_error": 0.002952,
+            "sigma": 0.011951,
+            "label": "insufficient_evidence"
+          },
+          "uncertainty_aware_spread": {
+            "mask_key": "111",
+            "correct": 0.0,
+            "abs_error": 0.002952,
+            "sigma": 0.011951,
+            "label": "insufficient_evidence"
+          }
+        }
+      ]
+    },
+    {
+      "replay_id": "GAUL-3218:2025-09__late_month_9d",
+      "case_id": "GAUL-3218:2025-09",
+      "region_id": "GAUL-3218",
+      "region_name": "California",
+      "period_label": "September 2025",
+      "mask_label": "Late-month outage (days 19\u201327, 9 days)",
+      "days_in_month": 30,
+      "visible_days_before": 21,
+      "aqua_baseline_rate": 0.1673,
+      "aqua_full_target_rate": 0.096068,
+      "aqua_reference_direction": "decrease",
+      "practical_margin_tau": 0.01,
+      "blocks": [
+        {
+          "index": 0,
+          "label": "Days 19\u201321",
+          "days": [
+            19,
+            20,
+            21
+          ],
+          "viirs_d": 11.0,
+          "viirs_o": 1284932.0,
+          "viirs_rate": 0.008561,
+          "spread_score": 0.02508,
+          "neighbor_activity_score": 0.019355
+        },
+        {
+          "index": 1,
+          "label": "Days 22\u201324",
+          "days": [
+            22,
+            23,
+            24
+          ],
+          "viirs_d": 67.0,
+          "viirs_o": 1366993.0,
+          "viirs_rate": 0.049013,
+          "spread_score": 0.025002,
+          "neighbor_activity_score": 0.019355
+        },
+        {
+          "index": 2,
+          "label": "Days 25\u201327",
+          "days": [
+            25,
+            26,
+            27
+          ],
+          "viirs_d": 55.0,
+          "viirs_o": 1360641.0,
+          "viirs_rate": 0.040422,
+          "spread_score": 0.024922,
+          "neighbor_activity_score": 0.019355
+        }
+      ],
+      "subsets": {
+        "000": {
+          "days_observed": 21,
+          "days_in_period": 30,
+          "viirs_d": 982.0,
+          "viirs_o": 9377669.0,
+          "viirs_rate": 0.104717,
+          "viirs_usable_fraction": 0.942636,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.104717,
+              "effect": -0.062583,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.154283,
+              "effect": -0.013017,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.14391,
+              "effect": -0.02339,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.151344,
+              "effect": -0.015956,
+              "learned_residual": -0.002939,
+              "sigma": 0.014907,
+              "gate": 0.024907,
+              "margin_slack": -0.008951,
+              "label": "insufficient_evidence"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.055276,
+          "included_block_indices": [],
+          "recovered_days": 0,
+          "matches_aqua_direction": false
+        },
+        "100": {
+          "days_observed": 24,
+          "days_in_period": 30,
+          "viirs_d": 993.0,
+          "viirs_o": 10662601.0,
+          "viirs_rate": 0.093129,
+          "viirs_usable_fraction": 0.937821,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.093129,
+              "effect": -0.074171,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.137211,
+              "effect": -0.030089,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.127985,
+              "effect": -0.039315,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.134473,
+              "effect": -0.032827,
+              "learned_residual": -0.002738,
+              "sigma": 0.014521,
+              "gate": 0.024521,
+              "margin_slack": 0.008307,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.038405,
+          "included_block_indices": [
+            0
+          ],
+          "recovered_days": 3,
+          "matches_aqua_direction": true
+        },
+        "010": {
+          "days_observed": 24,
+          "days_in_period": 30,
+          "viirs_d": 1049.0,
+          "viirs_o": 10744662.0,
+          "viirs_rate": 0.09763,
+          "viirs_usable_fraction": 0.945039,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.09763,
+              "effect": -0.06967,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.143842,
+              "effect": -0.023458,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.13417,
+              "effect": -0.03313,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.141021,
+              "effect": -0.026279,
+              "learned_residual": -0.00282,
+              "sigma": 0.014671,
+              "gate": 0.024671,
+              "margin_slack": 0.001608,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.044953,
+          "included_block_indices": [
+            1
+          ],
+          "recovered_days": 3,
+          "matches_aqua_direction": true
+        },
+        "110": {
+          "days_observed": 27,
+          "days_in_period": 30,
+          "viirs_d": 1060.0,
+          "viirs_o": 12029594.0,
+          "viirs_rate": 0.088116,
+          "viirs_usable_fraction": 0.940493,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.088116,
+              "effect": -0.079184,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.129825,
+              "effect": -0.037475,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.121096,
+              "effect": -0.046204,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.127169,
+              "effect": -0.040131,
+              "learned_residual": -0.002655,
+              "sigma": 0.014354,
+              "gate": 0.024354,
+              "margin_slack": 0.015777,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.031101,
+          "included_block_indices": [
+            0,
+            1
+          ],
+          "recovered_days": 6,
+          "matches_aqua_direction": true
+        },
+        "001": {
+          "days_observed": 24,
+          "days_in_period": 30,
+          "viirs_d": 1037.0,
+          "viirs_o": 10738310.0,
+          "viirs_rate": 0.09657,
+          "viirs_usable_fraction": 0.94448,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.09657,
+              "effect": -0.07073,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.14228,
+              "effect": -0.02502,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.132714,
+              "effect": -0.034586,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.139478,
+              "effect": -0.027822,
+              "learned_residual": -0.002802,
+              "sigma": 0.014635,
+              "gate": 0.024635,
+              "margin_slack": 0.003186,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.04341,
+          "included_block_indices": [
+            2
+          ],
+          "recovered_days": 3,
+          "matches_aqua_direction": true
+        },
+        "101": {
+          "days_observed": 27,
+          "days_in_period": 30,
+          "viirs_d": 1048.0,
+          "viirs_o": 12023242.0,
+          "viirs_rate": 0.087165,
+          "viirs_usable_fraction": 0.939996,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.087165,
+              "effect": -0.080135,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.128423,
+              "effect": -0.038877,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.119788,
+              "effect": -0.047512,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.125784,
+              "effect": -0.041516,
+              "learned_residual": -0.002639,
+              "sigma": 0.014322,
+              "gate": 0.024322,
+              "margin_slack": 0.017194,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.029716,
+          "included_block_indices": [
+            0,
+            2
+          ],
+          "recovered_days": 6,
+          "matches_aqua_direction": true
+        },
+        "011": {
+          "days_observed": 27,
+          "days_in_period": 30,
+          "viirs_d": 1104.0,
+          "viirs_o": 12105303.0,
+          "viirs_rate": 0.0912,
+          "viirs_usable_fraction": 0.946412,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.0912,
+              "effect": -0.0761,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.134368,
+              "effect": -0.032932,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.125333,
+              "effect": -0.041967,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.131656,
+              "effect": -0.035644,
+              "learned_residual": -0.002712,
+              "sigma": 0.014456,
+              "gate": 0.024456,
+              "margin_slack": 0.011188,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.035588,
+          "included_block_indices": [
+            1,
+            2
+          ],
+          "recovered_days": 6,
+          "matches_aqua_direction": true
+        },
+        "111": {
+          "days_observed": 30,
+          "days_in_period": 30,
+          "viirs_d": 1115.0,
+          "viirs_o": 13390235.0,
+          "viirs_rate": 0.08327,
+          "viirs_usable_fraction": 0.942183,
+          "production_calendar_complete": true,
+          "methods": {
+            "raw": {
+              "rate": 0.08327,
+              "effect": -0.08403,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.122684,
+              "effect": -0.044616,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.114435,
+              "effect": -0.052865,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.12011,
+              "effect": -0.04719,
+              "learned_residual": -0.002574,
+              "sigma": 0.014192,
+              "gate": 0.024192,
+              "margin_slack": 0.022998,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.024042,
+          "included_block_indices": [
+            0,
+            1,
+            2
+          ],
+          "recovered_days": 9,
+          "matches_aqua_direction": true
+        }
+      },
+      "multi_budget_optimizer": [
+        {
+          "budget_blocks": 0,
+          "budget_days": 0,
+          "random_exact": {
+            "correct_prob": 0.0,
+            "expected_abs_error": 0.055276
+          },
+          "earliest_available": {
+            "mask_key": "000",
+            "correct": 0.0,
+            "abs_error": 0.055276,
+            "sigma": 0.014907,
+            "label": "insufficient_evidence"
+          },
+          "highest_neighbor_activity": {
+            "mask_key": "000",
+            "correct": 0.0,
+            "abs_error": 0.055276,
+            "sigma": 0.014907,
+            "label": "insufficient_evidence"
+          },
+          "max_uncertainty_reduction": {
+            "mask_key": "000",
+            "correct": 0.0,
+            "abs_error": 0.055276,
+            "sigma": 0.014907,
+            "label": "insufficient_evidence"
+          },
+          "uncertainty_aware_spread": {
+            "mask_key": "000",
+            "correct": 0.0,
+            "abs_error": 0.055276,
+            "sigma": 0.014907,
+            "label": "insufficient_evidence"
+          }
+        },
+        {
+          "budget_blocks": 1,
+          "budget_days": 3,
+          "random_exact": {
+            "correct_prob": 1.0,
+            "expected_abs_error": 0.042256
+          },
+          "earliest_available": {
+            "mask_key": "100",
+            "correct": 1.0,
+            "abs_error": 0.038405,
+            "sigma": 0.014521,
+            "label": "decrease"
+          },
+          "highest_neighbor_activity": {
+            "mask_key": "100",
+            "correct": 1.0,
+            "abs_error": 0.038405,
+            "sigma": 0.014521,
+            "label": "decrease"
+          },
+          "max_uncertainty_reduction": {
+            "mask_key": "100",
+            "correct": 1.0,
+            "abs_error": 0.038405,
+            "sigma": 0.014521,
+            "label": "decrease"
+          },
+          "uncertainty_aware_spread": {
+            "mask_key": "100",
+            "correct": 1.0,
+            "abs_error": 0.038405,
+            "sigma": 0.014521,
+            "label": "decrease"
+          }
+        },
+        {
+          "budget_blocks": 2,
+          "budget_days": 6,
+          "random_exact": {
+            "correct_prob": 1.0,
+            "expected_abs_error": 0.032135
+          },
+          "earliest_available": {
+            "mask_key": "110",
+            "correct": 1.0,
+            "abs_error": 0.031101,
+            "sigma": 0.014354,
+            "label": "decrease"
+          },
+          "highest_neighbor_activity": {
+            "mask_key": "110",
+            "correct": 1.0,
+            "abs_error": 0.031101,
+            "sigma": 0.014354,
+            "label": "decrease"
+          },
+          "max_uncertainty_reduction": {
+            "mask_key": "101",
+            "correct": 1.0,
+            "abs_error": 0.029716,
+            "sigma": 0.014322,
+            "label": "decrease"
+          },
+          "uncertainty_aware_spread": {
+            "mask_key": "110",
+            "correct": 1.0,
+            "abs_error": 0.031101,
+            "sigma": 0.014354,
+            "label": "decrease"
+          }
+        },
+        {
+          "budget_blocks": 3,
+          "budget_days": 9,
+          "random_exact": {
+            "correct_prob": 1.0,
+            "expected_abs_error": 0.024042
+          },
+          "earliest_available": {
+            "mask_key": "111",
+            "correct": 1.0,
+            "abs_error": 0.024042,
+            "sigma": 0.014192,
+            "label": "decrease"
+          },
+          "highest_neighbor_activity": {
+            "mask_key": "111",
+            "correct": 1.0,
+            "abs_error": 0.024042,
+            "sigma": 0.014192,
+            "label": "decrease"
+          },
+          "max_uncertainty_reduction": {
+            "mask_key": "111",
+            "correct": 1.0,
+            "abs_error": 0.024042,
+            "sigma": 0.014192,
+            "label": "decrease"
+          },
+          "uncertainty_aware_spread": {
+            "mask_key": "111",
+            "correct": 1.0,
+            "abs_error": 0.024042,
+            "sigma": 0.014192,
+            "label": "decrease"
+          }
+        }
+      ]
+    },
+    {
+      "replay_id": "GAUL-3218:2025-09__mid_month_9d",
+      "case_id": "GAUL-3218:2025-09",
+      "region_id": "GAUL-3218",
+      "region_name": "California",
+      "period_label": "September 2025",
+      "mask_label": "Mid-month continuous outage (days 10\u201318, 9 days)",
+      "days_in_month": 30,
+      "visible_days_before": 21,
+      "aqua_baseline_rate": 0.1673,
+      "aqua_full_target_rate": 0.096068,
+      "aqua_reference_direction": "decrease",
+      "practical_margin_tau": 0.01,
+      "blocks": [
+        {
+          "index": 0,
+          "label": "Days 10\u201312",
+          "days": [
+            10,
+            11,
+            12
+          ],
+          "viirs_d": 42.0,
+          "viirs_o": 1381067.0,
+          "viirs_rate": 0.030411,
+          "spread_score": 0.128861,
+          "neighbor_activity_score": 0.077893
+        },
+        {
+          "index": 1,
+          "label": "Days 13\u201315",
+          "days": [
+            13,
+            14,
+            15
+          ],
+          "viirs_d": 52.0,
+          "viirs_o": 1392485.0,
+          "viirs_rate": 0.037343,
+          "spread_score": 0.128698,
+          "neighbor_activity_score": 0.077893
+        },
+        {
+          "index": 2,
+          "label": "Days 16\u201318",
+          "days": [
+            16,
+            17,
+            18
+          ],
+          "viirs_d": 39.0,
+          "viirs_o": 1231783.0,
+          "viirs_rate": 0.031661,
+          "spread_score": 0.128525,
+          "neighbor_activity_score": 0.077893
+        }
+      ],
+      "subsets": {
+        "000": {
+          "days_observed": 21,
+          "days_in_period": 30,
+          "viirs_d": 982.0,
+          "viirs_o": 9384900.0,
+          "viirs_rate": 0.104636,
+          "viirs_usable_fraction": 0.943362,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.104636,
+              "effect": -0.062664,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.154164,
+              "effect": -0.013136,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.143799,
+              "effect": -0.023501,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.151226,
+              "effect": -0.016074,
+              "learned_residual": -0.002938,
+              "sigma": 0.014904,
+              "gate": 0.024904,
+              "margin_slack": -0.00883,
+              "label": "insufficient_evidence"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.055158,
+          "included_block_indices": [],
+          "recovered_days": 0,
+          "matches_aqua_direction": false
+        },
+        "100": {
+          "days_observed": 24,
+          "days_in_period": 30,
+          "viirs_d": 1024.0,
+          "viirs_o": 10765967.0,
+          "viirs_rate": 0.095115,
+          "viirs_usable_fraction": 0.946913,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.095115,
+              "effect": -0.072185,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.140136,
+              "effect": -0.027164,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.130714,
+              "effect": -0.036586,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.137357,
+              "effect": -0.029943,
+              "learned_residual": -0.002779,
+              "sigma": 0.014587,
+              "gate": 0.024587,
+              "margin_slack": 0.005356,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.041289,
+          "included_block_indices": [
+            0
+          ],
+          "recovered_days": 3,
+          "matches_aqua_direction": true
+        },
+        "010": {
+          "days_observed": 24,
+          "days_in_period": 30,
+          "viirs_d": 1034.0,
+          "viirs_o": 10777385.0,
+          "viirs_rate": 0.095942,
+          "viirs_usable_fraction": 0.947917,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.095942,
+              "effect": -0.071358,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.141354,
+              "effect": -0.025946,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.13185,
+              "effect": -0.03545,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.13856,
+              "effect": -0.02874,
+              "learned_residual": -0.002794,
+              "sigma": 0.014614,
+              "gate": 0.024614,
+              "margin_slack": 0.004125,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.042492,
+          "included_block_indices": [
+            1
+          ],
+          "recovered_days": 3,
+          "matches_aqua_direction": true
+        },
+        "110": {
+          "days_observed": 27,
+          "days_in_period": 30,
+          "viirs_d": 1076.0,
+          "viirs_o": 12158452.0,
+          "viirs_rate": 0.088498,
+          "viirs_usable_fraction": 0.950567,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.088498,
+              "effect": -0.078802,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.130388,
+              "effect": -0.036912,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.121621,
+              "effect": -0.045679,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.127719,
+              "effect": -0.039581,
+              "learned_residual": -0.002668,
+              "sigma": 0.014366,
+              "gate": 0.024366,
+              "margin_slack": 0.015214,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.031651,
+          "included_block_indices": [
+            0,
+            1
+          ],
+          "recovered_days": 6,
+          "matches_aqua_direction": true
+        },
+        "001": {
+          "days_observed": 24,
+          "days_in_period": 30,
+          "viirs_d": 1021.0,
+          "viirs_o": 10616683.0,
+          "viirs_rate": 0.096169,
+          "viirs_usable_fraction": 0.933783,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.096169,
+              "effect": -0.071131,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.14169,
+              "effect": -0.02561,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.132163,
+              "effect": -0.035137,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.138904,
+              "effect": -0.028396,
+              "learned_residual": -0.002786,
+              "sigma": 0.014622,
+              "gate": 0.024622,
+              "margin_slack": 0.003774,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.042836,
+          "included_block_indices": [
+            2
+          ],
+          "recovered_days": 3,
+          "matches_aqua_direction": true
+        },
+        "101": {
+          "days_observed": 27,
+          "days_in_period": 30,
+          "viirs_d": 1063.0,
+          "viirs_o": 11997750.0,
+          "viirs_rate": 0.0886,
+          "viirs_usable_fraction": 0.938003,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.0886,
+              "effect": -0.0787,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.130538,
+              "effect": -0.036762,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.121761,
+              "effect": -0.045539,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.127876,
+              "effect": -0.039424,
+              "learned_residual": -0.002662,
+              "sigma": 0.01437,
+              "gate": 0.02437,
+              "margin_slack": 0.015055,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.031808,
+          "included_block_indices": [
+            0,
+            2
+          ],
+          "recovered_days": 6,
+          "matches_aqua_direction": true
+        },
+        "011": {
+          "days_observed": 27,
+          "days_in_period": 30,
+          "viirs_d": 1073.0,
+          "viirs_o": 12009168.0,
+          "viirs_rate": 0.089348,
+          "viirs_usable_fraction": 0.938896,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.089348,
+              "effect": -0.077952,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.13164,
+              "effect": -0.03566,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.122789,
+              "effect": -0.044511,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.128965,
+              "effect": -0.038335,
+              "learned_residual": -0.002675,
+              "sigma": 0.014395,
+              "gate": 0.024395,
+              "margin_slack": 0.01394,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.032897,
+          "included_block_indices": [
+            1,
+            2
+          ],
+          "recovered_days": 6,
+          "matches_aqua_direction": true
+        },
+        "111": {
+          "days_observed": 30,
+          "days_in_period": 30,
+          "viirs_d": 1115.0,
+          "viirs_o": 13390235.0,
+          "viirs_rate": 0.08327,
+          "viirs_usable_fraction": 0.942183,
+          "production_calendar_complete": true,
+          "methods": {
+            "raw": {
+              "rate": 0.08327,
+              "effect": -0.08403,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.122684,
+              "effect": -0.044616,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.114435,
+              "effect": -0.052865,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.12011,
+              "effect": -0.04719,
+              "learned_residual": -0.002574,
+              "sigma": 0.014192,
+              "gate": 0.024192,
+              "margin_slack": 0.022998,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.024042,
+          "included_block_indices": [
+            0,
+            1,
+            2
+          ],
+          "recovered_days": 9,
+          "matches_aqua_direction": true
+        }
+      },
+      "multi_budget_optimizer": [
+        {
+          "budget_blocks": 0,
+          "budget_days": 0,
+          "random_exact": {
+            "correct_prob": 0.0,
+            "expected_abs_error": 0.055158
+          },
+          "earliest_available": {
+            "mask_key": "000",
+            "correct": 0.0,
+            "abs_error": 0.055158,
+            "sigma": 0.014904,
+            "label": "insufficient_evidence"
+          },
+          "highest_neighbor_activity": {
+            "mask_key": "000",
+            "correct": 0.0,
+            "abs_error": 0.055158,
+            "sigma": 0.014904,
+            "label": "insufficient_evidence"
+          },
+          "max_uncertainty_reduction": {
+            "mask_key": "000",
+            "correct": 0.0,
+            "abs_error": 0.055158,
+            "sigma": 0.014904,
+            "label": "insufficient_evidence"
+          },
+          "uncertainty_aware_spread": {
+            "mask_key": "000",
+            "correct": 0.0,
+            "abs_error": 0.055158,
+            "sigma": 0.014904,
+            "label": "insufficient_evidence"
+          }
+        },
+        {
+          "budget_blocks": 1,
+          "budget_days": 3,
+          "random_exact": {
+            "correct_prob": 1.0,
+            "expected_abs_error": 0.042206
+          },
+          "earliest_available": {
+            "mask_key": "100",
+            "correct": 1.0,
+            "abs_error": 0.041289,
+            "sigma": 0.014587,
+            "label": "decrease"
+          },
+          "highest_neighbor_activity": {
+            "mask_key": "100",
+            "correct": 1.0,
+            "abs_error": 0.041289,
+            "sigma": 0.014587,
+            "label": "decrease"
+          },
+          "max_uncertainty_reduction": {
+            "mask_key": "100",
+            "correct": 1.0,
+            "abs_error": 0.041289,
+            "sigma": 0.014587,
+            "label": "decrease"
+          },
+          "uncertainty_aware_spread": {
+            "mask_key": "100",
+            "correct": 1.0,
+            "abs_error": 0.041289,
+            "sigma": 0.014587,
+            "label": "decrease"
+          }
+        },
+        {
+          "budget_blocks": 2,
+          "budget_days": 6,
+          "random_exact": {
+            "correct_prob": 1.0,
+            "expected_abs_error": 0.032119
+          },
+          "earliest_available": {
+            "mask_key": "110",
+            "correct": 1.0,
+            "abs_error": 0.031651,
+            "sigma": 0.014366,
+            "label": "decrease"
+          },
+          "highest_neighbor_activity": {
+            "mask_key": "110",
+            "correct": 1.0,
+            "abs_error": 0.031651,
+            "sigma": 0.014366,
+            "label": "decrease"
+          },
+          "max_uncertainty_reduction": {
+            "mask_key": "110",
+            "correct": 1.0,
+            "abs_error": 0.031651,
+            "sigma": 0.014366,
+            "label": "decrease"
+          },
+          "uncertainty_aware_spread": {
+            "mask_key": "110",
+            "correct": 1.0,
+            "abs_error": 0.031651,
+            "sigma": 0.014366,
+            "label": "decrease"
+          }
+        },
+        {
+          "budget_blocks": 3,
+          "budget_days": 9,
+          "random_exact": {
+            "correct_prob": 1.0,
+            "expected_abs_error": 0.024042
+          },
+          "earliest_available": {
+            "mask_key": "111",
+            "correct": 1.0,
+            "abs_error": 0.024042,
+            "sigma": 0.014192,
+            "label": "decrease"
+          },
+          "highest_neighbor_activity": {
+            "mask_key": "111",
+            "correct": 1.0,
+            "abs_error": 0.024042,
+            "sigma": 0.014192,
+            "label": "decrease"
+          },
+          "max_uncertainty_reduction": {
+            "mask_key": "111",
+            "correct": 1.0,
+            "abs_error": 0.024042,
+            "sigma": 0.014192,
+            "label": "decrease"
+          },
+          "uncertainty_aware_spread": {
+            "mask_key": "111",
+            "correct": 1.0,
+            "abs_error": 0.024042,
+            "sigma": 0.014192,
+            "label": "decrease"
+          }
+        }
+      ]
+    },
+    {
+      "replay_id": "GAUL-3218:2025-09__split_jul2024_9d",
+      "case_id": "GAUL-3218:2025-09",
+      "region_id": "GAUL-3218",
+      "region_name": "California",
+      "period_label": "September 2025",
+      "mask_label": "Split mid + late outage (CA Jul 2024 style, 9 days)",
+      "days_in_month": 30,
+      "visible_days_before": 21,
+      "aqua_baseline_rate": 0.1673,
+      "aqua_full_target_rate": 0.096068,
+      "aqua_reference_direction": "decrease",
+      "practical_margin_tau": 0.01,
+      "blocks": [
+        {
+          "index": 0,
+          "label": "Days 10\u201312",
+          "days": [
+            10,
+            11,
+            12
+          ],
+          "viirs_d": 42.0,
+          "viirs_o": 1381067.0,
+          "viirs_rate": 0.030411,
+          "spread_score": 0.117987,
+          "neighbor_activity_score": 0.087991
+        },
+        {
+          "index": 1,
+          "label": "Days 13\u201315",
+          "days": [
+            13,
+            14,
+            15
+          ],
+          "viirs_d": 52.0,
+          "viirs_o": 1392485.0,
+          "viirs_rate": 0.037343,
+          "spread_score": 0.117808,
+          "neighbor_activity_score": 0.087991
+        },
+        {
+          "index": 2,
+          "label": "Days 24\u201326",
+          "days": [
+            24,
+            25,
+            26
+          ],
+          "viirs_d": 44.0,
+          "viirs_o": 1358676.0,
+          "viirs_rate": 0.032384,
+          "spread_score": 0.03599,
+          "neighbor_activity_score": 0.043139
+        }
+      ],
+      "subsets": {
+        "000": {
+          "days_observed": 21,
+          "days_in_period": 30,
+          "viirs_d": 977.0,
+          "viirs_o": 9258007.0,
+          "viirs_rate": 0.10553,
+          "viirs_usable_fraction": 0.930607,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.10553,
+              "effect": -0.06177,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.155482,
+              "effect": -0.011818,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.145028,
+              "effect": -0.022272,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.152542,
+              "effect": -0.014758,
+              "learned_residual": -0.00294,
+              "sigma": 0.014934,
+              "gate": 0.024934,
+              "margin_slack": -0.010176,
+              "label": "insufficient_evidence"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.056474,
+          "included_block_indices": [],
+          "recovered_days": 0,
+          "matches_aqua_direction": false
+        },
+        "100": {
+          "days_observed": 24,
+          "days_in_period": 30,
+          "viirs_d": 1019.0,
+          "viirs_o": 10639074.0,
+          "viirs_rate": 0.095779,
+          "viirs_usable_fraction": 0.935752,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.095779,
+              "effect": -0.071521,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.141115,
+              "effect": -0.026185,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.131627,
+              "effect": -0.035673,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.138333,
+              "effect": -0.028967,
+              "learned_residual": -0.002781,
+              "sigma": 0.014609,
+              "gate": 0.024609,
+              "margin_slack": 0.004357,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.042265,
+          "included_block_indices": [
+            0
+          ],
+          "recovered_days": 3,
+          "matches_aqua_direction": true
+        },
+        "010": {
+          "days_observed": 24,
+          "days_in_period": 30,
+          "viirs_d": 1029.0,
+          "viirs_o": 10650492.0,
+          "viirs_rate": 0.096615,
+          "viirs_usable_fraction": 0.936756,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.096615,
+              "effect": -0.070685,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.142347,
+              "effect": -0.024953,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.132776,
+              "effect": -0.034524,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.139551,
+              "effect": -0.027749,
+              "learned_residual": -0.002796,
+              "sigma": 0.014637,
+              "gate": 0.024637,
+              "margin_slack": 0.003112,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.043483,
+          "included_block_indices": [
+            1
+          ],
+          "recovered_days": 3,
+          "matches_aqua_direction": true
+        },
+        "110": {
+          "days_observed": 27,
+          "days_in_period": 30,
+          "viirs_d": 1071.0,
+          "viirs_o": 12031559.0,
+          "viirs_rate": 0.089016,
+          "viirs_usable_fraction": 0.940646,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.089016,
+              "effect": -0.078284,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.13115,
+              "effect": -0.03615,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.122332,
+              "effect": -0.044968,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.12848,
+              "effect": -0.03882,
+              "learned_residual": -0.002671,
+              "sigma": 0.014384,
+              "gate": 0.024384,
+              "margin_slack": 0.014437,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.032412,
+          "included_block_indices": [
+            0,
+            1
+          ],
+          "recovered_days": 6,
+          "matches_aqua_direction": true
+        },
+        "001": {
+          "days_observed": 24,
+          "days_in_period": 30,
+          "viirs_d": 1021.0,
+          "viirs_o": 10616683.0,
+          "viirs_rate": 0.096169,
+          "viirs_usable_fraction": 0.933783,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.096169,
+              "effect": -0.071131,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.14169,
+              "effect": -0.02561,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.132163,
+              "effect": -0.035137,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.138904,
+              "effect": -0.028396,
+              "learned_residual": -0.002786,
+              "sigma": 0.014622,
+              "gate": 0.024622,
+              "margin_slack": 0.003774,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.042836,
+          "included_block_indices": [
+            2
+          ],
+          "recovered_days": 3,
+          "matches_aqua_direction": true
+        },
+        "101": {
+          "days_observed": 27,
+          "days_in_period": 30,
+          "viirs_d": 1063.0,
+          "viirs_o": 11997750.0,
+          "viirs_rate": 0.0886,
+          "viirs_usable_fraction": 0.938003,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.0886,
+              "effect": -0.0787,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.130538,
+              "effect": -0.036762,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.121761,
+              "effect": -0.045539,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.127876,
+              "effect": -0.039424,
+              "learned_residual": -0.002662,
+              "sigma": 0.01437,
+              "gate": 0.02437,
+              "margin_slack": 0.015055,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.031808,
+          "included_block_indices": [
+            0,
+            2
+          ],
+          "recovered_days": 6,
+          "matches_aqua_direction": true
+        },
+        "011": {
+          "days_observed": 27,
+          "days_in_period": 30,
+          "viirs_d": 1073.0,
+          "viirs_o": 12009168.0,
+          "viirs_rate": 0.089348,
+          "viirs_usable_fraction": 0.938896,
+          "production_calendar_complete": false,
+          "methods": {
+            "raw": {
+              "rate": 0.089348,
+              "effect": -0.077952,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.13164,
+              "effect": -0.03566,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.122789,
+              "effect": -0.044511,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.128965,
+              "effect": -0.038335,
+              "learned_residual": -0.002675,
+              "sigma": 0.014395,
+              "gate": 0.024395,
+              "margin_slack": 0.01394,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.032897,
+          "included_block_indices": [
+            1,
+            2
+          ],
+          "recovered_days": 6,
+          "matches_aqua_direction": true
+        },
+        "111": {
+          "days_observed": 30,
+          "days_in_period": 30,
+          "viirs_d": 1115.0,
+          "viirs_o": 13390235.0,
+          "viirs_rate": 0.08327,
+          "viirs_usable_fraction": 0.942183,
+          "production_calendar_complete": true,
+          "methods": {
+            "raw": {
+              "rate": 0.08327,
+              "effect": -0.08403,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "a_h": {
+              "rate": 0.122684,
+              "effect": -0.044616,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "seasonal": {
+              "rate": 0.114435,
+              "effect": -0.052865,
+              "sigma": null,
+              "gate": 0.01,
+              "label": "decrease"
+            },
+            "residual_ai": {
+              "rate": 0.12011,
+              "effect": -0.04719,
+              "learned_residual": -0.002574,
+              "sigma": 0.014192,
+              "gate": 0.024192,
+              "margin_slack": 0.022998,
+              "label": "decrease"
+            }
+          },
+          "abs_error_ai_vs_aqua": 0.024042,
+          "included_block_indices": [
+            0,
+            1,
+            2
+          ],
+          "recovered_days": 9,
+          "matches_aqua_direction": true
+        }
+      },
+      "multi_budget_optimizer": [
+        {
+          "budget_blocks": 0,
+          "budget_days": 0,
+          "random_exact": {
+            "correct_prob": 0.0,
+            "expected_abs_error": 0.056474
+          },
+          "earliest_available": {
+            "mask_key": "000",
+            "correct": 0.0,
+            "abs_error": 0.056474,
+            "sigma": 0.014934,
+            "label": "insufficient_evidence"
+          },
+          "highest_neighbor_activity": {
+            "mask_key": "000",
+            "correct": 0.0,
+            "abs_error": 0.056474,
+            "sigma": 0.014934,
+            "label": "insufficient_evidence"
+          },
+          "max_uncertainty_reduction": {
+            "mask_key": "000",
+            "correct": 0.0,
+            "abs_error": 0.056474,
+            "sigma": 0.014934,
+            "label": "insufficient_evidence"
+          },
+          "uncertainty_aware_spread": {
+            "mask_key": "000",
+            "correct": 0.0,
+            "abs_error": 0.056474,
+            "sigma": 0.014934,
+            "label": "insufficient_evidence"
+          }
+        },
+        {
+          "budget_blocks": 1,
+          "budget_days": 3,
+          "random_exact": {
+            "correct_prob": 1.0,
+            "expected_abs_error": 0.042861
+          },
+          "earliest_available": {
+            "mask_key": "100",
+            "correct": 1.0,
+            "abs_error": 0.042265,
+            "sigma": 0.014609,
+            "label": "decrease"
+          },
+          "highest_neighbor_activity": {
+            "mask_key": "100",
+            "correct": 1.0,
+            "abs_error": 0.042265,
+            "sigma": 0.014609,
+            "label": "decrease"
+          },
+          "max_uncertainty_reduction": {
+            "mask_key": "100",
+            "correct": 1.0,
+            "abs_error": 0.042265,
+            "sigma": 0.014609,
+            "label": "decrease"
+          },
+          "uncertainty_aware_spread": {
+            "mask_key": "100",
+            "correct": 1.0,
+            "abs_error": 0.042265,
+            "sigma": 0.014609,
+            "label": "decrease"
+          }
+        },
+        {
+          "budget_blocks": 2,
+          "budget_days": 6,
+          "random_exact": {
+            "correct_prob": 1.0,
+            "expected_abs_error": 0.032372
+          },
+          "earliest_available": {
+            "mask_key": "110",
+            "correct": 1.0,
+            "abs_error": 0.032412,
+            "sigma": 0.014384,
+            "label": "decrease"
+          },
+          "highest_neighbor_activity": {
+            "mask_key": "110",
+            "correct": 1.0,
+            "abs_error": 0.032412,
+            "sigma": 0.014384,
+            "label": "decrease"
+          },
+          "max_uncertainty_reduction": {
+            "mask_key": "101",
+            "correct": 1.0,
+            "abs_error": 0.031808,
+            "sigma": 0.01437,
+            "label": "decrease"
+          },
+          "uncertainty_aware_spread": {
+            "mask_key": "110",
+            "correct": 1.0,
+            "abs_error": 0.032412,
+            "sigma": 0.014384,
+            "label": "decrease"
+          }
+        },
+        {
+          "budget_blocks": 3,
+          "budget_days": 9,
+          "random_exact": {
+            "correct_prob": 1.0,
+            "expected_abs_error": 0.024042
+          },
+          "earliest_available": {
+            "mask_key": "111",
+            "correct": 1.0,
+            "abs_error": 0.024042,
+            "sigma": 0.014192,
+            "label": "decrease"
+          },
+          "highest_neighbor_activity": {
+            "mask_key": "111",
+            "correct": 1.0,
+            "abs_error": 0.024042,
+            "sigma": 0.014192,
+            "label": "decrease"
+          },
+          "max_uncertainty_reduction": {
+            "mask_key": "111",
+            "correct": 1.0,
+            "abs_error": 0.024042,
+            "sigma": 0.014192,
+            "label": "decrease"
+          },
+          "uncertainty_aware_spread": {
+            "mask_key": "111",
+            "correct": 1.0,
+            "abs_error": 0.024042,
+            "sigma": 0.014192,
+            "label": "decrease"
+          }
+        }
+      ]
+    }
+  ],
+  "region_specs": {
+    "GAUL-3218": {
+      "a_h": 1.47333728,
+      "usable_mean": 0.89241464,
+      "intercept": -0.00191695,
+      "weights": {
+        "viirs_r": -0.00012297,
+        "viirs_r_sin1": 0.00021396,
+        "viirs_r_cos1": 0.0012812,
+        "viirs_r_sin2": -0.00145114,
+        "viirs_r_cos2": 0.0001764,
+        "viirs_r_usable_centered": -0.00025438,
+        "sin1": -3.806e-05,
+        "cos1": 0.00058022,
+        "usable_centered": 0.0001624
+      },
+      "feature_means": {
+        "viirs_r": 0.06900425,
+        "viirs_r_sin1": -0.03376062,
+        "viirs_r_cos1": -0.02084037,
+        "viirs_r_sin2": 0.02244991,
+        "viirs_r_cos2": 4.734e-05,
+        "viirs_r_usable_centered": 0.00401995,
+        "sin1": -0.0,
+        "cos1": -0.0,
+        "usable_centered": 0.0
+      },
+      "feature_scales": {
+        "viirs_r": 0.11397551,
+        "viirs_r_sin1": 0.08550178,
+        "viirs_r_cos1": 0.09416661,
+        "viirs_r_sin2": 0.10955804,
+        "viirs_r_cos2": 0.07242266,
+        "viirs_r_usable_centered": 0.01022653,
+        "sin1": 0.70710678,
+        "cos1": 0.70710678,
+        "usable_centered": 0.10345373
+      },
+      "abstention_z": 1.0,
+      "error_model": {
+        "base_sigma": 0.01144266,
+        "rate_slope": 0.02288987,
+        "coverage_gap_slope": 0.0,
+        "min_sigma": 0.0027877,
+        "dev_mae": 0.00976567,
+        "dev_rmse": 0.01454765,
+        "oof_mae": 0.00976567,
+        "oof_rmse": 0.01454765,
+        "fold_a_h_recomputed": true,
+        "loyo_fold_a_h": {
+          "ex_2016": 1.47399785,
+          "ex_2017": 1.47591503,
+          "ex_2018": 1.46878862
+        },
+        "calibration_source": "2016-2018_loyo_out_of_fold_recomputed_a_h"
+      },
+      "footprint_cells": 473731
+    },
+    "GAUL-826": {
+      "a_h": 1.55490802,
+      "usable_mean": 0.5274762,
+      "intercept": -0.00795006,
+      "weights": {
+        "viirs_r": -0.00537121,
+        "viirs_r_sin1": 0.00401606,
+        "viirs_r_cos1": 0.00261575,
+        "viirs_r_sin2": -0.00085775,
+        "viirs_r_cos2": -0.00497068,
+        "viirs_r_usable_centered": -0.00026447,
+        "sin1": 0.00169772,
+        "cos1": -0.00068542,
+        "usable_centered": 0.00347168
+      },
+      "feature_means": {
+        "viirs_r": 0.07430115,
+        "viirs_r_sin1": -0.04460151,
+        "viirs_r_cos1": -0.02158348,
+        "viirs_r_sin2": 0.02424491,
+        "viirs_r_cos2": 0.00124393,
+        "viirs_r_usable_centered": 0.01247118,
+        "sin1": -0.0,
+        "cos1": -0.0,
+        "usable_centered": -0.0
+      },
+      "feature_scales": {
+        "viirs_r": 0.18821846,
+        "viirs_r_sin1": 0.1334877,
+        "viirs_r_cos1": 0.14378018,
+        "viirs_r_sin2": 0.18804143,
+        "viirs_r_cos2": 0.07069587,
+        "viirs_r_usable_centered": 0.06720562,
+        "sin1": 0.70710678,
+        "cos1": 0.70710678,
+        "usable_centered": 0.26728091
+      },
+      "abstention_z": 1.0,
+      "error_model": {
+        "base_sigma": 0.00519001,
+        "rate_slope": 0.05652588,
+        "coverage_gap_slope": 0.01754597,
+        "min_sigma": 0.00248287,
+        "dev_mae": 0.01356805,
+        "dev_rmse": 0.02466906,
+        "oof_mae": 0.01356805,
+        "oof_rmse": 0.02466906,
+        "fold_a_h_recomputed": true,
+        "loyo_fold_a_h": {
+          "ex_2016": 1.55395826,
+          "ex_2017": 1.56282294,
+          "ex_2018": 1.5435403
+        },
+        "calibration_source": "2016-2018_loyo_out_of_fold_recomputed_a_h"
+      },
+      "footprint_cells": 1101703
+    }
+  },
+  "featured_months": [
+    {
+      "case_id": "GAUL-3218:2024-07",
+      "region_id": "GAUL-3218",
+      "region_name": "California",
+      "period_label": "July 2024",
+      "year": 2024,
+      "month": 7,
+      "days_in_month": 31,
+      "paired_comparison_eligible": false,
+      "aqua_baseline_rate": 0.183147,
+      "aqua_target_rate": 0.302183,
+      "aqua_reference_label": "increase",
+      "published_ai_label": "insufficient_evidence",
+      "published_ai_effect": 0.027152,
+      "published_ai_sigma": 0.016256,
+      "seasonal_factor": 1.459903,
+      "practical_margin_tau": 0.01,
+      "recorded_weeks_count": 2,
+      "unavailable_weeks_count": 3,
+      "k_star_weeks": null,
+      "stability_1_week_drop_pct": null,
+      "stability_2_week_drop_pct": null,
+      "analytical_min_days_bound": null,
+      "most_influential_week": {
+        "week_id": "2024-W27",
+        "start_date": "2024-07-01",
+        "end_date": "2024-07-07",
+        "effect_shift_on_removal": 0.044138,
+        "verdict_without_week": "increase"
+      },
+      "weeks": [
+        {
+          "week_id": "2024-W27",
+          "start_date": "2024-07-01",
+          "end_date": "2024-07-07",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 308.0,
+          "viirs_o": 3253911.0,
+          "viirs_rate": 0.094655
+        },
+        {
+          "week_id": "2024-W28",
+          "start_date": "2024-07-08",
+          "end_date": "2024-07-14",
+          "days_in_period": 7,
+          "days_with_file": 2,
+          "status": "genuinely_unavailable",
+          "viirs_d": 195.0,
+          "viirs_o": 928819.0,
+          "viirs_rate": 0.209944
+        },
+        {
+          "week_id": "2024-W29",
+          "start_date": "2024-07-15",
+          "end_date": "2024-07-21",
+          "days_in_period": 7,
+          "days_with_file": 6,
+          "status": "genuinely_unavailable",
+          "viirs_d": 362.0,
+          "viirs_o": 2754478.0,
+          "viirs_rate": 0.131422
+        },
+        {
+          "week_id": "2024-W30",
+          "start_date": "2024-07-22",
+          "end_date": "2024-07-28",
+          "days_in_period": 7,
+          "days_with_file": 2,
+          "status": "genuinely_unavailable",
+          "viirs_d": 85.0,
+          "viirs_o": 926169.0,
+          "viirs_rate": 0.091776
+        },
+        {
+          "week_id": "2024-W31",
+          "start_date": "2024-07-29",
+          "end_date": "2024-08-04",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 490.0,
+          "viirs_o": 3169125.0,
+          "viirs_rate": 0.154617
+        }
+      ]
+    },
+    {
+      "case_id": "GAUL-3218:2025-06",
+      "region_id": "GAUL-3218",
+      "region_name": "California",
+      "period_label": "June 2025",
+      "year": 2025,
+      "month": 6,
+      "days_in_month": 30,
+      "paired_comparison_eligible": true,
+      "aqua_baseline_rate": 0.041833,
+      "aqua_target_rate": 0.019246,
+      "aqua_reference_label": "decrease",
+      "published_ai_label": "insufficient_evidence",
+      "published_ai_effect": -0.019635,
+      "published_ai_sigma": 0.011951,
+      "seasonal_factor": 1.514591,
+      "practical_margin_tau": 0.01,
+      "recorded_weeks_count": 5,
+      "unavailable_weeks_count": 1,
+      "k_star_weeks": null,
+      "stability_1_week_drop_pct": null,
+      "stability_2_week_drop_pct": null,
+      "analytical_min_days_bound": null,
+      "most_influential_week": {
+        "week_id": "2025-W24",
+        "start_date": "2025-06-09",
+        "end_date": "2025-06-15",
+        "effect_shift_on_removal": 0.002215,
+        "verdict_without_week": "insufficient_evidence"
+      },
+      "weeks": [
+        {
+          "week_id": "2025-W22",
+          "start_date": "2025-05-26",
+          "end_date": "2025-06-01",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 64.0,
+          "viirs_o": 3175392.0,
+          "viirs_rate": 0.020155
+        },
+        {
+          "week_id": "2025-W23",
+          "start_date": "2025-06-02",
+          "end_date": "2025-06-08",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 40.0,
+          "viirs_o": 3245050.0,
+          "viirs_rate": 0.012326
+        },
+        {
+          "week_id": "2025-W24",
+          "start_date": "2025-06-09",
+          "end_date": "2025-06-15",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 73.0,
+          "viirs_o": 3248985.0,
+          "viirs_rate": 0.022469
+        },
+        {
+          "week_id": "2025-W25",
+          "start_date": "2025-06-16",
+          "end_date": "2025-06-22",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 54.0,
+          "viirs_o": 3220272.0,
+          "viirs_rate": 0.016769
+        },
+        {
+          "week_id": "2025-W26",
+          "start_date": "2025-06-23",
+          "end_date": "2025-06-29",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 35.0,
+          "viirs_o": 3249670.0,
+          "viirs_rate": 0.01077
+        },
+        {
+          "week_id": "2025-W27",
+          "start_date": "2025-06-30",
+          "end_date": "2025-07-06",
+          "days_in_period": 7,
+          "days_with_file": 5,
+          "status": "genuinely_unavailable",
+          "viirs_d": 250.0,
+          "viirs_o": 2312857.0,
+          "viirs_rate": 0.108091
+        }
+      ]
+    },
+    {
+      "case_id": "GAUL-3218:2025-09",
+      "region_id": "GAUL-3218",
+      "region_name": "California",
+      "period_label": "September 2025",
+      "year": 2025,
+      "month": 9,
+      "days_in_month": 30,
+      "paired_comparison_eligible": true,
+      "aqua_baseline_rate": 0.1673,
+      "aqua_target_rate": 0.096068,
+      "aqua_reference_label": "decrease",
+      "published_ai_label": "decrease",
+      "published_ai_effect": -0.04719,
+      "published_ai_sigma": 0.014192,
+      "seasonal_factor": 1.374275,
+      "practical_margin_tau": 0.01,
+      "recorded_weeks_count": 5,
+      "unavailable_weeks_count": 0,
+      "k_star_weeks": 2,
+      "stability_1_week_drop_pct": 100.0,
+      "stability_2_week_drop_pct": 80.0,
+      "analytical_min_days_bound": 2,
+      "most_influential_week": {
+        "week_id": "2025-W36",
+        "start_date": "2025-09-01",
+        "end_date": "2025-09-07",
+        "effect_shift_on_removal": 0.05662,
+        "verdict_without_week": "decrease"
+      },
+      "weeks": [
+        {
+          "week_id": "2025-W36",
+          "start_date": "2025-09-01",
+          "end_date": "2025-09-07",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 716.0,
+          "viirs_o": 3219053.0,
+          "viirs_rate": 0.222426
+        },
+        {
+          "week_id": "2025-W37",
+          "start_date": "2025-09-08",
+          "end_date": "2025-09-14",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 194.0,
+          "viirs_o": 3221098.0,
+          "viirs_rate": 0.060228
+        },
+        {
+          "week_id": "2025-W38",
+          "start_date": "2025-09-15",
+          "end_date": "2025-09-21",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 76.0,
+          "viirs_o": 2980665.0,
+          "viirs_rate": 0.025498
+        },
+        {
+          "week_id": "2025-W39",
+          "start_date": "2025-09-22",
+          "end_date": "2025-09-28",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 123.0,
+          "viirs_o": 3189970.0,
+          "viirs_rate": 0.038558
+        },
+        {
+          "week_id": "2025-W40",
+          "start_date": "2025-09-29",
+          "end_date": "2025-10-05",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 19.0,
+          "viirs_o": 3068437.0,
+          "viirs_rate": 0.006192
+        }
+      ]
+    },
+    {
+      "case_id": "GAUL-826:2022-09",
+      "region_id": "GAUL-826",
+      "region_name": "British Columbia",
+      "period_label": "September 2022",
+      "year": 2022,
+      "month": 9,
+      "days_in_month": 30,
+      "paired_comparison_eligible": true,
+      "aqua_baseline_rate": 0.074892,
+      "aqua_target_rate": 0.101053,
+      "aqua_reference_label": "increase",
+      "published_ai_label": "increase",
+      "published_ai_effect": 0.025794,
+      "published_ai_sigma": 0.013264,
+      "seasonal_factor": 1.515232,
+      "practical_margin_tau": 0.01,
+      "recorded_weeks_count": 5,
+      "unavailable_weeks_count": 0,
+      "k_star_weeks": 1,
+      "stability_1_week_drop_pct": 60.0,
+      "stability_2_week_drop_pct": 40.0,
+      "analytical_min_days_bound": 1,
+      "most_influential_week": {
+        "week_id": "2022-W36",
+        "start_date": "2022-09-05",
+        "end_date": "2022-09-11",
+        "effect_shift_on_removal": 0.030316,
+        "verdict_without_week": "insufficient_evidence"
+      },
+      "weeks": [
+        {
+          "week_id": "2022-W35",
+          "start_date": "2022-08-29",
+          "end_date": "2022-09-04",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 637.0,
+          "viirs_o": 6099851.0,
+          "viirs_rate": 0.104429
+        },
+        {
+          "week_id": "2022-W36",
+          "start_date": "2022-09-05",
+          "end_date": "2022-09-11",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 933.0,
+          "viirs_o": 6876486.0,
+          "viirs_rate": 0.13568
+        },
+        {
+          "week_id": "2022-W37",
+          "start_date": "2022-09-12",
+          "end_date": "2022-09-18",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 292.0,
+          "viirs_o": 6753185.0,
+          "viirs_rate": 0.043239
+        },
+        {
+          "week_id": "2022-W38",
+          "start_date": "2022-09-19",
+          "end_date": "2022-09-25",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 57.0,
+          "viirs_o": 6471911.0,
+          "viirs_rate": 0.008807
+        },
+        {
+          "week_id": "2022-W39",
+          "start_date": "2022-09-26",
+          "end_date": "2022-10-02",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 124.0,
+          "viirs_o": 6578978.0,
+          "viirs_rate": 0.018848
+        }
+      ]
+    },
+    {
+      "case_id": "GAUL-826:2022-11",
+      "region_id": "GAUL-826",
+      "region_name": "British Columbia",
+      "period_label": "November 2022",
+      "year": 2022,
+      "month": 11,
+      "days_in_month": 30,
+      "paired_comparison_eligible": true,
+      "aqua_baseline_rate": 0.186931,
+      "aqua_target_rate": 0.153106,
+      "aqua_reference_label": "decrease",
+      "published_ai_label": "insufficient_evidence",
+      "published_ai_effect": 0.00559,
+      "published_ai_sigma": 0.028619,
+      "seasonal_factor": 1.447208,
+      "practical_margin_tau": 0.01,
+      "recorded_weeks_count": 5,
+      "unavailable_weeks_count": 0,
+      "k_star_weeks": null,
+      "stability_1_week_drop_pct": null,
+      "stability_2_week_drop_pct": null,
+      "analytical_min_days_bound": null,
+      "most_influential_week": {
+        "week_id": "2022-W44",
+        "start_date": "2022-10-31",
+        "end_date": "2022-11-06",
+        "effect_shift_on_removal": 0.054673,
+        "verdict_without_week": "decrease"
+      },
+      "weeks": [
+        {
+          "week_id": "2022-W44",
+          "start_date": "2022-10-31",
+          "end_date": "2022-11-06",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 531.0,
+          "viirs_o": 1731951.0,
+          "viirs_rate": 0.306591
+        },
+        {
+          "week_id": "2022-W45",
+          "start_date": "2022-11-07",
+          "end_date": "2022-11-13",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 264.0,
+          "viirs_o": 1832682.0,
+          "viirs_rate": 0.144051
+        },
+        {
+          "week_id": "2022-W46",
+          "start_date": "2022-11-14",
+          "end_date": "2022-11-20",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 298.0,
+          "viirs_o": 3388739.0,
+          "viirs_rate": 0.087938
+        },
+        {
+          "week_id": "2022-W47",
+          "start_date": "2022-11-21",
+          "end_date": "2022-11-27",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 196.0,
+          "viirs_o": 2729860.0,
+          "viirs_rate": 0.071799
+        },
+        {
+          "week_id": "2022-W48",
+          "start_date": "2022-11-28",
+          "end_date": "2022-12-04",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 24.0,
+          "viirs_o": 747557.0,
+          "viirs_rate": 0.032105
+        }
+      ]
+    },
+    {
+      "case_id": "GAUL-826:2023-09",
+      "region_id": "GAUL-826",
+      "region_name": "British Columbia",
+      "period_label": "September 2023",
+      "year": 2023,
+      "month": 9,
+      "days_in_month": 30,
+      "paired_comparison_eligible": true,
+      "aqua_baseline_rate": 0.074892,
+      "aqua_target_rate": 0.949743,
+      "aqua_reference_label": "increase",
+      "published_ai_label": "increase",
+      "published_ai_effect": 0.802262,
+      "published_ai_sigma": 0.058893,
+      "seasonal_factor": 1.515232,
+      "practical_margin_tau": 0.01,
+      "recorded_weeks_count": 5,
+      "unavailable_weeks_count": 0,
+      "k_star_weeks": 4,
+      "stability_1_week_drop_pct": 100.0,
+      "stability_2_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 25,
+      "most_influential_week": {
+        "week_id": "2023-W35",
+        "start_date": "2023-08-28",
+        "end_date": "2023-09-03",
+        "effect_shift_on_removal": 0.185379,
+        "verdict_without_week": "increase"
+      },
+      "weeks": [
+        {
+          "week_id": "2023-W35",
+          "start_date": "2023-08-28",
+          "end_date": "2023-09-03",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 6541.0,
+          "viirs_o": 6771315.0,
+          "viirs_rate": 0.965987
+        },
+        {
+          "week_id": "2023-W36",
+          "start_date": "2023-09-04",
+          "end_date": "2023-09-10",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 1820.0,
+          "viirs_o": 6527093.0,
+          "viirs_rate": 0.278838
+        },
+        {
+          "week_id": "2023-W37",
+          "start_date": "2023-09-11",
+          "end_date": "2023-09-17",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 3434.0,
+          "viirs_o": 6132703.0,
+          "viirs_rate": 0.559949
+        },
+        {
+          "week_id": "2023-W38",
+          "start_date": "2023-09-18",
+          "end_date": "2023-09-24",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 4880.0,
+          "viirs_o": 5510461.0,
+          "viirs_rate": 0.885588
+        },
+        {
+          "week_id": "2023-W39",
+          "start_date": "2023-09-25",
+          "end_date": "2023-10-01",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 8.0,
+          "viirs_o": 4743642.0,
+          "viirs_rate": 0.001686
+        }
+      ]
+    },
+    {
+      "case_id": "GAUL-3218:2024-08",
+      "region_id": "GAUL-3218",
+      "region_name": "California",
+      "period_label": "August 2024",
+      "year": 2024,
+      "month": 8,
+      "days_in_month": 31,
+      "paired_comparison_eligible": true,
+      "aqua_baseline_rate": 0.375495,
+      "aqua_target_rate": 0.084374,
+      "aqua_reference_label": "decrease",
+      "published_ai_label": "decrease",
+      "published_ai_effect": -0.286304,
+      "published_ai_sigma": 0.013484,
+      "seasonal_factor": 1.429324,
+      "practical_margin_tau": 0.01,
+      "recorded_weeks_count": 5,
+      "unavailable_weeks_count": 0,
+      "k_star_weeks": null,
+      "stability_1_week_drop_pct": 100.0,
+      "stability_2_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 21,
+      "most_influential_week": {
+        "week_id": "2024-W31",
+        "start_date": "2024-07-29",
+        "end_date": "2024-08-04",
+        "effect_shift_on_removal": 0.025863,
+        "verdict_without_week": "decrease"
+      },
+      "weeks": [
+        {
+          "week_id": "2024-W31",
+          "start_date": "2024-07-29",
+          "end_date": "2024-08-04",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 490.0,
+          "viirs_o": 3169125.0,
+          "viirs_rate": 0.154617
+        },
+        {
+          "week_id": "2024-W32",
+          "start_date": "2024-08-05",
+          "end_date": "2024-08-11",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 345.0,
+          "viirs_o": 3231599.0,
+          "viirs_rate": 0.106758
+        },
+        {
+          "week_id": "2024-W33",
+          "start_date": "2024-08-12",
+          "end_date": "2024-08-18",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 172.0,
+          "viirs_o": 3250276.0,
+          "viirs_rate": 0.052919
+        },
+        {
+          "week_id": "2024-W34",
+          "start_date": "2024-08-19",
+          "end_date": "2024-08-25",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 131.0,
+          "viirs_o": 3205146.0,
+          "viirs_rate": 0.040872
+        },
+        {
+          "week_id": "2024-W35",
+          "start_date": "2024-08-26",
+          "end_date": "2024-09-01",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 176.0,
+          "viirs_o": 3250614.0,
+          "viirs_rate": 0.054144
+        }
+      ]
+    },
+    {
+      "case_id": "GAUL-3218:2022-06",
+      "region_id": "GAUL-3218",
+      "region_name": "California",
+      "period_label": "June 2022",
+      "year": 2022,
+      "month": 6,
+      "days_in_month": 30,
+      "paired_comparison_eligible": true,
+      "aqua_baseline_rate": 0.041833,
+      "aqua_target_rate": 0.018257,
+      "aqua_reference_label": "decrease",
+      "published_ai_label": "decrease",
+      "published_ai_effect": -0.022814,
+      "published_ai_sigma": 0.011878,
+      "seasonal_factor": 1.514591,
+      "practical_margin_tau": 0.01,
+      "recorded_weeks_count": 5,
+      "unavailable_weeks_count": 0,
+      "k_star_weeks": 2,
+      "stability_1_week_drop_pct": 100.0,
+      "stability_2_week_drop_pct": 80.0,
+      "analytical_min_days_bound": 1,
+      "most_influential_week": {
+        "week_id": "2022-W23",
+        "start_date": "2022-06-06",
+        "end_date": "2022-06-12",
+        "effect_shift_on_removal": 0.001922,
+        "verdict_without_week": "decrease"
+      },
+      "weeks": [
+        {
+          "week_id": "2022-W22",
+          "start_date": "2022-05-30",
+          "end_date": "2022-06-05",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 37.0,
+          "viirs_o": 2941875.0,
+          "viirs_rate": 0.012577
+        },
+        {
+          "week_id": "2022-W23",
+          "start_date": "2022-06-06",
+          "end_date": "2022-06-12",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 59.0,
+          "viirs_o": 3197988.0,
+          "viirs_rate": 0.018449
+        },
+        {
+          "week_id": "2022-W24",
+          "start_date": "2022-06-13",
+          "end_date": "2022-06-19",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 48.0,
+          "viirs_o": 3176079.0,
+          "viirs_rate": 0.015113
+        },
+        {
+          "week_id": "2022-W25",
+          "start_date": "2022-06-20",
+          "end_date": "2022-06-26",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 28.0,
+          "viirs_o": 3222305.0,
+          "viirs_rate": 0.008689
+        },
+        {
+          "week_id": "2022-W26",
+          "start_date": "2022-06-27",
+          "end_date": "2022-07-03",
+          "days_in_period": 7,
+          "days_with_file": 7,
+          "status": "recorded",
+          "viirs_d": 38.0,
+          "viirs_o": 3245018.0,
+          "viirs_rate": 0.01171
+        }
+      ]
+    }
+  ],
+  "issued_stability_ledger": [
+    {
+      "case_id": "GAUL-3218:2022-02",
+      "region_name": "California",
+      "period_label": "February 2022",
+      "published_ai_label": "increase",
+      "k_star_weeks": 1,
+      "stability_1_week_drop_pct": 80.0,
+      "analytical_min_days_bound": 5,
+      "most_influential_week": {
+        "week_id": "2022-W07",
+        "start_date": "2022-02-14",
+        "end_date": "2022-02-20",
+        "effect_shift_on_removal": 0.012012,
+        "verdict_without_week": "insufficient_evidence"
+      }
+    },
+    {
+      "case_id": "GAUL-3218:2022-03",
+      "region_name": "California",
+      "period_label": "March 2022",
+      "published_ai_label": "increase",
+      "k_star_weeks": 2,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 5,
+      "most_influential_week": {
+        "week_id": "2022-W12",
+        "start_date": "2022-03-21",
+        "end_date": "2022-03-27",
+        "effect_shift_on_removal": 0.004697,
+        "verdict_without_week": "increase"
+      }
+    },
+    {
+      "case_id": "GAUL-3218:2022-06",
+      "region_name": "California",
+      "period_label": "June 2022",
+      "published_ai_label": "decrease",
+      "k_star_weeks": 2,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 1,
+      "most_influential_week": {
+        "week_id": "2022-W23",
+        "start_date": "2022-06-06",
+        "end_date": "2022-06-12",
+        "effect_shift_on_removal": 0.001922,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-3218:2022-09",
+      "region_name": "California",
+      "period_label": "September 2022",
+      "published_ai_label": "decrease",
+      "k_star_weeks": 1,
+      "stability_1_week_drop_pct": 60.0,
+      "analytical_min_days_bound": 1,
+      "most_influential_week": {
+        "week_id": "2022-W36",
+        "start_date": "2022-09-05",
+        "end_date": "2022-09-11",
+        "effect_shift_on_removal": 0.040131,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-3218:2022-10",
+      "region_name": "California",
+      "period_label": "October 2022",
+      "published_ai_label": "decrease",
+      "k_star_weeks": null,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 5,
+      "most_influential_week": {
+        "week_id": "2022-W43",
+        "start_date": "2022-10-24",
+        "end_date": "2022-10-30",
+        "effect_shift_on_removal": 0.003436,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-3218:2022-11",
+      "region_name": "California",
+      "period_label": "November 2022",
+      "published_ai_label": "decrease",
+      "k_star_weeks": 4,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 3,
+      "most_influential_week": {
+        "week_id": "2022-W48",
+        "start_date": "2022-11-28",
+        "end_date": "2022-12-04",
+        "effect_shift_on_removal": 0.008581,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-3218:2022-12",
+      "region_name": "California",
+      "period_label": "December 2022",
+      "published_ai_label": "decrease",
+      "k_star_weeks": 4,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 4,
+      "most_influential_week": {
+        "week_id": "2022-W48",
+        "start_date": "2022-11-28",
+        "end_date": "2022-12-04",
+        "effect_shift_on_removal": 0.013454,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-3218:2023-08",
+      "region_name": "California",
+      "period_label": "August 2023",
+      "published_ai_label": "decrease",
+      "k_star_weeks": null,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 18,
+      "most_influential_week": {
+        "week_id": "2023-W32",
+        "start_date": "2023-08-07",
+        "end_date": "2023-08-13",
+        "effect_shift_on_removal": 0.033216,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-3218:2023-09",
+      "region_name": "California",
+      "period_label": "September 2023",
+      "published_ai_label": "decrease",
+      "k_star_weeks": 2,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 5,
+      "most_influential_week": {
+        "week_id": "2023-W35",
+        "start_date": "2023-08-28",
+        "end_date": "2023-09-03",
+        "effect_shift_on_removal": 0.019371,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-3218:2023-11",
+      "region_name": "California",
+      "period_label": "November 2023",
+      "published_ai_label": "decrease",
+      "k_star_weeks": 1,
+      "stability_1_week_drop_pct": 40.0,
+      "analytical_min_days_bound": 1,
+      "most_influential_week": {
+        "week_id": "2023-W47",
+        "start_date": "2023-11-20",
+        "end_date": "2023-11-26",
+        "effect_shift_on_removal": 0.015494,
+        "verdict_without_week": "insufficient_evidence"
+      }
+    },
+    {
+      "case_id": "GAUL-3218:2023-12",
+      "region_name": "California",
+      "period_label": "December 2023",
+      "published_ai_label": "decrease",
+      "k_star_weeks": 2,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 3,
+      "most_influential_week": {
+        "week_id": "2023-W48",
+        "start_date": "2023-11-27",
+        "end_date": "2023-12-03",
+        "effect_shift_on_removal": 0.01047,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-3218:2024-02",
+      "region_name": "California",
+      "period_label": "February 2024",
+      "published_ai_label": "decrease",
+      "k_star_weeks": 1,
+      "stability_1_week_drop_pct": 60.0,
+      "analytical_min_days_bound": 1,
+      "most_influential_week": {
+        "week_id": "2024-W05",
+        "start_date": "2024-01-29",
+        "end_date": "2024-02-04",
+        "effect_shift_on_removal": 0.003372,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-3218:2024-08",
+      "region_name": "California",
+      "period_label": "August 2024",
+      "published_ai_label": "decrease",
+      "k_star_weeks": null,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 21,
+      "most_influential_week": {
+        "week_id": "2024-W31",
+        "start_date": "2024-07-29",
+        "end_date": "2024-08-04",
+        "effect_shift_on_removal": 0.025863,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-3218:2024-10",
+      "region_name": "California",
+      "period_label": "October 2024",
+      "published_ai_label": "decrease",
+      "k_star_weeks": null,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 2,
+      "most_influential_week": {
+        "week_id": "2024-W42",
+        "start_date": "2024-10-14",
+        "end_date": "2024-10-20",
+        "effect_shift_on_removal": 0.002315,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-3218:2024-12",
+      "region_name": "California",
+      "period_label": "December 2024",
+      "published_ai_label": "decrease",
+      "k_star_weeks": null,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 3,
+      "most_influential_week": {
+        "week_id": "2024-W50",
+        "start_date": "2024-12-09",
+        "end_date": "2024-12-15",
+        "effect_shift_on_removal": 0.008219,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-3218:2025-01",
+      "region_name": "California",
+      "period_label": "January 2025",
+      "published_ai_label": "increase",
+      "k_star_weeks": 2,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 13,
+      "most_influential_week": {
+        "week_id": "2025-W02",
+        "start_date": "2025-01-06",
+        "end_date": "2025-01-12",
+        "effect_shift_on_removal": 0.022008,
+        "verdict_without_week": "increase"
+      }
+    },
+    {
+      "case_id": "GAUL-3218:2025-08",
+      "region_name": "California",
+      "period_label": "August 2025",
+      "published_ai_label": "decrease",
+      "k_star_weeks": null,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 19,
+      "most_influential_week": {
+        "week_id": "2025-W32",
+        "start_date": "2025-08-04",
+        "end_date": "2025-08-10",
+        "effect_shift_on_removal": 0.028389,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-3218:2025-09",
+      "region_name": "California",
+      "period_label": "September 2025",
+      "published_ai_label": "decrease",
+      "k_star_weeks": 2,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 2,
+      "most_influential_week": {
+        "week_id": "2025-W36",
+        "start_date": "2025-09-01",
+        "end_date": "2025-09-07",
+        "effect_shift_on_removal": 0.05662,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-3218:2025-10",
+      "region_name": "California",
+      "period_label": "October 2025",
+      "published_ai_label": "decrease",
+      "k_star_weeks": null,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 4,
+      "most_influential_week": {
+        "week_id": "2025-W44",
+        "start_date": "2025-10-27",
+        "end_date": "2025-11-02",
+        "effect_shift_on_removal": 0.011268,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-3218:2025-11",
+      "region_name": "California",
+      "period_label": "November 2025",
+      "published_ai_label": "decrease",
+      "k_star_weeks": 4,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 3,
+      "most_influential_week": {
+        "week_id": "2025-W48",
+        "start_date": "2025-11-24",
+        "end_date": "2025-11-30",
+        "effect_shift_on_removal": 0.010338,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-826:2022-05",
+      "region_name": "British Columbia",
+      "period_label": "May 2022",
+      "published_ai_label": "decrease",
+      "k_star_weeks": null,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 1,
+      "most_influential_week": {
+        "week_id": "2022-W18",
+        "start_date": "2022-05-02",
+        "end_date": "2022-05-08",
+        "effect_shift_on_removal": 0.000189,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-826:2022-09",
+      "region_name": "British Columbia",
+      "period_label": "September 2022",
+      "published_ai_label": "increase",
+      "k_star_weeks": 1,
+      "stability_1_week_drop_pct": 60.0,
+      "analytical_min_days_bound": 1,
+      "most_influential_week": {
+        "week_id": "2022-W36",
+        "start_date": "2022-09-05",
+        "end_date": "2022-09-11",
+        "effect_shift_on_removal": 0.030316,
+        "verdict_without_week": "insufficient_evidence"
+      }
+    },
+    {
+      "case_id": "GAUL-826:2022-10",
+      "region_name": "British Columbia",
+      "period_label": "October 2022",
+      "published_ai_label": "decrease",
+      "k_star_weeks": 2,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 5,
+      "most_influential_week": {
+        "week_id": "2022-W44",
+        "start_date": "2022-10-31",
+        "end_date": "2022-11-06",
+        "effect_shift_on_removal": 0.022898,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-826:2023-02",
+      "region_name": "British Columbia",
+      "period_label": "February 2023",
+      "published_ai_label": "increase",
+      "k_star_weeks": 1,
+      "stability_1_week_drop_pct": 60.0,
+      "analytical_min_days_bound": 3,
+      "most_influential_week": {
+        "week_id": "2023-W06",
+        "start_date": "2023-02-06",
+        "end_date": "2023-02-12",
+        "effect_shift_on_removal": 0.014891,
+        "verdict_without_week": "insufficient_evidence"
+      }
+    },
+    {
+      "case_id": "GAUL-826:2023-05",
+      "region_name": "British Columbia",
+      "period_label": "May 2023",
+      "published_ai_label": "increase",
+      "k_star_weeks": 4,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 22,
+      "most_influential_week": {
+        "week_id": "2023-W20",
+        "start_date": "2023-05-15",
+        "end_date": "2023-05-21",
+        "effect_shift_on_removal": 0.078518,
+        "verdict_without_week": "increase"
+      }
+    },
+    {
+      "case_id": "GAUL-826:2023-06",
+      "region_name": "British Columbia",
+      "period_label": "June 2023",
+      "published_ai_label": "increase",
+      "k_star_weeks": null,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 25,
+      "most_influential_week": {
+        "week_id": "2023-W23",
+        "start_date": "2023-06-05",
+        "end_date": "2023-06-11",
+        "effect_shift_on_removal": 0.105415,
+        "verdict_without_week": "increase"
+      }
+    },
+    {
+      "case_id": "GAUL-826:2023-08",
+      "region_name": "British Columbia",
+      "period_label": "August 2023",
+      "published_ai_label": "decrease",
+      "k_star_weeks": 1,
+      "stability_1_week_drop_pct": 20.0,
+      "analytical_min_days_bound": 3,
+      "most_influential_week": {
+        "week_id": "2023-W35",
+        "start_date": "2023-08-28",
+        "end_date": "2023-09-03",
+        "effect_shift_on_removal": 0.189104,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-826:2023-09",
+      "region_name": "British Columbia",
+      "period_label": "September 2023",
+      "published_ai_label": "increase",
+      "k_star_weeks": 4,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 25,
+      "most_influential_week": {
+        "week_id": "2023-W35",
+        "start_date": "2023-08-28",
+        "end_date": "2023-09-03",
+        "effect_shift_on_removal": 0.185379,
+        "verdict_without_week": "increase"
+      }
+    },
+    {
+      "case_id": "GAUL-826:2023-10",
+      "region_name": "British Columbia",
+      "period_label": "October 2023",
+      "published_ai_label": "decrease",
+      "k_star_weeks": 4,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 6,
+      "most_influential_week": {
+        "week_id": "2023-W43",
+        "start_date": "2023-10-23",
+        "end_date": "2023-10-29",
+        "effect_shift_on_removal": 0.019777,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-826:2023-11",
+      "region_name": "British Columbia",
+      "period_label": "November 2023",
+      "published_ai_label": "decrease",
+      "k_star_weeks": 4,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 6,
+      "most_influential_week": {
+        "week_id": "2023-W45",
+        "start_date": "2023-11-06",
+        "end_date": "2023-11-12",
+        "effect_shift_on_removal": 0.015083,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-826:2023-12",
+      "region_name": "British Columbia",
+      "period_label": "December 2023",
+      "published_ai_label": "decrease",
+      "k_star_weeks": 2,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 1,
+      "most_influential_week": {
+        "week_id": "2023-W48",
+        "start_date": "2023-11-27",
+        "end_date": "2023-12-03",
+        "effect_shift_on_removal": 0.004848,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-826:2024-08",
+      "region_name": "British Columbia",
+      "period_label": "August 2024",
+      "published_ai_label": "decrease",
+      "k_star_weeks": null,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 31,
+      "most_influential_week": {
+        "week_id": "2024-W32",
+        "start_date": "2024-08-05",
+        "end_date": "2024-08-11",
+        "effect_shift_on_removal": 0.065948,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-826:2024-10",
+      "region_name": "British Columbia",
+      "period_label": "October 2024",
+      "published_ai_label": "decrease",
+      "k_star_weeks": null,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 6,
+      "most_influential_week": {
+        "week_id": "2024-W40",
+        "start_date": "2024-09-30",
+        "end_date": "2024-10-06",
+        "effect_shift_on_removal": 0.011393,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-826:2024-12",
+      "region_name": "British Columbia",
+      "period_label": "December 2024",
+      "published_ai_label": "decrease",
+      "k_star_weeks": 4,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 3,
+      "most_influential_week": {
+        "week_id": "2024-W48",
+        "start_date": "2024-11-25",
+        "end_date": "2024-12-01",
+        "effect_shift_on_removal": 0.00558,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-826:2025-06",
+      "region_name": "British Columbia",
+      "period_label": "June 2025",
+      "published_ai_label": "increase",
+      "k_star_weeks": null,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 25,
+      "most_influential_week": {
+        "week_id": "2025-W23",
+        "start_date": "2025-06-02",
+        "end_date": "2025-06-08",
+        "effect_shift_on_removal": 0.088742,
+        "verdict_without_week": "increase"
+      }
+    },
+    {
+      "case_id": "GAUL-826:2025-08",
+      "region_name": "British Columbia",
+      "period_label": "August 2025",
+      "published_ai_label": "decrease",
+      "k_star_weeks": null,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 31,
+      "most_influential_week": {
+        "week_id": "2025-W35",
+        "start_date": "2025-08-25",
+        "end_date": "2025-08-31",
+        "effect_shift_on_removal": 0.009079,
+        "verdict_without_week": "decrease"
+      }
+    },
+    {
+      "case_id": "GAUL-826:2025-09",
+      "region_name": "British Columbia",
+      "period_label": "September 2025",
+      "published_ai_label": "increase",
+      "k_star_weeks": 1,
+      "stability_1_week_drop_pct": 80.0,
+      "analytical_min_days_bound": 15,
+      "most_influential_week": {
+        "week_id": "2025-W36",
+        "start_date": "2025-09-01",
+        "end_date": "2025-09-07",
+        "effect_shift_on_removal": 0.112012,
+        "verdict_without_week": "insufficient_evidence"
+      }
+    },
+    {
+      "case_id": "GAUL-826:2025-10",
+      "region_name": "British Columbia",
+      "period_label": "October 2025",
+      "published_ai_label": "decrease",
+      "k_star_weeks": 3,
+      "stability_1_week_drop_pct": 100.0,
+      "analytical_min_days_bound": 6,
+      "most_influential_week": {
+        "week_id": "2025-W40",
+        "start_date": "2025-09-29",
+        "end_date": "2025-10-05",
+        "effect_shift_on_removal": 0.014721,
+        "verdict_without_week": "decrease"
+      }
+    }
+  ]
+}

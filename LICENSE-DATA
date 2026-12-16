@@ -4,7 +4,7 @@ The benchmark and derived data in this repository (frontend/public/artifacts/, b
 eval/sealed_2020_2021/*.json) are released under the Creative Commons Attribution 4.0 International
 license (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
 
-Attribution: "The Third Eye, Parallax Zero team, https://github.com/yassirHam/THE-THIRD-EYE-NASA-APPS-CHALLENGE".
+Attribution: "The Third Eye, Parallax Zero team, https://github.com/yassirHam/THE-THIRD-EYE".
 
 The source satellite products (MODIS Aqua MYD14A1 collection 6.1 and Suomi NPP VIIRS VNP14A1 collection 2) are
 distributed by NASA LP DAAC and follow NASA's open data policy; they are not relicensed here.

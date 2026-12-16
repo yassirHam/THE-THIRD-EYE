@@ -16,6 +16,8 @@ def test_uncertainty_validation_json_matches_diagnostics():
     nested = nested_uncertainty.report()
 
     assert ui["months"] == monthly["pooled"]["published_scale"]["months"] == 54
+    assert ui["published_pooled_pct"] == round(monthly["pooled"]["published_scale"]["empirical_coverage"] * 100, 1)
+    assert ui["nested_pooled_pct"] == round(nested["combined"]["pooled"]["nested"]["empirical_coverage"] * 100, 1)
 
     assert len(ui["reliability"]) == len(monthly["reliability"]) == 3
     for row, src in zip(ui["reliability"], monthly["reliability"], strict=True):
@@ -26,11 +28,12 @@ def test_uncertainty_validation_json_matches_diagnostics():
         assert row["scaled_pct"] == round(src["empirical"]["scaled"] * 100, 1)
 
     sources = {
-        "Fixed margin (0.010)": monthly["pooled"]["fixed"],
-        "Published learned scale (frozen)": monthly["pooled"]["published_scale"],
+        "Fixed margin (0.010, no nominal target)": monthly["pooled"]["fixed"],
+        "Published learned scale (frozen, no nominal target)": monthly["pooled"]["published_scale"],
         "Nested LOYO (leakage removed)": nested["combined"]["pooled"]["nested"],
         "Prior monthly absolute errors (80%)": monthly["pooled"]["absolute"],
         "Prior monthly scaled errors (80%)": monthly["pooled"]["scaled"],
+        "Conservative yearly multiplier (published, 80%)": correction["pooled"]["candidate"],
         "Combined nested + conservative (80%)": nested["combined"]["pooled"]["combined"],
     }
     assert [m["label"] for m in ui["methods"]] == list(sources.keys())
@@ -51,8 +54,11 @@ def test_uncertainty_validation_json_matches_diagnostics():
 
     c25 = ui["conservative_2025"]
     src25 = correction["by_year"]["2025"]
-    assert c25["months"] == src25["published"]["months"] == src25["candidate"]["months"]
+    comb25 = nested["combined"]["by_year"]["2025"]["combined"]
+    assert c25["months"] == src25["published"]["months"] == src25["candidate"]["months"] == comb25["months"]
     assert c25["published_covered"] == src25["published"]["covered"]
     assert c25["candidate_covered"] == src25["candidate"]["covered"]
+    assert c25["combined_covered"] == comb25["covered"]
     assert c25["published_score"] == round(src25["published"]["mean_interval_score"], 6)
     assert c25["candidate_score"] == round(src25["candidate"]["mean_interval_score"], 6)
+    assert c25["combined_score"] == round(comb25["mean_interval_score"], 6)

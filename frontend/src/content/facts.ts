@@ -87,7 +87,7 @@ export const FACTS = {
     }
   ],
   "guideName": "Professor Orez",
-  "repoUrl": "https://github.com/yassirHam/THE-THIRD-EYE-NASA-APPS-CHALLENGE",
+  "repoUrl": "https://github.com/yassirHam/THE-THIRD-EYE",
   "siteUrl": "https://the-third-eye-redemption.vercel.app",
   "benchmark": {
     "file": "artifacts/ieee_benchmark/sensor_switch_benchmark.json",
