@@ -11,7 +11,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--online", action="store_true", help="Also check external links")
     args = parser.parse_args()
-    docs = [ROOT / "README.md", ROOT / "docs/TEAM.md", ROOT / "docs/RELATED_WORK.md",
+    docs = [ROOT / "README.md", ROOT / "SECURITY.md", ROOT / "docs/README.md",
+            ROOT / "docs/TEAM.md", ROOT / "docs/RELATED_WORK.md",
             ROOT / "docs/SCIENTIFIC_APPENDIX.md"]
     docs.extend(SUBMISSION_DIR / name for name in (
         "ONE_PAGE_RESULTS.md", "IEEE_NOMINATION_CHECKLIST.md", "IEEE_NOMINATION_DRAFT.md",

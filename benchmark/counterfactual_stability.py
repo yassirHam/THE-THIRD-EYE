@@ -1,11 +1,13 @@
-"""Compute counterfactual stability, k* tipping points, and multi-budget acquisition
-across all 96 open California & British Columbia months (2022–2025) and 5 real 3-day-block replays.
+"""Compute exact in-month counterfactual stability, k* tipping points, and leakage-free
+multi-budget acquisition across all 96 open California & British Columbia months (2022–2025)
+and 5 real 3-day-block replays.
 """
 
 from __future__ import annotations
 
 import json
 import sys
+from calendar import monthrange
 from datetime import date
 from pathlib import Path
 from statistics import mean
@@ -16,7 +18,7 @@ if str(ROOT) not in sys.path:
 
 from science.methods.counterfactual_evidence import (
     FOOTPRINT_CELLS,
-    analyze_month_weekly_counterfactuals,
+    analyze_month_partition_counterfactuals,
     analyze_three_day_replay,
 )
 
@@ -39,14 +41,15 @@ def _all_viirs_weeks(calendar_data: dict) -> list[dict]:
     return out
 
 
-def _overlapping_viirs_weeks(calendar_data: dict, year: int, month: int) -> list[dict]:
+def _interior_viirs_weeks(calendar_data: dict, year: int, month: int) -> list[dict]:
+    """Return strictly interior ISO weeks (start_date >= month_start and end_date <= month_end)."""
     m_start = date(year, month, 1)
-    m_end = date(year + (1 if month == 12 else 0), 1 if month == 12 else month + 1, 1)
+    m_end = date(year, month, monthrange(year, month)[1])
     hits = []
     for rec in _all_viirs_weeks(calendar_data):
         sd = date.fromisoformat(rec["start_date"])
         ed = date.fromisoformat(rec["end_date"])
-        if sd < m_end and ed >= m_start:
+        if sd >= m_start and ed <= m_end:
             hits.append(rec)
     hits.sort(key=lambda r: r["start_date"])
     return hits
@@ -76,14 +79,12 @@ def report() -> dict:
     open_cases = [c for c in bench["cases"] if c["split"] == "open_applicability_2022_2025"]
     case_by_id = {c["case_id"]: c for c in open_cases}
 
-    # 1. Real 3-day-block replays (5 replays across CA Jun 2025 & CA Sep 2025)
     three_day_replays = []
     for rep in repair["replay_examples_2024_2025"]:
         case = case_by_id[rep["case_id"]]
         seasonal_factor = float(case["predictions"]["seasonal_ratio"]["factor_month"])
         three_day_replays.append(analyze_three_day_replay(rep, models[rep["region_id"]], seasonal_factor))
 
-    # Pool multi-budget optimizer across the 5 real 3-day-block replays
     pooled_budgets = []
     for idx, b_days in enumerate((0, 3, 6, 9)):
         entries = [r["multi_budget_optimizer"][idx] for r in three_day_replays]
@@ -97,42 +98,43 @@ def report() -> dict:
             "earliest_mae": round(mean(e["earliest_available"]["abs_error"] for e in entries), 6),
             "highest_neighbor_correct": int(sum(e["highest_neighbor_activity"]["correct"] for e in entries)),
             "highest_neighbor_mae": round(mean(e["highest_neighbor_activity"]["abs_error"] for e in entries), 6),
-            "max_uncertainty_reduction_correct": int(sum(e["max_uncertainty_reduction"]["correct"] for e in entries)),
-            "max_uncertainty_reduction_mae": round(mean(e["max_uncertainty_reduction"]["abs_error"] for e in entries), 6),
+            "pre_reveal_expected_sigma_correct": int(sum(e["pre_reveal_expected_sigma"]["correct"] for e in entries)),
+            "pre_reveal_expected_sigma_mae": round(mean(e["pre_reveal_expected_sigma"]["abs_error"] for e in entries), 6),
             "uncertainty_aware_spread_correct": int(sum(e["uncertainty_aware_spread"]["correct"] for e in entries)),
             "uncertainty_aware_spread_mae": round(mean(e["uncertainty_aware_spread"]["abs_error"] for e in entries), 6),
+            "oracle_post_reveal_min_sigma_correct": int(sum(e["oracle_post_reveal_min_sigma"]["correct"] for e in entries)),
+            "oracle_post_reveal_min_sigma_mae": round(mean(e["oracle_post_reveal_min_sigma"]["abs_error"] for e in entries), 6),
         })
 
-    # 2. All 96 open CA & BC months (real NASA ISO weeks + k* + stability)
     monthly_profiles = []
     for case in sorted(open_cases, key=lambda c: c["case_id"]):
         rid = case["region_id"]
-        weeks = _overlapping_viirs_weeks(cals[rid], int(case["year"]), int(case["month"]))
+        interior = _interior_viirs_weeks(cals[rid], int(case["year"]), int(case["month"]))
         monthly_profiles.append(
-            analyze_month_weekly_counterfactuals(
+            analyze_month_partition_counterfactuals(
                 case=case,
-                weeks=weeks,
+                interior_weeks=interior,
                 region_spec=models[rid],
                 p95_weekly_viirs_rate=p95_by_region[rid],
             )
         )
 
     issued = [m for m in monthly_profiles if m["paired_comparison_eligible"] and m["published_ai_label"] in ("increase", "decrease")]
-    k1 = sum(1 for m in issued if m["k_star_weeks"] == 1)
-    k2 = sum(1 for m in issued if m["k_star_weeks"] == 2)
-    k3_plus = sum(1 for m in issued if m["k_star_weeks"] is not None and m["k_star_weeks"] >= 3)
-    rock_solid = sum(1 for m in issued if m["k_star_weeks"] is None)
+    k1 = sum(1 for m in issued if m["k_star_blocks"] == 1)
+    k2 = sum(1 for m in issued if m["k_star_blocks"] == 2)
+    k3_plus = sum(1 for m in issued if m["k_star_blocks"] is not None and m["k_star_blocks"] >= 3)
+    rock_solid = sum(1 for m in issued if m["k_star_blocks"] is None)
 
     return {
-        "scope": "Real NASA sub-period counterfactual stability across all 96 open 2022–2025 California & British Columbia months (ISO weeks) and 5 real 3-day-block outage replays. Frozen models unchanged; genuinely unavailable archive periods are never fabricated.",
+        "scope": "Exact in-month counterfactual partitions (strictly interior NASA ISO weeks + in-month boundary remainder) across all 96 open 2022–2025 California & British Columbia months, plus 5 real 3-day-block outage replays. Zero adjacent-month spill; frozen models unchanged.",
         "issued_stability_summary": {
             "n_issued_open_months": len(issued),
-            "k_star_1_week_fragile": k1,
-            "k_star_2_weeks": k2,
-            "k_star_3_plus_weeks": k3_plus,
-            "survives_all_nonempty_week_subsets": rock_solid,
-            "mean_1_week_drop_stability_pct": round(mean(m["stability_1_week_drop_pct"] for m in issued if m["stability_1_week_drop_pct"] is not None), 1),
-            "mean_2_week_drop_stability_pct": round(mean(m["stability_2_week_drop_pct"] for m in issued if m["stability_2_week_drop_pct"] is not None), 1),
+            "k_star_1_block_fragile": k1,
+            "k_star_2_blocks": k2,
+            "k_star_3_plus_blocks": k3_plus,
+            "survives_all_nonempty_block_subsets": rock_solid,
+            "mean_1_block_drop_stability_pct": round(mean(m["stability_1_block_drop_pct"] for m in issued if m["stability_1_block_drop_pct"] is not None), 1),
+            "mean_2_block_drop_stability_pct": round(mean(m["stability_2_block_drop_pct"] for m in issued if m["stability_2_block_drop_pct"] is not None), 1),
             "median_analytical_min_days_bound": sorted(m["analytical_min_days_bound"] for m in issued if m["analytical_min_days_bound"] is not None)[len(issued) // 2],
         },
         "pooled_three_day_budgets": pooled_budgets,
@@ -157,41 +159,13 @@ def report() -> dict:
 
 def frontend_summary(full: dict | None = None) -> dict:
     data = full if full is not None else report()
-    # Curate compact featured months for instant zero-latency simulator loading + keep all 96 summaries
-    featured_ids = [
-        "GAUL-3218:2024-07",  # Flagship incomplete month (20/31 VIIRS days)
-        "GAUL-3218:2025-06",  # Complete month with 3-day-block replays
-        "GAUL-3218:2025-09",  # Complete month with 3-day-block replays
-        "GAUL-826:2022-09",   # Supported BC rise
-        "GAUL-826:2022-11",   # Model limit / Stage A flip
-        "GAUL-826:2023-09",   # Extreme 2023 BC fire month
-        "GAUL-3218:2024-08",  # Complete CA peak fire month
-        "GAUL-3218:2022-06",  # Fragile k*=1 issued month
-    ]
-    by_id = {m["case_id"]: m for m in data["months"]}
-    # Also ensure any k*=1 issued month is surfaced in the stability ledger
-    ledger = [
-        {
-            "case_id": m["case_id"],
-            "region_name": m["region_name"],
-            "period_label": m["period_label"],
-            "published_ai_label": m["published_ai_label"],
-            "k_star_weeks": m["k_star_weeks"],
-            "stability_1_week_drop_pct": m["stability_1_week_drop_pct"],
-            "analytical_min_days_bound": m["analytical_min_days_bound"],
-            "most_influential_week": m["most_influential_week"],
-        }
-        for m in data["months"]
-        if m["paired_comparison_eligible"] and m["published_ai_label"] in ("increase", "decrease")
-    ]
     return {
         "scope": data["scope"],
         "issued_stability_summary": data["issued_stability_summary"],
         "pooled_three_day_budgets": data["pooled_three_day_budgets"],
         "three_day_replays": data["three_day_replays"],
         "region_specs": data["region_specs"],
-        "featured_months": [by_id[cid] for cid in featured_ids if cid in by_id],
-        "issued_stability_ledger": ledger,
+        "months": data["months"],
     }
 
 
@@ -205,11 +179,13 @@ if __name__ == "__main__":
     summary = frontend_summary(full)
     if args.write_frontend:
         FRONTEND_OUT.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    by_id = {m["case_id"]: m for m in summary["months"]}
+    sample_ids = ["GAUL-3218:2024-07", "GAUL-3218:2025-06", "GAUL-3218:2025-09", "GAUL-826:2022-09", "GAUL-826:2022-11", "GAUL-826:2023-09", "GAUL-3218:2024-08"]
     print(json.dumps({
         "issued_stability_summary": summary["issued_stability_summary"],
         "pooled_three_day_budgets": summary["pooled_three_day_budgets"],
-        "featured_k_stars": [
-            (m["case_id"], m["published_ai_label"], m["k_star_weeks"], m["stability_1_week_drop_pct"], m["analytical_min_days_bound"], m["recorded_weeks_count"], m["unavailable_weeks_count"])
-            for m in summary["featured_months"]
+        "sample_months": [
+            (cid, by_id[cid]["published_ai_label"], by_id[cid]["k_star_blocks"], by_id[cid]["stability_1_block_drop_pct"], by_id[cid]["analytical_min_days_bound"], by_id[cid]["recorded_blocks_count"], by_id[cid]["unavailable_blocks_count"])
+            for cid in sample_ids
         ],
     }, indent=2))

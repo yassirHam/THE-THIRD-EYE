@@ -1,0 +1,82 @@
+{
+  "scope": "CAL FIRE State Responsibility Area",
+  "unit": "acres",
+  "eligible_months": 37,
+  "paired_contrasts": 45,
+  "peak_season_contrasts": 18,
+  "total_burned_acres": 603692,
+  "annual_burned_acres": {
+    "2022": 70933,
+    "2023": 24971,
+    "2024": 430791,
+    "2025": 76997
+  },
+  "spearman_vs_burned_acres": {
+    "aqua": 0.4279,
+    "raw_handover": 0.4478,
+    "stage_a_point": 0.4478,
+    "seasonal_ratio": 0.4424,
+    "residual_ai": 0.4346
+  },
+  "spearman_vs_sra_counts": {
+    "aqua": 0.4708,
+    "raw_handover": 0.4813,
+    "stage_a_point": 0.4813,
+    "seasonal_ratio": 0.4585,
+    "residual_ai": 0.4704
+  },
+  "summary_all": {
+    "aqua": {
+      "same": 31,
+      "opposite": 14,
+      "unresolved": 0
+    },
+    "raw_handover": {
+      "same": 32,
+      "opposite": 13,
+      "unresolved": 0
+    },
+    "stage_a_point": {
+      "same": 32,
+      "opposite": 13,
+      "unresolved": 0
+    },
+    "seasonal_ratio": {
+      "same": 32,
+      "opposite": 13,
+      "unresolved": 0
+    },
+    "residual_ai": {
+      "same": 32,
+      "opposite": 13,
+      "unresolved": 0
+    }
+  },
+  "summary_peak_may_oct": {
+    "aqua": {
+      "same": 13,
+      "opposite": 5,
+      "unresolved": 0
+    },
+    "raw_handover": {
+      "same": 13,
+      "opposite": 5,
+      "unresolved": 0
+    },
+    "stage_a_point": {
+      "same": 13,
+      "opposite": 5,
+      "unresolved": 0
+    },
+    "seasonal_ratio": {
+      "same": 13,
+      "opposite": 5,
+      "unresolved": 0
+    },
+    "residual_ai": {
+      "same": 13,
+      "opposite": 5,
+      "unresolved": 0
+    }
+  }
+}

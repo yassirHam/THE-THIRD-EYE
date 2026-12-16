@@ -20,6 +20,7 @@ function Profile({ profile }: { profile: LocationEvidence }) {
       </div>
       {profile.calibration && <p>Evaluation scope · {evidenceLabels[profile.kind]}</p>}
       <p><strong>{profile.eligible}/48 paired months.</strong> {profile.detail}</p>
+      {profile.regimeNote && <p className="gmap__regime">{profile.regimeNote}</p>}
     </div>
   )
 }

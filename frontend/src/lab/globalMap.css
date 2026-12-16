@@ -116,6 +116,14 @@
   border: 1px solid rgba(148, 163, 184, 0.3);
 }
 
+.gmap__regime {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(169, 227, 237, 0.22);
+  color: #c9e4e8;
+  font-size: 0.84rem;
+}
+
 .gmap__layers {
   display: flex;
   flex-wrap: wrap;

@@ -58,3 +58,28 @@ ordering.
 From the repository root, run `python benchmark/environmental_comparison.py`
 for all paired differences and `python -m pytest -q tests/test_environmental_comparison.py`
 for the focused checks.
+
+## Burned-area check (CAL FIRE SRA monthly acres)
+
+Using the identical Graphic Figure 9 pages from the 2022–2025 CAL FIRE Redbooks
+(`benchmark/ca_burned_area.json`, where every year's 12 monthly acres sum identically
+to the State Responsibility Area annual total on PDF page 6 Table 1: `70,933` in 2022,
+`24,971` in 2023, `430,791` in 2024, and `76,997` in 2025; total **603,692 acres**),
+we compared the same 37 eligible statewide months (`45` contrasts, `18` peak May–Oct):
+
+| Statewide series (37 eligible months / 45 contrasts) | All 45 contrasts (same / opp) | Peak May–Oct 18 contrasts (same / opp) | Spearman ρ vs SRA acres | Spearman ρ vs SRA counts |
+|---|---:|---:|---:|---:|
+| MODIS Aqua | 31 / 14 | 13 / 5 | 0.4279 | 0.4708 |
+| Raw VIIRS | 32 / 13 | 13 / 5 | 0.4478 | 0.4813 |
+| Single-factor VIIRS | 32 / 13 | 13 / 5 | 0.4478 | 0.4813 |
+| Seasonal VIIRS | 32 / 13 | 13 / 5 | 0.4424 | 0.4585 |
+| Residual AI | 32 / 13 | 13 / 5 | 0.4346 | 0.4704 |
+
+All four VIIRS series matched CAL FIRE SRA burned-acres direction in 32 of 45
+contrasts (13 of 18 in peak May–Oct), with comparable Spearman rank correlation
+across methods (`0.4346` Residual AI vs `0.4478` raw) and no learned-correction
+ordering advantage. The SRA excludes federal USFS lands, so statewide satellite
+cell-days and SRA burned acres still measure distinct footprints.
+
+Reproduce offline with `python benchmark/ca_burned_area.py` and
+`python -m pytest -q tests/test_ca_burned_area.py`.

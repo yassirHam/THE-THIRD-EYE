@@ -1,0 +1,27 @@
+{
+  "scope": "CAL FIRE State Responsibility Area",
+  "table": "Redbook Graphic Figure 9, acres burned by month (January through December). State Responsibility annual totals verified identically against PDF page 6 Table 1.",
+  "unit": "acres",
+  "years": {
+    "2022": {
+      "source": "https://34c031f8-c9fd-4018-8c5a-4159cdff6b0d-cdn-endpoint.azureedge.net/-/media/calfire-website/misc-doc/2022-redbook---wildfire-activity-statistics.pdf?hash=77EE5093000CF6BF793B703BF951CC26&rev=1c2ac22a02b24a66b42d638024e3c0e5#page=48",
+      "annual_acres": 70933,
+      "acres_by_month": [711, 4270, 185, 115, 2392, 6120, 17456, 5335, 33922, 322, 102, 3]
+    },
+    "2023": {
+      "source": "https://34c031f8-c9fd-4018-8c5a-4159cdff6b0d-cdn-endpoint.azureedge.net/-/media/calfire-website/our-impact/fire-statistics/2023_redbook_final.pdf?hash=9593161EBE9D4EAC55B5ACD30F46228A&rev=e3ba4cccf9fe4d0e97a921189d85baaf#page=50",
+      "annual_acres": 24971,
+      "acres_by_month": [24, 22, 27, 77, 367, 2120, 14586, 3527, 469, 3223, 332, 197]
+    },
+    "2024": {
+      "source": "https://34c031f8-c9fd-4018-8c5a-4159cdff6b0d-cdn-endpoint.azureedge.net/-/media/calfire-website/our-impact/fire-statistics/2024_redbook_final.pdf?hash=B582200D6531921DC40B3AB1976D1180&rev=d0681f53a38b40dc968658ab8852a920#page=56",
+      "annual_acres": 430791,
+      "acres_by_month": [63, 21, 7, 339, 2080, 59866, 337869, 1953, 24773, 2429, 1158, 233]
+    },
+    "2025": {
+      "source": "https://34c031f8-c9fd-4018-8c5a-4159cdff6b0d-cdn-endpoint.azureedge.net/-/media/calfire-website/our-impact/fire-statistics/2025_redbook_final.pdf?hash=5DAD3D413F42E51478A0111281078D60&rev=56dd7f891d5d4da5a9b959f71a0f6c00#page=53",
+      "annual_acres": 76997,
+      "acres_by_month": [273, 72, 1633, 501, 5238, 9952, 3815, 11131, 43707, 489, 173, 13]
+    }
+  }
+}

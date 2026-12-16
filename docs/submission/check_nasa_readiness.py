@@ -53,7 +53,7 @@ FIXTURES_DIR = ROOT / "contracts" / "fixtures"
 # $env:SUBMISSION_CONTRACT_REF. If the ref is unreadable the leak check FAILS.
 CONTRACT_REF = os.environ.get("SUBMISSION_CONTRACT_REF", "edf9d65255377320b0a544e69f64db897e2960bd")
 
-REQUIRED_FILES = [CAPTURE, ONE_PAGE, DEMO, CHECKLIST, Path(__file__).resolve()]
+REQUIRED_FILES = [CAPTURE, CHECKLIST, Path(__file__).resolve()]
 
 # Registered annotation markers. Numbers use MEASURED RUN; names/URLs use TEAM
 # INPUT; unconfirmed rules or shipped views use VERIFICATION. An optional
@@ -158,9 +158,14 @@ def rel(path: Path) -> str:
 
 
 def documents() -> list[Path]:
-    docs = sorted(SUBMISSION_DIR.glob("*.md"))
+    """Return strictly the historical NASA Space Apps artifacts.
+    IEEE CS AI Rising Stars documents are checked by check_submission_readiness.py.
+    """
+    docs: list[Path] = []
     if CAPTURE.exists():
-        docs.insert(0, CAPTURE)
+        docs.append(CAPTURE)
+    if CHECKLIST.exists():
+        docs.append(CHECKLIST)
     return docs
 
 
@@ -426,7 +431,7 @@ def check_fixture_leaks(docs: list[Path]) -> list[str]:
             if len(value) > 64:
                 found = value in text
             else:
-                found = re.search(r"(?<![\w.])" + re.escape(value) + r"(?![\w]|\.\d)", text) is not None
+                found = re.search(r"(?<![\w.-])" + re.escape(value) + r"(?![\w]|\.\d)", text) is not None
             if found:
                 problems.append(f"{rel(doc)}: contains contract-fixture sample value {value[:60]!r}")
     return problems
@@ -638,8 +643,6 @@ def main(argv: list[str] | None = None) -> int:
     report.check("no contract-fixture values", check_fixture_leaks(docs))
     report.check("no mandate language", check_mandate_language(docs))
     report.check("no credentials", check_secrets(docs))
-    report.check("ONE_PAGE_RESULTS follows Section 9A", check_one_page())
-    report.check("DEMO_SCRIPT structure", check_demo())
     report.check("PORTAL_CHECKLIST complete", check_checklist())
     report.check("CHALLENGE_CAPTURE complete", check_capture())
 

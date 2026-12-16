@@ -16,6 +16,7 @@ export interface LocationEvidence {
   eligible: number
   byYear: number[]
   detail: string
+  regimeNote?: string
 }
 
 export const openYears = [2022, 2023, 2024, 2025]
@@ -49,7 +50,14 @@ export function cityEvidence(c: GlobalCityRecord): LocationEvidence | null {
   const check = validRate(stats.residual_ai_mae)
     ? 'This box was calibrated on its own 2016–2018 data. The evaluation compared rates only. Trend directions were not tested.'
     : 'This box has a local calibration but no published AI rate score.'
-  return { ...base, kind: 'city', calibration: 'Calibrated locally', detail: `${check} ${detections}` }
+  const aH = c.calibration.stage_a_variants.full_training
+  const [lo, hi] = c.calibration.stage_a_envelope
+  const spreadPct = aH > 0 ? (100 * (hi - lo)) / aH : 999
+  const zeroViirs = paired.filter(m => (m.r_viirs ?? 0) === 0).length
+  const zeroPct = Math.round((100 * zeroViirs) / counts.eligible)
+  const stable = aH >= 1.0 && spreadPct <= 10
+  const regimeNote = `2016–2018 LOYO fold spread ${spreadPct.toFixed(1)}% (a_H ${aH.toFixed(2)}) · ${zeroViirs}/${counts.eligible} (${zeroPct}%) zero-VIIRS months · Training-only regime check: ${stable ? 'stable for Zero-Preserving Residual AI' : 'keep Raw VIIRS (sparse / unstable factor)'}.`
+  return { ...base, kind: 'city', calibration: 'Calibrated locally', detail: `${check} ${detections}`, regimeNote }
 }
 
 export function regionalEvidence(b: SensorSwitchBenchmark, id: string): LocationEvidence | null {

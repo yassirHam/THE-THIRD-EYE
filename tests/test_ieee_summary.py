@@ -158,3 +158,27 @@ def test_nomination_draft_matches_verified_numbers():
     assert f"**{len(cities['cities'])} city boxes**" in draft
     assert "https://github.com/yassirHam/THE-THIRD-EYE)" in draft
 
+    # Parity checks for counterfactual stability, 43-geo regime harmonizer, and CA/BC burned areas
+    cf = load("frontend/src/content/counterfactualEvidence.json")["issued_stability_summary"]
+    assert f"`{cf['k_star_1_block_fragile']}` collapse on 1 lost block" in draft
+    assert f"`{cf['k_star_2_blocks']}` on 2 blocks" in draft
+    assert f"`{cf['survives_all_nonempty_block_subsets']}` survive every non-empty in-month subset" in draft
+    assert f"`{cf['mean_1_block_drop_stability_pct']}%`" in draft
+
+    rh = load("frontend/src/content/regimeHarmonizer.json")
+    zd = rh["zero_detection_audit"]
+    assert f"`{zd['city_zero_viirs_box_months']}/{zd['city_eligible_box_months']:,}`" in draft
+    assert f"`{zd['cities_improved_by_zero_gate']}/{rh['cities_41']['n_geographies']}`" in draft
+    assert f"`{rh['all_43']['month_weighted_mae']['regime_adaptive']:.6f}`" in draft
+
+    ca_ba = load("frontend/src/content/caBurnedArea.json")
+    assert f"`{ca_ba['total_burned_acres']:,}` acres" in draft
+    assert f"`{ca_ba['summary_all']['residual_ai']['same']}/{ca_ba['paired_contrasts']}`" in draft
+    assert f"`ρ = {ca_ba['spearman_vs_burned_acres']['residual_ai']:.4f}`" in draft
+
+    bc_ba = load("frontend/src/content/bcBurnedArea.json")
+    assert f"`{bc_ba['total_burned_ha']:,.2f} ha`" in draft
+    assert f"`{bc_ba['summary_peak_may_oct']['residual_ai']['same']}/{bc_ba['peak_season_contrasts']}`" in draft
+    assert f"`ρ = {bc_ba['spearman_vs_burned_ha']['residual_ai']:.4f}`" in draft
+    assert f"`ρ = {bc_ba['spearman_vs_ignition_counts']['residual_ai']:.4f}`" in draft
+

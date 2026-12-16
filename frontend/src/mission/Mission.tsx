@@ -427,7 +427,12 @@ export default function Mission() {
       const claim = params.get('claim')
       if (claim) handleCheckClaim(claim)
     }
-  }, [params, bench])
+    if (location.hash === '#counterfactual-sim') {
+      setMode('expert')
+      setTab('results')
+      window.setTimeout(() => document.getElementById('counterfactual-sim')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
+    }
+  }, [params, bench, location.hash])
 
   const markReviewed = (id: string) => {
     setReviewedCases((prev) => (prev.includes(id) ? prev : [...prev, id]))
@@ -1455,6 +1460,18 @@ export default function Mission() {
                     <button type="button" className="chip chip--quiet" onClick={() => { setPickerOpen(true); window.setTimeout(() => document.getElementById('claim-input')?.focus(), 80) }}>
                       Test another month or a headline
                     </button>
+                    {activeCase.split === 'open_applicability_2022_2025' && (
+                      <button
+                        type="button"
+                        className="chip chip--quiet"
+                        onClick={() => {
+                          switchTab('results')
+                          window.setTimeout(() => document.getElementById('counterfactual-sim')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
+                        }}
+                      >
+                        Simulate outages &amp; k* stability →
+                      </button>
+                    )}
                     {nextStory ? (
                       <button type="button" className="chip chip--quiet" onClick={() => selectCase(nextStory.id)}>
                         Next case: {nextStory.title} ({nextStory.sub}) →
@@ -1737,7 +1754,7 @@ export default function Mission() {
                 onRevealBlockIdx={setRevealedBlockIdx}
               />
 
-              <CounterfactualSimulator />
+              <CounterfactualSimulator activeCaseId={activeCase?.case_id} />
             </div>
           )}
 

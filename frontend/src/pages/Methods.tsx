@@ -226,7 +226,7 @@ export default function Methods() {
             <li><Link to="/story/two-eyes">Professor Orez, chapter 2</Link>: why two satellites disagree (1 minute).</li>
             <li><Link to="/mission?view=case&check=1&claim=British%20Columbia%20fire%20activity%20rose%20in%20September%202022">Test a headline</Link>: type any sentence about a California or British Columbia month.</li>
             <li><Link to="/mission?view=case&mode=expert&case=GAUL-826%3A2022-09">British Columbia, September 2022</Link>: raw VIIRS calls it flat; Aqua and Residual AI both see a rise in detection rate.</li>
-            <li><Link to="/mission?view=results&mode=expert">Overall score &amp; counterfactual simulator</Link>: all methods on the same {o.eligible} months, plus interactive outage &amp; k* tipping-point tests.</li>
+            <li><Link to="/mission?view=results&mode=expert#counterfactual-sim">Overall score &amp; counterfactual simulator</Link>: all methods on the same {o.eligible} months, plus interactive outage &amp; k* tipping-point tests across all 96 open months.</li>
             <li><Link to="/mission?view=reproduce&mode=expert">Reproduce</Link>: commands and the benchmark hash.</li>
           </ol>
         </section>

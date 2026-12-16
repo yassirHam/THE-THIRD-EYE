@@ -50,8 +50,9 @@
 .cf-sim__readout strong.is-ok { color: #a8e0b2; }
 .cf-sim__readout strong.is-warn { color: #f7cf89; }
 
-.cf-sim__cert { background: #182126; border-left: 3px solid #e5a43b; padding: 10px 12px; }
+.cf-sim__cert { background: #182126; border-left: 3px solid #e5a43b; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
 .cf-sim__cert p, .cf-sim__note { margin: 0; font-size: .88rem; color: #e8e1d2; }
+.cf-sim__export { display: flex; flex-wrap: wrap; gap: 8px; }
 .cf-sim__note { color: #c7bfb0; }
 
 @media (max-width: 840px) {

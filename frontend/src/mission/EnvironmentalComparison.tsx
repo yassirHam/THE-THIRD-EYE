@@ -1,4 +1,5 @@
 import comparison from '../content/environmentalComparison.json'
+import caBurnedArea from '../content/caBurnedArea.json'
 import bcBurnedArea from '../content/bcBurnedArea.json'
 import './environmentalComparison.css'
 
@@ -47,6 +48,12 @@ export default function EnvironmentalComparison() {
                 Recorded fires {example.count_change > 0 ? 'rose' : 'fell'} by {Math.abs(example.count_change)}.
                 The Residual AI rate {example.rate_change > 0 ? 'rose' : 'fell'} by {Math.abs(example.rate_change).toFixed(6)}.
               </p>
+              {record.region_id === 'GAUL-3218' && (
+                <p className="env-check__burned">
+                  <strong>Official SRA burned area ({caBurnedArea.total_burned_acres.toLocaleString()} acres across 2022–2025)</strong>
+                  All VIIRS series matched SRA burned-acres direction in {caBurnedArea.summary_all.residual_ai.same}/{caBurnedArea.paired_contrasts} contrasts ({caBurnedArea.summary_peak_may_oct.residual_ai.same}/{caBurnedArea.peak_season_contrasts} peak May–Oct vs {caBurnedArea.summary_all.aqua.same}/{caBurnedArea.paired_contrasts} Aqua). Across {caBurnedArea.eligible_months} eligible months, Spearman rank correlation is comparable across methods (Residual AI ρ = {caBurnedArea.spearman_vs_burned_acres.residual_ai.toFixed(4)} vs {caBurnedArea.spearman_vs_burned_acres.raw_handover.toFixed(4)} raw; SRA counts ρ = {caBurnedArea.spearman_vs_sra_counts.residual_ai.toFixed(4)}).
+                </p>
+              )}
               {record.region_id === 'GAUL-826' && (
                 <p className="env-check__burned">
                   <strong>Official burned area ({bcBurnedArea.total_burned_ha.toLocaleString(undefined, { maximumFractionDigits: 0 })} ha across {bcBurnedArea.total_fires.toLocaleString()} fires, 0 nulls)</strong>
