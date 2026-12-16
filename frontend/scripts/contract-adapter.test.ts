@@ -348,7 +348,7 @@ test('report preserves raw file fingerprint, synthetic sample scope, and escapes
   assert.deepEqual(data.months[1].totals[1].missing, ['06'])
   assert.deepEqual(data.months[1].totals[0].partial, ['11'])
   assert.match(evidenceReport(data), /Synthetic demonstration/)
-  const label = 'California <script>alert(1)<\/script>'
+  const label = 'California <script>alert(1)</script>'
   const report = evidenceReport(await analyzeBytes(new TextEncoder().encode(sample.replaceAll('Synthetic valley',label)).buffer))
   assert.match(report, /&lt;script&gt;/)
   assert.doesNotMatch(report, /<script/i)

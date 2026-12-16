@@ -2,7 +2,7 @@
 
 Check the [live IEEE award page](https://www.computer.org/volunteering/awards/ai-rising-stars) for the deadline, weights, video limit and endorsement rules before filing.
 
-**Working deadline**: December 15, 2026 at 11:59 p.m. EST (December 16, 2026 at 5:59 a.m. Casablanca / UTC+1).
+**Working deadline**: March 15, 2027 (extended IEEE CS AI Rising Stars deadline; verify exact timezone cutoff on the live portal).
 **Working rubric weights**: **40% Originality · 30% Impact · 20% Technical Rigor · 10% Presentation**.
 **Eligibility**: Undergraduates or equivalent and graduates within 6 months; up to **4 student nominees** and **2 mentors**.
 
@@ -40,3 +40,4 @@ Run `python docs/submission/check_submission_readiness.py` for IEEE document che
 - [x] **Long 2002–2025 California Historical Calendar (`/lab`)**: interactive 282-month California record (`July 2002 – December 2025`) separating `2002–2011 MODIS-only` (`114` months), `2012–2019 Overlap/Calibration`, `2020–2021 Sealed` (`24` months, values withheld), and `2022–2025 Calibrated Live`, with 1-click per-month Evidence Export (`.md` / `.json`) (British Columbia is covered in the dual-sensor `2016–2025` benchmark and workbench).
 - [x] **Sealed 2020–2021 one-shot holdout** (`eval/sealed_2020_2021/`): frozen and never re-tuned (`0` reversals, `0` unsupported, MAE `0.01910`).
 - [x] **10-minute independent reproduction guide** (`docs/submission/REPRODUCTION_AUDIT_GUIDE.md`).
+- [x] **2026-12-16 Regional Evidence, CSV Workspace, Fire-Record Comparisons & Diagnostic Rigor Updates**: regional evidence profiles & Morocco 7-calibrated / 14-raw-only map separation (`/lab`), browser-local **Analyze CSV** + printable HTML evidence report, exploratory California (CAL FIRE SRA) & British Columbia independent fire-record comparisons (`/mission?view=results`), claim-checker scope guards & `prior_exposure` pilot screening, temporal-leakage/nested/monthly uncertainty diagnostics, and unseen-evaluation protocol + scoring rehearsal (`docs/UNSEEN_EVALUATION_PROTOCOL.md`).

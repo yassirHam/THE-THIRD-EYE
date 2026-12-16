@@ -21,11 +21,12 @@ written on 2026-12-06 as a separate pilot. It is fixed before that pilot's score
 
 ## Benchmark versions
 
-- **v1 — 2026-12-02** · `frontend/public/artifacts/ieee_benchmark/sensor_switch_benchmark.json`, sha256 `9393004e…a27`.
+- **v1 — 2026-12-02** · `sensor_switch_benchmark.json` (historical hash `9393004e…a27`, superseded by `v1.1` below).
   120 cases (60 California + 60 British Columbia). Its field `split_governance.sealed_holdout_status` still reads
-  `pending_external_sealed_dir` because the file was generated before the sealed run. The file is kept byte-identical
-  (it is addressed by its hash); the sealed results are in `eval/sealed_2020_2021/` and
+  `pending_external_sealed_dir` because the file was generated before the sealed run; sealed results are in `eval/sealed_2020_2021/` and
   `frontend/public/artifacts/ieee_benchmark/risk_coverage_results.json` (`frozen_sealed_2020_2021_citation`).
+- **v1.1 — 2026-12-16** · `frontend/public/artifacts/ieee_benchmark/sensor_switch_benchmark.json`, sha256 `77ee823f6a544d861d6c525297af1c089b1b4eeef95a455114f04ded453e25d1`.
+  Updated case-narrative copy with identical model outputs and identical Blind Pilot keys (`frontend/server/pilotSubmission.mjs` retains backward compatibility with both `77ee823f…` and `9393004e…`).
 - **Sealed 2020–2021 run — 2026-12-04** · 46 eligible months. Residual AI: 25 of 31 correct directions, 0 reversals,
   0 unsupported claims, MAE 0.01910. a_H with the same gate: 26 of 31, 0 and 0, MAE 0.02128. The AI's gain is the
   −10.3% rate error, not more correct decisions.
@@ -34,3 +35,6 @@ written on 2026-12-06 as a separate pilot. It is fixed before that pilot's score
 
 - 2026-12-07 · Methods page, honest scorecard, single source of truth for numbers (`frontend/src/content/facts.ts`),
   Blind Pilot consent, randomisation and automatic collection, clearer Fire Cases and Research Lab.
+- 2026-12-16 · Regional evidence profiles & Morocco 7-calibrated / 14-raw-only map separation (`447571f`, `94ed9b3`, `a58584c`),
+  browser-local Analyze CSV + printable HTML evidence report, exploratory California & British Columbia independent fire-record comparisons,
+  claim-checker scope guards, `prior_exposure` screening, isolated uncertainty diagnostics, and unseen-evaluation rehearsal.
