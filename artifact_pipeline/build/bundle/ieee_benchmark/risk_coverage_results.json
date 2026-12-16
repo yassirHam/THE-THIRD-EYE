@@ -1,5 +1,5 @@
 {
-  "schema_version": "tte-risk-coverage-v1",
+  "schema_version": "tte-risk-coverage-v2",
   "split": "eligible_paired_2022_2025",
   "n_cases": 72,
   "n_decisive_reference": 48,
@@ -17,11 +17,11 @@
     "seasonal_competitor_gated": 42,
     "raw_handover_gated": 42
   },
-  "aurc_10_to_48_claims": {
-    "residual_ai": 0.00426,
-    "ablation_a_h_gated": 0.004957,
+  "aurc_10_to_44_claims": {
+    "residual_ai": 0.002737,
+    "ablation_a_h_gated": 0.003454,
     "seasonal_competitor_gated": 0.001352,
-    "raw_handover_gated": 0.003418
+    "raw_handover_gated": 0.001018
   },
   "default_z1_operating_point": {
     "residual_ai": {
@@ -135,7 +135,7 @@
           "mae_all": 0.013588
         },
         "raw_handover_gated": {
-          "threshold": 0.02008,
+          "threshold": 0.020083,
           "claims_issued": 32,
           "coverage_of_all": 0.4444,
           "correct_directional": 32,
@@ -200,7 +200,7 @@
           "mae_all": 0.013588
         },
         "raw_handover_gated": {
-          "threshold": 0.01703,
+          "threshold": 0.017029,
           "claims_issued": 36,
           "coverage_of_all": 0.5,
           "correct_directional": 36,
@@ -265,7 +265,7 @@
           "mae_all": 0.013588
         },
         "raw_handover_gated": {
-          "threshold": 0.01442,
+          "threshold": 0.014417,
           "claims_issued": 38,
           "coverage_of_all": 0.5278,
           "correct_directional": 38,
@@ -330,7 +330,7 @@
           "mae_all": 0.013588
         },
         "raw_handover_gated": {
-          "threshold": 0.00688,
+          "threshold": 0.006882,
           "claims_issued": 40,
           "coverage_of_all": 0.5556,
           "correct_directional": 40,
@@ -395,7 +395,7 @@
           "mae_all": 0.013588
         },
         "raw_handover_gated": {
-          "threshold": 0.00328,
+          "threshold": 0.003281,
           "claims_issued": 42,
           "coverage_of_all": 0.5833,
           "correct_directional": 42,
@@ -407,6 +407,71 @@
           "selective_risk": 0.0,
           "selective_accuracy": 1.0,
           "mae_on_issued": 0.037578,
+          "mae_all": 0.024502
+        }
+      }
+    },
+    {
+      "target_claims_issued": 44,
+      "methods": {
+        "residual_ai": {
+          "threshold": 0.03073,
+          "claims_issued": 44,
+          "coverage_of_all": 0.6111,
+          "correct_directional": 42,
+          "opposite_reversals": 0,
+          "unsupported_on_margin": 2,
+          "incorrect_or_unsupported": 2,
+          "withheld_decisive": 6,
+          "withheld_margin": 22,
+          "selective_risk": 0.04545,
+          "selective_accuracy": 0.95455,
+          "mae_on_issued": 0.011293,
+          "mae_all": 0.009088
+        },
+        "ablation_a_h_gated": {
+          "threshold": 0.0666,
+          "claims_issued": 44,
+          "coverage_of_all": 0.6111,
+          "correct_directional": 42,
+          "opposite_reversals": 1,
+          "unsupported_on_margin": 1,
+          "incorrect_or_unsupported": 2,
+          "withheld_decisive": 5,
+          "withheld_margin": 23,
+          "selective_risk": 0.04545,
+          "selective_accuracy": 0.95455,
+          "mae_on_issued": 0.012123,
+          "mae_all": 0.009516
+        },
+        "seasonal_competitor_gated": {
+          "threshold": 0.0,
+          "claims_issued": 44,
+          "coverage_of_all": 0.6111,
+          "correct_directional": 42,
+          "opposite_reversals": 0,
+          "unsupported_on_margin": 2,
+          "incorrect_or_unsupported": 2,
+          "withheld_decisive": 6,
+          "withheld_margin": 22,
+          "selective_risk": 0.04545,
+          "selective_accuracy": 0.95455,
+          "mae_on_issued": 0.019023,
+          "mae_all": 0.013588
+        },
+        "raw_handover_gated": {
+          "threshold": 0.002319,
+          "claims_issued": 44,
+          "coverage_of_all": 0.6111,
+          "correct_directional": 43,
+          "opposite_reversals": 0,
+          "unsupported_on_margin": 1,
+          "incorrect_or_unsupported": 1,
+          "withheld_decisive": 5,
+          "withheld_margin": 23,
+          "selective_risk": 0.02273,
+          "selective_accuracy": 0.97727,
+          "mae_on_issued": 0.036664,
           "mae_all": 0.024502
         }
       }
@@ -444,23 +509,9 @@
           "mae_on_issued": 0.012005,
           "mae_all": 0.009516
         },
-        "seasonal_competitor_gated": {
-          "threshold": 0.0,
-          "claims_issued": 44,
-          "coverage_of_all": 0.6111,
-          "correct_directional": 42,
-          "opposite_reversals": 0,
-          "unsupported_on_margin": 2,
-          "incorrect_or_unsupported": 2,
-          "withheld_decisive": 6,
-          "withheld_margin": 22,
-          "selective_risk": 0.04545,
-          "selective_accuracy": 0.95455,
-          "mae_on_issued": 0.019023,
-          "mae_all": 0.013588
-        },
+        "seasonal_competitor_gated": null,
         "raw_handover_gated": {
-          "threshold": 0.00229,
+          "threshold": 0.002294,
           "claims_issued": 45,
           "coverage_of_all": 0.625,
           "correct_directional": 43,
@@ -479,66 +530,10 @@
     {
       "target_claims_issued": 48,
       "methods": {
-        "residual_ai": {
-          "threshold": 0.0,
-          "claims_issued": 45,
-          "coverage_of_all": 0.625,
-          "correct_directional": 42,
-          "opposite_reversals": 0,
-          "unsupported_on_margin": 3,
-          "incorrect_or_unsupported": 3,
-          "withheld_decisive": 6,
-          "withheld_margin": 21,
-          "selective_risk": 0.06667,
-          "selective_accuracy": 0.93333,
-          "mae_on_issued": 0.011166,
-          "mae_all": 0.009088
-        },
-        "ablation_a_h_gated": {
-          "threshold": 0.0,
-          "claims_issued": 45,
-          "coverage_of_all": 0.625,
-          "correct_directional": 42,
-          "opposite_reversals": 1,
-          "unsupported_on_margin": 2,
-          "incorrect_or_unsupported": 3,
-          "withheld_decisive": 5,
-          "withheld_margin": 22,
-          "selective_risk": 0.06667,
-          "selective_accuracy": 0.93333,
-          "mae_on_issued": 0.012005,
-          "mae_all": 0.009516
-        },
-        "seasonal_competitor_gated": {
-          "threshold": 0.0,
-          "claims_issued": 44,
-          "coverage_of_all": 0.6111,
-          "correct_directional": 42,
-          "opposite_reversals": 0,
-          "unsupported_on_margin": 2,
-          "incorrect_or_unsupported": 2,
-          "withheld_decisive": 6,
-          "withheld_margin": 22,
-          "selective_risk": 0.04545,
-          "selective_accuracy": 0.95455,
-          "mae_on_issued": 0.019023,
-          "mae_all": 0.013588
-        },
-        "raw_handover_gated": {
-          "threshold": 0.0,
-          "claims_issued": 46,
-          "coverage_of_all": 0.6389,
-          "correct_directional": 43,
-          "opposite_reversals": 0,
-          "unsupported_on_margin": 3,
-          "incorrect_or_unsupported": 3,
-          "withheld_decisive": 5,
-          "withheld_margin": 21,
-          "selective_risk": 0.06522,
-          "selective_accuracy": 0.93478,
-          "mae_on_issued": 0.035525,
-          "mae_all": 0.024502
-        }
+        "residual_ai": null,
+        "ablation_a_h_gated": null,
+        "seasonal_competitor_gated": null,
+        "raw_handover_gated": null
       }
     }
   ],
@@ -554,7 +549,7 @@
         "incorrect_or_unsupported": 0,
         "withheld_decisive": 48,
         "withheld_margin": 24,
-        "selective_risk": 0.0,
+        "selective_risk": null,
         "selective_accuracy": null,
         "mae_on_issued": null,
         "mae_all": 0.009088
@@ -1246,7 +1241,7 @@
         "incorrect_or_unsupported": 0,
         "withheld_decisive": 48,
         "withheld_margin": 24,
-        "selective_risk": 0.0,
+        "selective_risk": null,
         "selective_accuracy": null,
         "mae_on_issued": null,
         "mae_all": 0.009516
@@ -1938,7 +1933,7 @@
         "incorrect_or_unsupported": 0,
         "withheld_decisive": 48,
         "withheld_margin": 24,
-        "selective_risk": 0.0,
+        "selective_risk": null,
         "selective_accuracy": null,
         "mae_on_issued": null,
         "mae_all": 0.013588
@@ -2606,7 +2601,7 @@
     ],
     "raw_handover_gated": [
       {
-        "threshold": 0.63373,
+        "threshold": 0.633734,
         "claims_issued": 0,
         "coverage_of_all": 0.0,
         "correct_directional": 0,
@@ -2615,13 +2610,13 @@
         "incorrect_or_unsupported": 0,
         "withheld_decisive": 48,
         "withheld_margin": 24,
-        "selective_risk": 0.0,
+        "selective_risk": null,
         "selective_accuracy": null,
         "mae_on_issued": null,
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.4996,
+        "threshold": 0.499604,
         "claims_issued": 1,
         "coverage_of_all": 0.0139,
         "correct_directional": 1,
@@ -2636,7 +2631,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.48275,
+        "threshold": 0.482748,
         "claims_issued": 2,
         "coverage_of_all": 0.0278,
         "correct_directional": 2,
@@ -2651,7 +2646,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.30277,
+        "threshold": 0.302765,
         "claims_issued": 3,
         "coverage_of_all": 0.0417,
         "correct_directional": 3,
@@ -2666,7 +2661,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.27607,
+        "threshold": 0.276071,
         "claims_issued": 4,
         "coverage_of_all": 0.0556,
         "correct_directional": 4,
@@ -2681,7 +2676,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.26913,
+        "threshold": 0.269132,
         "claims_issued": 5,
         "coverage_of_all": 0.0694,
         "correct_directional": 5,
@@ -2696,7 +2691,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.25033,
+        "threshold": 0.250335,
         "claims_issued": 6,
         "coverage_of_all": 0.0833,
         "correct_directional": 6,
@@ -2711,7 +2706,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.23714,
+        "threshold": 0.237137,
         "claims_issued": 7,
         "coverage_of_all": 0.0972,
         "correct_directional": 7,
@@ -2726,7 +2721,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.20304,
+        "threshold": 0.203044,
         "claims_issued": 8,
         "coverage_of_all": 0.1111,
         "correct_directional": 8,
@@ -2741,7 +2736,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.11163,
+        "threshold": 0.111634,
         "claims_issued": 9,
         "coverage_of_all": 0.125,
         "correct_directional": 9,
@@ -2756,7 +2751,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.09886,
+        "threshold": 0.098859,
         "claims_issued": 10,
         "coverage_of_all": 0.1389,
         "correct_directional": 10,
@@ -2786,7 +2781,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.09735,
+        "threshold": 0.097355,
         "claims_issued": 12,
         "coverage_of_all": 0.1667,
         "correct_directional": 12,
@@ -2801,7 +2796,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.09391,
+        "threshold": 0.093914,
         "claims_issued": 13,
         "coverage_of_all": 0.1806,
         "correct_directional": 13,
@@ -2816,7 +2811,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.08687,
+        "threshold": 0.086875,
         "claims_issued": 14,
         "coverage_of_all": 0.1944,
         "correct_directional": 14,
@@ -2831,7 +2826,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.08566,
+        "threshold": 0.085663,
         "claims_issued": 15,
         "coverage_of_all": 0.2083,
         "correct_directional": 15,
@@ -2846,7 +2841,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.08226,
+        "threshold": 0.082258,
         "claims_issued": 16,
         "coverage_of_all": 0.2222,
         "correct_directional": 16,
@@ -2861,7 +2856,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.08107,
+        "threshold": 0.081067,
         "claims_issued": 17,
         "coverage_of_all": 0.2361,
         "correct_directional": 17,
@@ -2876,7 +2871,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.07418,
+        "threshold": 0.074177,
         "claims_issued": 18,
         "coverage_of_all": 0.25,
         "correct_directional": 18,
@@ -2906,7 +2901,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.06612,
+        "threshold": 0.066124,
         "claims_issued": 20,
         "coverage_of_all": 0.2778,
         "correct_directional": 20,
@@ -2921,7 +2916,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.06533,
+        "threshold": 0.065329,
         "claims_issued": 21,
         "coverage_of_all": 0.2917,
         "correct_directional": 21,
@@ -2936,7 +2931,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.06317,
+        "threshold": 0.063174,
         "claims_issued": 22,
         "coverage_of_all": 0.3056,
         "correct_directional": 22,
@@ -2951,7 +2946,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.06144,
+        "threshold": 0.061436,
         "claims_issued": 23,
         "coverage_of_all": 0.3194,
         "correct_directional": 23,
@@ -2966,7 +2961,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.0603,
+        "threshold": 0.060298,
         "claims_issued": 24,
         "coverage_of_all": 0.3333,
         "correct_directional": 24,
@@ -2981,7 +2976,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.05907,
+        "threshold": 0.059069,
         "claims_issued": 25,
         "coverage_of_all": 0.3472,
         "correct_directional": 25,
@@ -2996,7 +2991,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.04983,
+        "threshold": 0.049826,
         "claims_issued": 26,
         "coverage_of_all": 0.3611,
         "correct_directional": 26,
@@ -3011,7 +3006,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.04441,
+        "threshold": 0.044413,
         "claims_issued": 27,
         "coverage_of_all": 0.375,
         "correct_directional": 27,
@@ -3026,7 +3021,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.04235,
+        "threshold": 0.042355,
         "claims_issued": 28,
         "coverage_of_all": 0.3889,
         "correct_directional": 28,
@@ -3056,7 +3051,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.03928,
+        "threshold": 0.039278,
         "claims_issued": 30,
         "coverage_of_all": 0.4167,
         "correct_directional": 30,
@@ -3071,7 +3066,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.02495,
+        "threshold": 0.024953,
         "claims_issued": 31,
         "coverage_of_all": 0.4306,
         "correct_directional": 31,
@@ -3086,7 +3081,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.02008,
+        "threshold": 0.020083,
         "claims_issued": 32,
         "coverage_of_all": 0.4444,
         "correct_directional": 32,
@@ -3101,7 +3096,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.01898,
+        "threshold": 0.018985,
         "claims_issued": 33,
         "coverage_of_all": 0.4583,
         "correct_directional": 33,
@@ -3116,7 +3111,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.01765,
+        "threshold": 0.017654,
         "claims_issued": 34,
         "coverage_of_all": 0.4722,
         "correct_directional": 34,
@@ -3131,7 +3126,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.01706,
+        "threshold": 0.017059,
         "claims_issued": 35,
         "coverage_of_all": 0.4861,
         "correct_directional": 35,
@@ -3146,7 +3141,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.01703,
+        "threshold": 0.017029,
         "claims_issued": 36,
         "coverage_of_all": 0.5,
         "correct_directional": 36,
@@ -3161,7 +3156,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.0155,
+        "threshold": 0.015498,
         "claims_issued": 37,
         "coverage_of_all": 0.5139,
         "correct_directional": 37,
@@ -3176,7 +3171,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.01442,
+        "threshold": 0.014417,
         "claims_issued": 38,
         "coverage_of_all": 0.5278,
         "correct_directional": 38,
@@ -3191,7 +3186,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.00819,
+        "threshold": 0.008195,
         "claims_issued": 39,
         "coverage_of_all": 0.5417,
         "correct_directional": 39,
@@ -3206,7 +3201,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.00688,
+        "threshold": 0.006882,
         "claims_issued": 40,
         "coverage_of_all": 0.5556,
         "correct_directional": 40,
@@ -3221,7 +3216,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.00428,
+        "threshold": 0.004282,
         "claims_issued": 41,
         "coverage_of_all": 0.5694,
         "correct_directional": 41,
@@ -3236,7 +3231,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.00328,
+        "threshold": 0.003281,
         "claims_issued": 42,
         "coverage_of_all": 0.5833,
         "correct_directional": 42,
@@ -3251,7 +3246,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.00306,
+        "threshold": 0.003056,
         "claims_issued": 43,
         "coverage_of_all": 0.5972,
         "correct_directional": 42,
@@ -3266,7 +3261,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.00232,
+        "threshold": 0.002319,
         "claims_issued": 44,
         "coverage_of_all": 0.6111,
         "correct_directional": 43,
@@ -3281,7 +3276,7 @@
         "mae_all": 0.024502
       },
       {
-        "threshold": 0.00229,
+        "threshold": 0.002294,
         "claims_issued": 45,
         "coverage_of_all": 0.625,
         "correct_directional": 43,
@@ -3312,7 +3307,7 @@
       }
     ]
   },
-  "honest_finding": "On the 72 open paired-eligible months at zero incorrect/unsupported claims, Residual AI reaches 41 directional claims vs 40 with the learned residual removed (single-factor a_H under the identical OOF gate), while the seasonal-factor competitor reaches 42 (AURC=0.001352), and thresholded raw handover reaches 42 (AURC over 10\u201348 claims: Residual AI=0.00426, a_H ablation=0.004957, raw=0.003418). These maxima use thresholds selected on the open data. They do not estimate performance on new months.",
+  "honest_finding": "On the 72 open paired-eligible months at zero incorrect/unsupported claims, Residual AI reaches 41 directional claims vs 40 with the learned residual removed (single-factor a_H under the identical OOF gate), while the seasonal-factor competitor reaches 42 (AURC=0.001352), and thresholded raw handover reaches 42 (AURC over 10\u201344 claims: Residual AI=0.002737, a_H ablation=0.003454, raw=0.001018). These maxima use thresholds selected on the open data. They do not estimate performance on new months.",
   "frozen_sealed_2020_2021_citation": {
     "n_eligible_months": 46,
     "n_decisive_months": 31,

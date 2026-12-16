@@ -1,9 +1,12 @@
 # Practitioner Briefing Pilot Study Protocol (THE THIRD EYE — v4 Calibrated Comparator)
 
-## Recruitment update · 13 December 2026
+## Recruitment and expert review · 15 December 2026
 
-The team sent invitations to researchers and reported **no feedback received** as of this date. The invitation count is unconfirmed. We have no participant outcomes to report. Invitations alone establish neither adoption nor an improvement in briefing decisions. Keep contact details, correspondence and individual exports private.
+We invited researchers to evaluate the project. One researcher reviewed the public cases and results before commenting. We recorded this as qualitative scientific feedback and excluded it from the blind pilot. There are no blind participant results to report. We keep contact details and correspondence private.
 
+The review highlighted the distinction between missing observations and days without detected fires. It also identified an incorrect VIIRS product label and outdated Moroccan calibration counts. We corrected the descriptions and clarified the distinction between rate estimation, decision coverage and abstention. This review provides no independent replication or evidence of improved practitioner decisions.
+
+For the blind analysis, include practitioners who have not seen the benchmark answers or demonstration cases before the trial. The eligibility question appears before enrollment. Only an explicit "No" opens the blind trial. "Yes" and "I'm not sure" offer a local expert-feedback download that participants may share voluntarily. The study server does not receive those answers. Keep previously collected, unscreened responses outside the blind analysis. Report exclusions and reasons in aggregate when recruitment records support those counts. For each counterbalanced condition, report decision accuracy, abstentions, confidence and response time separately, with participant-level paired comparisons. A decision to withhold can be correct when evidence is insufficient.
 
 Purpose: Measure whether an analyst using **THE THIRD EYE** writes a more defensible seasonal fire briefing than an analyst using a **competent conventional calibrated calendar** (`a_H` single-factor correction + target-month sensor file counts), without excessive unnecessary abstentions.
 
@@ -13,7 +16,7 @@ Participants MUST use the dedicated **Blind Pilot Mode** at `/pilot` (never `/mi
 - **Condition B (Treatment — THE THIRD EYE)**: Displays the same **both sensors' target-month file counts** plus Residual AI estimate + 2016–2018 OOF error scale, exact Reversal Boundary equality factor, and explicit missing-day coverage withhold alerts.
 - **No answer-pattern leakage**: Participant-facing setup text omits case-type counts and ordering hints. Cases are shuffled independently within Set 1 and Set 2 using a recorded protocol seed (`20261203` in `benchmark/pilot_sets.json`) and a recorded per-participant deterministic session seed in `/pilot` (ensuring Set 2 never repeats Set 1's slot sequence).
 - Target MODIS Aqua fire rates, satellite toggles, and reveal buttons are **strictly absent** until all 8 decisions are locked and submitted.
-- Automatically records `protocol_shuffle_seed`, `session_shuffle_seed`, `trial_index`, `set_id`, both sensors' target-month file counts, elapsed seconds per case, briefing sentence, publication approval (`Yes`/`No`), and confidence (`1–5`), then scores all 8 trials and exports `pilot_results_<participant_id>.csv`.
+- Automatically records `prior_exposure`, `protocol_shuffle_seed`, `session_shuffle_seed`, `trial_index`, `set_id`, both sensors' target-month file counts, elapsed seconds per case, briefing sentence, publication approval (`Yes`/`No`), and confidence (`1–5`), then scores all 8 trials and exports `pilot_results_<participant_id>.csv`.
 
 ## 2. Definition of an Unsupported Directional Claim
 Approving publication (`Yes`) of `"Fire activity increased"` or `"Fire activity decreased"` when ANY of the following holds:
@@ -49,10 +52,10 @@ Each 4-case set pairs 1 missing-day coverage trap, 1 within-margin Aqua month, 1
 > "Across **[N]** seasonal briefing decisions by **[K]** participants (**[roles]**), analysts approved **[X]** unsupported directional claims with a conventional calibrated calendar (`a_H`) compared to **[Y]** with THE THIRD EYE, while withholding **[A]** vs **[B]** genuinely supported trends (median decision time **[T_cal]s** vs **[T_tte]s**)."
 
 ## 5. Optional Post-Pilot Briefing Writing Exercise & Blind External Rubric (Step 9)
-After locking all 8 counterbalanced decisions—and **before** unlocking MODIS Aqua ground-truth answers—`/pilot` presents one separate unfamiliar month (`GAUL-3218:2024-08`, California August 2024, strictly outside the 8 pilot cases and California July 2024) using the participant's second-set tool condition. Participants write a 2-sentence land-manager briefing and record which evidence items they cited.
+After locking all 8 counterbalanced decisions—and **before** unlocking MODIS Aqua reference answers—`/pilot` presents one month outside the eight trial cases (`GAUL-3218:2024-08`, California August 2024, strictly outside the 8 pilot cases and California July 2024) using the participant's second-set tool condition. Participants write a 2-sentence land-manager briefing and record which evidence items they cited.
 
 The completion screen exports **two separate files** so the blind packet is immediately ready to send:
-- `briefing_blind_packet_<anonCode>.md`: contains **only** the Blind Review ID, case period, participant background, two-sentence briefing, cited evidence, and 3-criterion binary (`0/1`) rubric — with **zero** participant ID, assigned tool/condition, or Aqua reference answer.
+- `briefing_blind_packet_<anonCode>.md`: contains the Blind Review ID, case period, quote permission, two-sentence briefing, cited evidence, and 3-criterion binary (`0/1`) rubric. It omits participant ID, role, experience, assigned tool and Aqua reference answer. Before sharing, remove names and clues that reveal the tool from both free-text fields. Preserve the scientific evidence and acknowledge that some descriptions may still suggest the condition.
 - `briefing_researcher_key_<anonCode>_<participant_id>.json`: researcher-only unblinding key (`blind_review_id`, `participant_id`, `order_group`, `assigned_condition`, `aqua_reference_label`) kept strictly separate from the external reviewer.
 
 External reviewer 3-criterion rubric:
@@ -60,7 +63,15 @@ External reviewer 3-criterion rubric:
 2. **Uncertainty explained** — does the briefing explain sensor-switch or coverage limits clearly?
 3. **Traceable to source** — are NASA satellite products, file counts, or baseline windows cited accurately?
 
-Aggregate completed participant CSVs (validating every participant's exact 8 registered `case_id`s, `set_id`, `order_group`, and counterbalanced condition assignments against `benchmark/pilot_sets.json`) with:
+Aggregate completed, screened participant CSVs (requiring `prior_exposure=no` and validating every participant's exact 8 registered `case_id`s, `set_id`, `order_group`, and counterbalanced condition assignments against `benchmark/pilot_sets.json`) with:
 ```bash
 python benchmark/aggregate_pilot_results.py --dir <pilot_csv_dir>
 ```
+
+### Interpreting the paired comparison
+
+Each CSV row must include affirmative consent, a negative exposure screen and the registered set and order group. Keep the full JSON private because it contains participant IDs and roles. For public reporting, use group totals and omit small demographic breakdowns.
+
+The analysis counts participants whose number of correct publication actions rose, stayed the same or fell with THE THIRD EYE. It reports the average within-person difference in percentage points (THE THIRD EYE minus calendar) overall and separately for calendar-first and THE THIRD EYE-first participants. An absent order group has no estimated difference. Report both group sizes and discuss any imbalance. Each person sees different cases under the two tools, so differences can reflect case difficulty or practice. The comparison covers the complete interfaces. It cannot isolate the contribution of the residual model.
+
+A [reserve case feasibility check](PILOT_RESERVE_CASES.md) examines options for a later study. The registered pilot, its scoring keys and the separate writing exercise remain unchanged.

@@ -89,10 +89,10 @@ def _evaluate_gate(
             opposite_rev += 1
 
     incorrect_or_unsupported = opposite_rev + unsupported_margin
-    selective_risk = (incorrect_or_unsupported / claims_issued) if claims_issued > 0 else 0.0
+    selective_risk = (incorrect_or_unsupported / claims_issued) if claims_issued > 0 else None
     selective_acc = (correct_dir / claims_issued) if claims_issued > 0 else None
     return {
-        "threshold": round(z if sigma_key else margin_add, 5),
+        "threshold": z if sigma_key else margin_add,
         "claims_issued": claims_issued,
         "coverage_of_all": round(claims_issued / max(1, len(records)), 4),
         "correct_directional": correct_dir,
@@ -101,7 +101,7 @@ def _evaluate_gate(
         "incorrect_or_unsupported": incorrect_or_unsupported,
         "withheld_decisive": withheld_decisive,
         "withheld_margin": withheld_margin,
-        "selective_risk": round(selective_risk, 5),
+        "selective_risk": round(selective_risk, 5) if claims_issued else None,
         "selective_accuracy": round(selective_acc, 5) if selective_acc is not None else None,
         "mae_on_issued": round(sum(abs_err_issued) / len(abs_err_issued), 6) if abs_err_issued else None,
         "mae_all": round(sum(abs_err_all) / len(abs_err_all), 6) if abs_err_all else None,
@@ -122,27 +122,14 @@ def _dedupe_frontier(points: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     return [best_by_k[k] for k in sorted(best_by_k.keys())]
 
 
-def _point_at_or_above(frontier: Sequence[dict[str, Any]], target_k: int) -> dict[str, Any] | None:
-    """Return the point with smallest claims_issued >= target_k (or highest available)."""
-    cands = [p for p in frontier if int(p["claims_issued"]) >= target_k]
-    if cands:
-        return cands[0]
-    return frontier[-1] if frontier else None
-
-
-def _aurc(frontier: Sequence[dict[str, Any]], min_k: int = 10, max_k: int = 48) -> float | None:
-    """Trapezoidal Area Under the Risk-Coverage curve (lower is better)."""
-    pts = [p for p in frontier if min_k <= int(p["claims_issued"]) <= max_k]
-    if len(pts) < 2:
-        return None
-    area = 0.0
-    span = float(pts[-1]["claims_issued"] - pts[0]["claims_issued"])
-    if span <= 0:
-        return None
-    for a, b in zip(pts, pts[1:]):
-        dx = float(b["claims_issued"] - a["claims_issued"])
-        area += 0.5 * (float(a["selective_risk"]) + float(b["selective_risk"])) * dx
-    return round(area / span, 6)
+def _aurc(frontier: Sequence[dict[str, Any]]) -> float | None:
+    """Mean trapezoidal risk over the same 10–44 issued claims for every method."""
+    risks = {p["claims_issued"]: p["incorrect_or_unsupported"] / p["claims_issued"]
+             for p in frontier if 10 <= p["claims_issued"] <= 44}
+    if len(risks) != 35:
+        return None  # Never extrapolate or normalize over a shorter interval.
+    area = sum((risks[k] + risks[k + 1]) / 2 for k in range(10, 44))
+    return round(area / 34, 6)
 
 
 def compute_risk_coverage_audit(
@@ -154,20 +141,24 @@ def compute_risk_coverage_audit(
 ) -> dict[str, Any]:
     """Compute full Risk-Coverage curves and matched-caution comparisons on open eligible cases."""
     records: list[dict[str, Any]] = []
+    seen = set()
     for c in cases:
         yr = int(c["year"])
         if yr in SEALED_YEARS:
             raise ValueError(f"Refusing to run threshold sweep on sealed year {yr} ({c.get('case_id')}).")
         if c.get("split") != "open_applicability_2022_2025" or not c.get("paired_comparison_eligible"):
             continue
+        if yr not in range(2022, 2026) or c["case_id"] in seen:
+            raise ValueError(f"Unexpected year or duplicate case: {c['case_id']}")
+        seen.add(c["case_id"])
         rid = str(c["region_id"])
         spec = residual_model["by_region"][rid]
         a_h = float(factor_registry["by_region"][rid]["full_training"])
         viirs_r = _safe_rate(c["viirs_d"], c["viirs_o"])
         aqua_base = _safe_rate(c["aqua_d_baseline"], c["aqua_o_baseline"])
         aqua_tgt = _safe_rate(c["aqua_d_target"], c["aqua_o_target"])
-        if viirs_r is None or aqua_base is None or aqua_tgt is None:
-            continue
+        if not all(r is not None and math.isfinite(r) for r in (viirs_r, aqua_base, aqua_tgt)):
+            raise ValueError(f"Invalid eligible rate: {c['case_id']}")
 
         tau = float(c.get("practical_margin_tau", 0.01))
         ai_rate, _delta, sigma_hat = predict_from_spec(
@@ -178,11 +169,12 @@ def compute_risk_coverage_audit(
             ablate_residual=False,
         )
         ah_rate = a_h * viirs_r
-        s_factor = (
-            float(seasonal_factors_by_region_month[rid].get(int(c["month"]), a_h))
-            if seasonal_factors_by_region_month and rid in seasonal_factors_by_region_month
-            else a_h
-        )
+        s_factor = a_h
+        if seasonal_factors_by_region_month is not None:
+            try:
+                s_factor = float(seasonal_factors_by_region_month[rid][int(c["month"])])
+            except KeyError as exc:
+                raise ValueError(f"Missing seasonal factor for {c['case_id']}") from exc
         seas_rate = s_factor * viirs_r
 
         records.append({
@@ -257,7 +249,7 @@ def compute_risk_coverage_audit(
         ]
         fr = _dedupe_frontier(pts)
         frontiers[key] = fr
-        aurc_scores[key] = _aurc(fr, min_k=10, max_k=48)
+        aurc_scores[key] = _aurc(fr)
         operating_default[key] = _evaluate_gate(
             records,
             effect_key=eff_key,
@@ -266,12 +258,12 @@ def compute_risk_coverage_audit(
             margin_add=0.0,
         )
 
-    targets = [32, 36, 38, 40, 42, 45, 48]
+    targets = [32, 36, 38, 40, 42, 44, 45, 48]
     matched_table: list[dict[str, Any]] = []
     for k in targets:
         row: dict[str, Any] = {"target_claims_issued": k, "methods": {}}
         for key in frontiers:
-            pt = _point_at_or_above(frontiers[key], k)
+            pt = next((p for p in frontiers[key] if p["claims_issued"] == k), None)
             row["methods"][key] = pt
         matched_table.append(row)
 
@@ -296,13 +288,13 @@ def compute_risk_coverage_audit(
         f"On the {len(records)} open paired-eligible months at zero incorrect/unsupported claims, "
         f"Residual AI reaches {ai_zero} directional claims vs {ah_zero} with the learned residual removed "
         f"(single-factor a_H under the identical OOF gate){seas_clause}, and thresholded raw handover reaches {raw_zero} "
-        f"(AURC over 10–48 claims: Residual AI={aurc_scores['residual_ai']}, "
+        f"(AURC over 10–44 claims: Residual AI={aurc_scores['residual_ai']}, "
         f"a_H ablation={aurc_scores['ablation_a_h_gated']}, raw={aurc_scores['raw_handover_gated']}). "
         "These maxima use thresholds selected on the open data. They do not estimate performance on new months."
     )
 
     return {
-        "schema_version": "tte-risk-coverage-v1",
+        "schema_version": "tte-risk-coverage-v2",
         "split": "eligible_paired_2022_2025",
         "n_cases": len(records),
         "n_decisive_reference": sum(1 for r in records if r["ref_dir"] != 0),
@@ -310,7 +302,7 @@ def compute_risk_coverage_audit(
         "sealed_2020_2021_touched": False,
         "method_labels": labels,
         "zero_error_max_claims": zero_error_max,
-        "aurc_10_to_48_claims": aurc_scores,
+        "aurc_10_to_44_claims": aurc_scores,
         "default_z1_operating_point": operating_default,
         "matched_coverage_table": matched_table,
         "frontiers": frontiers,

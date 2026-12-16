@@ -291,14 +291,14 @@ export default function Intro() {
         <Line k="l1" text="Close your left eye." className="intro__line--big" />
         <Line k="l2" text="This is MODIS, on NASA's Aqua satellite. It has watched Earth since 2002." />
         <Line k="l3" text="It sees in chunks about a kilometre wide. Small fires can slip through." />
-        <p className="intro__tag intro__tag--modis">Coarse eye <span>Grid drawn larger than real</span></p>
+        <p className="intro__tag intro__tag--modis">MODIS · 1 km <span>Sensor footprint enlarged</span></p>
       </section>
 
       <section className="intro__panel intro__panel--r" aria-label="VIIRS">
         <Line k="r1" text="Now close your right eye." className="intro__line--big" />
         <Line k="r2" text="This is VIIRS, on Suomi NPP. It watched from 2012 until November 2026." />
-        <Line k="r3" text="VIIRS has a different view and detection pathway. It can detect activity MODIS does not." />
-        <p className="intro__tag intro__tag--viirs">Fine eye <span>Grid enlarged by the same factor</span></p>
+        <Line k="r3" text="VIIRS samples at 750 m. We compare both daily fire products on a 1 km grid." />
+        <p className="intro__tag intro__tag--viirs">VIIRS · 750 m <span>Sensor footprint enlarged</span></p>
       </section>
 
       <section className="intro__panel intro__panel--b" aria-label="The seam">

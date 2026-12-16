@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import SiteHeader from '../components/SiteHeader'
 import { FACTS } from '../content/facts'
@@ -31,12 +31,61 @@ function downloadCsv(name: string, header: string[], rows: (string | number)[][]
 }
 
 const BIBTEX = `@software{the_third_eye_2026,
-  title  = {The Third Eye: telling real wildfire trends from satellite-switch artifacts},
+  title  = {The Third Eye: auditing satellite fire detection trends},
   author = {{Parallax Zero team}},
   year   = {2026},
   url    = {${REPO}},
   note   = {Benchmark sensor_switch_benchmark.json, sha256 ${FACTS.benchmark.sha256}}
 }`
+
+const rateMethods = ['Raw VIIRS', 'Single factor', 'Seasonal ratio', 'Residual AI']
+const boxes = FACTS.moroccanBoxes
+const boxAverage = {
+  id: 'mean',
+  name: 'All calibrated boxes',
+  months: boxes.reduce((n, box) => n + box.months, 0),
+  errors: rateMethods.map((_, i) => boxes.reduce((n, box) => n + box.errors[i], 0) / boxes.length),
+}
+const scale = Math.max(1, Math.ceil(Math.max(...boxes.flatMap(box => box.errors)) * 100)) / 100
+
+function MoroccoComparison() {
+  const [selected, setSelected] = useState('mean')
+  const active = boxes.find(box => box.id === selected) ?? boxAverage
+  const low = Math.min(...active.errors)
+  const winners = rateMethods.filter((_, i) => active.errors[i] === low)
+  return (
+    <figure id="morocco" className="doc__comparison" aria-labelledby="morocco-title">
+      <figcaption>
+        <span className="doc__kicker">Morocco &middot; {FACTS.open.period}</span>
+        <h3 id="morocco-title">Which estimate comes closest to Aqua?</h3>
+        <p>Local calibration was possible in {boxes.length} of {FACTS.cities.morocco.total} boxes.
+          The other {FACTS.cities.morocco.rawOnly} have raw observations only.</p>
+      </figcaption>
+      <label htmlFor="morocco-box">Study area</label>
+      <select id="morocco-box" value={selected} onChange={event => setSelected(event.target.value)}>
+        {[boxAverage, ...boxes].map(box => <option key={box.id} value={box.id}>{box.name}</option>)}
+      </select>
+      <div className="doc__comparison-meta">
+        <span>Mean absolute error &middot; lower is better</span>
+        <span>Scale 0 to {scale.toFixed(2)}</span>
+      </div>
+      <ul aria-label="Error by method">
+        {active.errors.map((value, i) => (
+          <li key={rateMethods[i]} className={value === low ? 'is-low' : undefined}>
+            <span>{rateMethods[i]}</span>
+            <span className="doc__bar" aria-hidden="true"><i style={{ width: (100 * value / scale) + '%' }} /></span>
+            <span>{value.toFixed(6)}</span>
+          </li>
+        ))}
+      </ul>
+      <p role="status" aria-atomic="true"><b>{winners.join(' and ')}</b> {winners.length === 1 ? 'has' : 'share'} the lowest error
+        {selected === 'mean' ? ' across ' + active.months + ' eligible box-months, weighting each box equally.'
+          : ' in ' + active.name + ' across ' + active.months + ' eligible months.'}</p>
+      <p className="doc__comparison-note">Errors use fire cell-days per 1,000 usable land cell-days.
+        These results measure agreement with Aqua in selected areas. They cannot establish national wildfire trends.</p>
+    </figure>
+  )
+}
 
 export default function Methods() {
   const { hash } = useLocation()
@@ -60,7 +109,7 @@ export default function Methods() {
       <SiteHeader active="methods" />
       <main className="doc__main" id="top">
         <p className="doc__kicker">Methods</p>
-        <h1 className="doc__title">How The Third Eye decides when a fire trend is real</h1>
+        <h1 className="doc__title">How The Third Eye checks a fire trend</h1>
         <p className="doc__lead">
           When NASA's fire record moves from MODIS Aqua to VIIRS, charts can jump up or down even when the fires did not change.
           This page lists the data, the formulas, every result (including the ones where our model loses) and the limits.
@@ -70,7 +119,7 @@ export default function Methods() {
           {[
             ['judges', 'Judges: 3-minute tour'], ['question', 'Question and unit'], ['data', 'Data'], ['split', 'Time split'],
             ['methods', 'Methods'], ['metrics', 'Metrics'], ['results', 'Results'], ['simpler', 'Where simpler methods win'],
-            ['sealed', 'Sealed test'], ['limits', 'Limits'], ['prereg', 'Fixed in advance'], ['reproduce', 'Reproduce'],
+            ['morocco', 'Morocco'], ['sealed', 'Sealed test'], ['limits', 'Limits'], ['prereg', 'Fixed in advance'], ['reproduce', 'Reproduce'],
             ['cite', 'Cite and license'], ['ai', 'Use of AI'],
           ].map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
         </nav>
@@ -80,7 +129,7 @@ export default function Methods() {
           <ol className="doc__tour">
             <li><Link to="/story/two-eyes">Professor Orez, chapter 2</Link>: why two satellites disagree (1 minute).</li>
             <li><Link to="/mission?view=case&check=1&claim=British%20Columbia%20fire%20activity%20rose%20in%20September%202022">Test a headline</Link>: type any sentence about a California or British Columbia month.</li>
-            <li><Link to="/mission?view=case&mode=expert&case=GAUL-826%3A2022-09">British Columbia, September 2022</Link>: raw VIIRS calls it flat; Aqua and Residual AI both see a real rise.</li>
+            <li><Link to="/mission?view=case&mode=expert&case=GAUL-826%3A2022-09">British Columbia, September 2022</Link>: raw VIIRS calls it flat; Aqua and Residual AI both see a rise in detection rate.</li>
             <li><Link to="/mission?view=results&mode=expert">Overall score</Link>: all methods on the same {o.eligible} months.</li>
             <li><Link to="/mission?view=reproduce&mode=expert">Reproduce</Link>: commands and the benchmark hash.</li>
           </ol>
@@ -106,7 +155,10 @@ export default function Methods() {
           <h2>2. Data</h2>
           <ul>
             <li><b>MODIS Aqua</b>: MYD14A1, collection 6.1 (MODIS/061/MYD14A1), 1 km daily, from 2002-07-04. This is the reference scale.</li>
-            <li><b>VIIRS Suomi NPP</b>: VNP14A1, collection 2 (NASA/VIIRS/002/VNP14A1), daily on the 1 km sinusoidal grid, 2012-01-19 to 2026-11-02. Suomi NPP data ended on November 2, 2026, so this is now a closed archive.</li>
+            <li><b>VIIRS Suomi NPP</b>: VNP14A1, collection 2 (NASA/VIIRS/002/VNP14A1), 750 m observations aggregated to a daily 1 km sinusoidal grid, 2012-01-19 to 2026-11-02. Suomi NPP data ended on November 2, 2026, so this is now a closed archive.</li>
+            <li><b>Land mask.</b> We keep cells whose two lowest QA bits equal 2 (land). We exclude water, coast and the unused state.</li>
+            <li><b>Fire mask.</b> Classes 7, 8 and 9 count as fire (low, nominal and high confidence). The stricter comparison uses 8 and 9. The denominator includes class 5 (clear land without fire) and classes 7–9. We exclude unprocessed, water, cloud and unknown classes 0–4 and 6.</li>
+            <li><b>Matching.</b> We sum detections and usable observations separately for each sensor over the region before dividing. The date replay restricts Aqua to shared UTC dates. The common-pixel check further requires both sensors to have a usable observation in the same grid cell on the same UTC day.</li>
             <li><b>Source</b>: NASA LP DAAC, extracted with Google Earth Engine and a Colab notebook (<code>notebooks/</code> in the repository).</li>
             <li><b>Regions</b>: California (FAO GAUL level 1, code 3218) and British Columbia (GAUL 826). {FACTS.cases.total} months are scored: {FACTS.cases.california} California + {FACTS.cases.britishColumbia} British Columbia (2019 development and 2022–2025 open).</li>
             <li><b>Cities</b>: {c.total} city boxes ({c.us.total} US, {c.morocco.total} Morocco). {c.calibrated} had enough 2016–2018 overlap fires to calibrate locally ({c.us.calibrated} US + {c.morocco.calibrated} Morocco); {c.rawOnly} stay raw-only ({c.us.rawOnly} US + {c.morocco.rawOnly} Morocco). No factor is copied from one place to another.</li>
@@ -152,20 +204,20 @@ export default function Methods() {
         <section id="metrics" className="doc__section">
           <h2>5. Metrics</h2>
           <dl className="doc__defs">
-            <dt>Correct direction</dt><dd>Published rise or fall that matches the Aqua-to-Aqua reference on a month with a real change.</dd>
+            <dt>Correct direction</dt><dd>Published rise or fall that matches the Aqua-to-Aqua reference on a month where Aqua exceeds the change margin.</dd>
             <dt>Reversal</dt><dd>Published direction opposite to the reference.</dd>
-            <dt>Missed change</dt><dd>A real change the method called flat.</dd>
+            <dt>Missed change</dt><dd>An Aqua change beyond the margin the method called flat.</dd>
             <dt>Unsupported claim</dt><dd>A rise or fall published on a month where the reference stayed within the margin.</dd>
             <dt>Withheld</dt><dd>Months where the method stayed silent.</dd>
             <dt>MAE</dt><dd>Mean absolute error of the estimated rate against Aqua, in {FACTS.unit}.</dd>
-            <dt>AURC</dt><dd>Area under the risk–coverage curve between 10 and 48 claims. Lower is better.</dd>
+            <dt>AURC</dt><dd>Mean risk over the 10 to 44 claims all four methods can issue, using trapezoidal integration. Lower is better.</dd>
           </dl>
         </section>
 
         <section id="results" className="doc__section">
           <h2>6. Results: open months, {o.period}</h2>
           <p>
-            n = {o.eligible} complete months: {o.realTrends} with a real change and {o.withinMargin} within the margin. Every method below sees the same months.
+            n = {o.eligible} complete months: {o.realTrends} with a change beyond the Aqua margin and {o.withinMargin} within the margin. Every method below sees the same months.
           </p>
           <div className="doc__tablewrap" tabIndex={0} role="region" aria-label="Table (scrolls sideways on small screens)">
             <table className="doc__table">
@@ -186,19 +238,18 @@ export default function Methods() {
           <button
             type="button"
             className="chip chip--quiet"
-            onClick={() => downloadCsv('third-eye-open-results.csv', ['method', 'correct', 'of_real_trends', 'reversals', 'missed', 'unsupported', 'withheld', 'mae_all'], ROWS.map((r) => [r.method, r.correct, r.of, r.reversals, r.missed, r.unsupported, r.withheld, r.mae]))}
+            onClick={() => downloadCsv('third-eye-open-results.csv', ['method', 'correct', 'decisive_aqua_cases', 'reversals', 'missed', 'unsupported', 'withheld', 'mae_all'], ROWS.map((r) => [r.method, r.correct, r.of, r.reversals, r.missed, r.unsupported, r.withheld, r.mae]))}
           >
             Download this table (CSV)
           </button>
           <div className="doc__scorecard">
-            <p><b>What we claim:</b> {o.issued} claims issued, {o.wrong} wrong, {o.unsupported} unsupported, {o.withheld} months withheld.</p>
-            <p><b>What it costs:</b> {o.withheldRealTrends} of the {o.withheld} withheld months were real trends.</p>
-            <p>
-              <b>What we don't claim:</b> raw VIIRS gets {FACTS.methods.raw.correct} of {o.realTrends} directions right because it never stays silent, but it also
-              misses {FACTS.methods.raw.missed} changes and makes {FACTS.methods.raw.unsupported} unsupported claims. Residual AI has the lowest pooled MAE
-              ({f4(FACTS.maeByRegion.residualAI.pooled_72)}), but not everywhere: in California the seasonal baseline is slightly lower
-              ({f4(FACTS.maeByRegion.seasonal['GAUL-3218'])} vs {f4(FACTS.maeByRegion.residualAI['GAUL-3218'])}).
-            </p>
+            <p><b>What did the uncertainty check change?</b> With only the practical margin, the model issued {FACTS.marginOnly.issued} directions.
+              Adding the error allowance withheld {FACTS.marginOnly.unsupported - o.unsupported} unsupported directions and {FACTS.marginOnly.correct - o.correct} that agreed with Aqua.</p>
+            <p>All {o.issued} remaining directions agreed with Aqua. Of the {o.withheld} months withheld overall, {o.withheldRealTrends} had a clear reference change.</p>
+            <p>Residual AI had the lowest pooled rate error ({f4(FACTS.maeByRegion.residualAI.pooled_72)}).
+              In California the seasonal estimate was closer to Aqua
+              ({f4(FACTS.maeByRegion.seasonal['GAUL-3218'])} vs {f4(FACTS.maeByRegion.residualAI['GAUL-3218'])}).</p>
+            <p>The pooled advantage over single-factor calibration survives dropping any one calendar month from both regions. Dropping all of 2022 reverses it.</p>
           </div>
         </section>
 
@@ -210,22 +261,22 @@ export default function Methods() {
               ({f4(FACTS.coverageMatchedOnAiIssued.aH)} vs {f4(FACTS.coverageMatchedOnAiIssued.residualAI)}).
             </li>
             <li>
-              <b>Risk and coverage.</b> With zero errors allowed, the gated seasonal baseline and gated raw VIIRS can each publish {FACTS.zeroErrorMaxClaims.seasonal} claims;
-              Residual AI publishes {FACTS.zeroErrorMaxClaims.residualAI} and a_H {FACTS.zeroErrorMaxClaims.aHGated}. The best AURC is the seasonal baseline
-              ({f4(FACTS.aurc.seasonal)}; Residual AI {f4(FACTS.aurc.residualAI)}).
+              <b>Risk and coverage.</b> On the open threshold sweep with zero observed errors, the gated seasonal baseline and gated raw VIIRS can each publish {FACTS.zeroErrorMaxClaims.seasonal} claims;
+              Residual AI publishes {FACTS.zeroErrorMaxClaims.residualAI} and a_H {FACTS.zeroErrorMaxClaims.aHGated}. Gated raw VIIRS has the lowest AURC over 10–44 claims
+              ({f4(FACTS.aurc.raw)} vs {f4(FACTS.aurc.residualAI)} for Residual AI).
             </li>
             <li>
               <b>Small city boxes.</b> Across {c.calibrated} calibrated cities, the lowest error comes from raw VIIRS in {c.lowestMaeWinners.raw}, a_H in {c.lowestMaeWinners.aH},
               the seasonal baseline in {c.lowestMaeWinners.seasonal} and Residual AI in {c.lowestMaeWinners.residualAI}. City boxes have few fires, so calibration often adds noise.
             </li>
             <li>
-              <b>Choosing which 3 missing days to recover.</b> Over {FACTS.repairSelectors.trials} equal-budget trials, the uncertainty-spread rule did best
-              (net gain +{FACTS.repairSelectors.uncertaintySpreadNetGain}); our AI selector (+{FACTS.repairSelectors.aiSelectorNetGain}) tied random choice (+{FACTS.repairSelectors.randomNetGain}).
+              <b>Choosing which 3 missing days to recover.</b> Over {FACTS.repairSelectors.trials} equal-budget trials, the model-assisted uncertainty-spread rule had the highest net score
+              (net gain +{FACTS.repairSelectors.uncertaintySpreadNetGain}). The boundary-impact selector (+{FACTS.repairSelectors.aiSelectorNetGain}) tied random choice (+{FACTS.repairSelectors.randomNetGain}). Six days still lack observations after retrieval, so the public calendar would withhold these simulated decisions.
             </li>
           </ul>
+          <MoroccoComparison />
           <p className="doc__takeaway">
-            Our reading: use the uncertainty gate everywhere, and use Residual AI only where its local out-of-fold error beats raw VIIRS.
-            The value of The Third Eye is knowing when to stay silent, not the regression on its own.
+            Leaving out Kenitra changes the lowest average error from raw VIIRS to Residual AI. That sensitivity makes local checks important before applying a correction elsewhere.
           </p>
         </section>
 
@@ -236,7 +287,7 @@ export default function Methods() {
             <code> eval/sealed_2020_2021/sealed_manifest.json</code> (commit {s.recordCommit}, {s.recordedOn}; case list sha256 <code>{s.casesSha256.slice(0, 12)}…</code>).
           </p>
           <ul>
-            <li>n = {s.months} eligible months, {s.realTrends} with a real change.</li>
+            <li>n = {s.months} eligible months, {s.realTrends} with a change beyond the Aqua margin.</li>
             <li>Residual AI + gate: {s.residualAI.correct} correct directions, {s.residualAI.reversals} reversals, {s.residualAI.unsupported} unsupported claims. MAE {f4(s.residualAI.mae)}.</li>
             <li>a_H + gate: {s.aHGated.correct} correct directions, {s.aHGated.reversals} reversals, {s.aHGated.unsupported} unsupported. MAE {f4(s.aHGated.mae)}.</li>
             <li>Stage A finite audit: {s.stageAAudit.correct} correct directions but {s.stageAAudit.unsupported} unsupported claims.</li>
@@ -252,6 +303,8 @@ export default function Methods() {
           <h2>9. Limits</h2>
           <ul>
             <li>Aqua is a reference satellite, not ground truth. Agreement with Aqua shows consistency between sensors, not what burned on the ground.</li>
+            <li>Clouds and missing observations can coincide with different fire conditions. Dividing by usable observations cannot remove that bias.</li>
+            <li>Checking against independent fire records, perimeters and burned area remains future work. A change in detections alone cannot establish fire severity.</li>
             <li>The out-of-fold error scale is estimated from three training years; it cannot cover every source of error.</li>
             <li>Aqua's orbit has drifted in recent years, and Suomi NPP data ended on November 2, 2026. NOAA-20 is a separate platform and inherits nothing.</li>
             <li>The sample is small: {o.eligible} open months and {s.months} sealed months in two regions.</li>

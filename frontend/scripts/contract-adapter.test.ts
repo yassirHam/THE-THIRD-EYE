@@ -4,6 +4,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+import { cityEvidence, regionalEvidence, transferEvidence } from '../src/lab/locationEvidence.ts'
+import { CSV_HEADER, analyzeBytes, MAX_BYTES, parseDailyCsv, sampleCsv } from '../src/lab/analystCsv.ts'
+import { evidenceReport } from '../src/lab/analystReport.ts'
 import {
   ArtifactCache,
   COVERAGE_TEXT,
@@ -291,4 +294,180 @@ test('evidence with another format or contract version is refused', () => {
   const doc = JSON.parse(readFileSync(new URL(entry.path, artifacts), 'utf8'))
   assert.throws(() => evidenceFromDocument({ ...doc, evidence_format: 'other' }), IdentityMismatch)
   assert.throws(() => evidenceFromDocument({ ...doc, contract_version_installed: '1.5.0' }), IdentityMismatch)
+})
+
+
+// Real published cases exercise the same claim and coverage logic as the jury views.
+import { coverageSummary, dateReplay, evaluateBriefingClaim } from '../src/mission/benchmarkLoader.ts'
+
+const published = JSON.parse(readFileSync(new URL('../public/artifacts/ieee_benchmark/sensor_switch_benchmark.json', import.meta.url), 'utf8'))
+
+test('CSV uses summed counts and distinguishes missing calendar months from zero rates', () => {
+  const data = parseDailyCsv([
+    '\uFEFF' + CSV_HEADER,
+    '2016-03-02,"Valley, ""A""",VNP14A1.002,cell-days,0,0,9,10',
+    '2016-01-01,"Valley, ""A""",MYD14A1.061,cell-days,1,2,10,10',
+    '2016-01-02,"Valley, ""A""",MYD14A1.061,cell-days,0,8,10,10',
+    '2016-01-01,"Valley, ""A""",VNP14A1.002,cell-days,0,4,10,10',
+  ].join('\r\n'))
+  assert.equal(data.region, 'Valley, "A"')
+  assert.equal(data.months.length, 3)
+  assert.equal(data.months[0].totals[0].rate, 100)
+  assert.equal(data.months[0].totals[1].rate, 0)
+  assert.equal(data.months[1].totals[0].missing.length, 29)
+  assert.equal(data.months[1].totals[1].rate, null)
+  assert.equal(data.months[2].totals[1].rate, null)
+  assert.deepEqual(data.months[2].totals[1].partial, ['02'])
+  assert.deepEqual(data.months[2].totals[1].noSupport, ['02'])
+  assert(data.months.every(m => !m.eligible))
+})
+
+test('CSV rejects invalid dates, counts, schema, products, inconsistent footprints and malformed quoting', async () => {
+  const valid = '2019-01-01,Site,MYD14A1.061,cell-days,1,4,8,10'
+  for (const bad of [
+    '2019-02-29', '2019-01-00', '2009-01-01', '2027-02-01', '19-01-03',
+  ]) assert.throws(() => parseDailyCsv(CSV_HEADER + '\n' + valid.replace('2019-01-01', bad)), /Line 2/)
+  for (const counts of ['1,0,1,1','0,2,1,2','0,1,2,1','0,0,0,0','-1,4,8,10','1.1,4,8,10',',4,8,10','0,0,0,9999999999'])
+    assert.throws(() => parseDailyCsv(CSV_HEADER + '\n' + valid.replace('1,4,8,10', counts)), /Line 2/)
+  for (const bad of [valid.replace('MYD14A1.061','FIRMS'), valid.replace('cell-days','percent'),
+    valid.replace('Site','"Area"oops'),valid.replace('Site','"Area'),valid.replace('Site','Si"te'),
+    valid + ',',valid.replace('Site','')]) assert.throws(() => parseDailyCsv(CSV_HEADER + '\n' + bad), /Line 2/)
+  for (const bad of [valid, valid.replace('Site','Other'),valid.replace(',10',',20')])
+    assert.throws(() => parseDailyCsv([CSV_HEADER, valid, bad].join('\n')), /Line 3/)
+  assert.throws(() => parseDailyCsv(CSV_HEADER.replace('date','day') + '\n' + valid), /Line 1/)
+  assert.throws(() => parseDailyCsv(CSV_HEADER), /Add daily/)
+  await assert.rejects(analyzeBytes(new ArrayBuffer(MAX_BYTES + 1)), /2 MB/)
+  await assert.rejects(analyzeBytes(new Uint8Array([255]).buffer), /UTF-8/)
+})
+
+test('report preserves raw file fingerprint, synthetic sample scope, and escapes untrusted labels', async () => {
+  const sample = sampleCsv()
+  const data = await analyzeBytes(new TextEncoder().encode(sample).buffer)
+  assert.equal(data.sha256, createHash('sha256').update(sample).digest('hex'))
+  assert.deepEqual(data.months.map(m => m.eligible), [true, false])
+  assert.deepEqual(data.months[1].totals[1].missing, ['06'])
+  assert.deepEqual(data.months[1].totals[0].partial, ['11'])
+  assert.match(evidenceReport(data), /Synthetic demonstration/)
+  const label = 'California <script>alert(1)<\/script>'
+  const report = evidenceReport(await analyzeBytes(new TextEncoder().encode(sample.replaceAll('Synthetic valley',label)).buffer))
+  assert.match(report, /&lt;script&gt;/)
+  assert.doesNotMatch(report, /<script/i)
+  assert.match(report, /No model applied/)
+  assert.match(report, /provenance unverified/)
+  assert.match(report, /default-src 'none'/)
+})
+
+test('map labels reflect published evidence scope, independent of the winning estimator', () => {
+  const cities = JSON.parse(readFileSync(new URL('../public/artifacts/global_cities/global_cities_summary.json', import.meta.url), 'utf8')).cities
+  const profiles = cities.map(cityEvidence)
+  assert.equal(profiles.filter(p => p?.kind === 'city').length, 41)
+  assert.equal(profiles.filter(p => p?.kind === 'raw').length, 21)
+  for (const [i, p] of profiles.entries()) {
+    assert.equal(p.eligible, cities[i].eval_2022_2025.n_paired_eligible)
+    assert.equal(p.byYear.reduce((a, b) => a + b, 0), p.eligible)
+  }
+  assert.match(profiles[0].detail, /3 of 33 paired/)
+  const pilot = JSON.parse(readFileSync(new URL('../public/artifacts/ieee_benchmark/regional_transfer_top_end.json', import.meta.url), 'utf8'))
+  assert.equal(transferEvidence(pilot)?.kind, 'insuff')
+  assert.equal(transferEvidence(pilot)?.eligible, 22)
+  assert.equal(transferEvidence({ ...pilot, status: 'eligible_for_evaluation' }), null)
+  assert.equal(regionalEvidence(published, 'GAUL-3218')?.eligible, 37)
+  assert.equal(regionalEvidence(published, 'GAUL-826')?.eligible, 35)
+  assert.equal(regionalEvidence(published, 'unknown'), null)
+  const city = cities[0]
+  assert.equal(cityEvidence({ ...city, calibration: null }), null)
+  city.monthly_2022_2025[0].ym = city.monthly_2022_2025[1].ym
+  assert.equal(cityEvidence(city), null)
+})
+
+test('ambiguous, negated and out-of-scope claims receive no verdict', () => {
+  for (const claim of [
+    'BC fires did not increase in September 2022',
+    'BC fires rose and fell in September 2022',
+    'BC fires in September 2022',
+    'BC burned area increased in September 2022',
+    'BC wildfire severity increased in September 2022',
+    'BC and California fires rose in September 2022',
+    'BC fires rose in September and October 2022',
+    'BC fires rose in September 2022 and 2023',
+    'BC unemployment rose in September 2022',
+  ]) assert.equal(evaluateBriefingClaim(claim, published).verdictOnClaim, undefined, claim)
+  assert.equal(evaluateBriefingClaim('BC fires rose in September 2022', published).verdictOnClaim, 'supported')
+  assert.equal(evaluateBriefingClaim('BC fires did not increase in 2021', published).status, 'sealed_refused')
+})
+
+test('claim checker rejects an alternate baseline, quantity or subregion', () => {
+  for (const claim of [
+    'BC fire activity rose month over month in September 2022',
+    'BC fire activity rose compared to last month in September 2022',
+    'BC wildfire counts rose in September 2022',
+    'BC number of wildfire incidents rose in September 2022',
+    'BC fires doubled in September 2022',
+    'BC fires rose by 50% in September 2022',
+    'Northern California fire activity rose in June 2025',
+    'Colombie-Britannique hausse de 20 % des feux en septembre 2022',
+    'Colombie-Britannique hausse des feux par rapport au mois precedent en septembre 2022',
+    'Colombie-Britannique hausse du nombre de feux en septembre 2022',
+    'Colombie-Britannique hausse d’un mois à l’autre des feux en septembre 2022',
+  ]) {
+    const result = evaluateBriefingClaim(claim, published)
+    assert.equal(result.status, 'out_of_scope', claim)
+    assert.equal(result.verdictOnClaim, undefined, claim)
+  }
+  for (const claim of [
+    'BC satellite fire detection rates rose in September 2022',
+    'Colombie-Britannique hausse des feux en septembre 2022',
+  ]) assert.equal(evaluateBriefingClaim(claim, published).verdictOnClaim, 'supported', claim)
+})
+
+test('claim checker separates explicit Aqua comparisons from alternate periods', () => {
+  const target = 'BC fire detection rates rose in September 2022'
+  for (const comparison of [
+    'relative to the 2016–2018 Aqua baseline',
+    'relative to the 2016–2018 Aqua September baseline',
+    'compared with the same calendar month in the 2016-2018 Aqua baseline',
+    'vs. the Aqua baseline for 2016–2018',
+  ]) {
+    const result = evaluateBriefingClaim(target + ' ' + comparison, published)
+    assert.equal(result.verdictOnClaim, 'supported', comparison)
+    assert.equal(result.matchedCase?.case_id, 'GAUL-826:2022-09')
+  }
+  for (const comparison of ['month‑over‑month', 'MoM', 'from a month earlier', 'since the month before', 'year-on-year', 'vs the 2016–2018 Aqua August baseline']) {
+    const result = evaluateBriefingClaim(target + ' ' + comparison, published)
+    assert.equal(result.status, 'out_of_scope', comparison)
+    assert.equal(result.matchedCase, undefined)
+    assert.equal(result.verdictOnClaim, undefined)
+    assert.match(result.message, /same calendar month in the 2016–2018 Aqua baseline/)
+  }
+  for (const comparison of ['vs. the 2015–2018 Aqua baseline', 'vs. the 2016–2018 VIIRS baseline', 'vs. the 2016–2018 Aqua baseline and last month']) {
+    assert.equal(evaluateBriefingClaim(target + ' ' + comparison, published).verdictOnClaim, undefined)
+  }
+})
+
+test('claim checker distinguishes fire activity from incidents or raw counts', () => {
+  for (const statement of [
+    'recorded more wildfires', 'reported fewer fires', 'saw an increase in wildfire incidents',
+    'wildfire-counts rose', 'fire detection totals rose', 'the number of detected fires rose',
+    'a enregistré plus de feux', 'wildfire ignitions rose', 'wildfires rose to 120', 'reported a rise to 30 fires',
+    'wildfires rose from 10 to 20',
+  ]) {
+    const result = evaluateBriefingClaim('BC ' + statement + ' in September 2022', published)
+    assert.equal(result.status, 'out_of_scope', statement)
+    assert.equal(result.verdictOnClaim, undefined)
+    assert.equal(result.matchedCase, undefined)
+  }
+  assert.equal(evaluateBriefingClaim('BC saw more fire activity in September 2022', published).verdictOnClaim, 'supported')
+  assert.equal(evaluateBriefingClaim('BC had 20 wildfires in September 2022, up sharply', published).status, 'out_of_scope')
+  assert.equal(evaluateBriefingClaim('BC September 2022 fire activity rose', published).verdictOnClaim, 'supported')
+  assert.equal(evaluateBriefingClaim('BC 2022-09 fire activity rose', published).verdictOnClaim, 'supported')
+  assert.equal(evaluateBriefingClaim('BC fire detection rates fell in September 2022', published).verdictOnClaim, 'contradicted')
+  assert.equal(evaluateBriefingClaim('BC wildfire counts rose in September 2021', published).status, 'sealed_refused')
+})
+
+test('incomplete footprints, missing Aqua days and negative shifts have distinct explanations', () => {
+  const get = (id: string) => published.cases.find((c: {case_id: string}) => c.case_id === id)
+  assert.match(coverageSummary(get('GAUL-826:2025-05')), /31\/31 days.*not processed/)
+  assert.match(dateReplay(get('GAUL-3218:2022-04')), /VIIRS sample/)
+  assert.match(dateReplay(get('GAUL-826:2024-07')), /offsets/)
+  assert.match(dateReplay(get('GAUL-3218:2024-07')), /59[.]3%/)
 })

@@ -84,3 +84,52 @@ def test_stage_a_decisions():
     wrong = counts["opposite_direction_reversals"]
     assert f"answered `{correct + wrong}` of 48 decisive cases, with **{correct} correct directions**" in readme
     assert f"`{wrong}` opposite reversal" in readme
+
+
+def test_sensor_product_labels_and_footprints():
+    import re
+
+    src = ROOT / "frontend/src"
+    # FIRMS point products may use 375 m. These views compare daily gridded products.
+    for name in ("lab/GuidedLab.tsx", "mission/GuidedFireCases.tsx", "pages/Lab.tsx",
+                 "story/ScienceBriefing.tsx", "story/Intro.tsx", "three/SensorGrid.tsx"):
+        text = (src / name).read_text(encoding="utf-8")
+        assert not re.search(r"\b375[ -]*m|0[.]375[ -]*km", text, re.I), name
+    methods = (src / "pages/Methods.tsx").read_text(encoding="utf-8")
+    assert re.search(r"VNP14A1.*750 m.*1 km", methods)
+    grid = (src / "three/SensorGrid.tsx").read_text(encoding="utf-8")
+    assert "1000.0 / 750.0" in grid
+
+
+def test_moroccan_calibration_counts():
+    cities = load("frontend/public/artifacts/global_cities/global_cities_summary.json")["cities"]
+    morocco = [city for city in cities if city["country"] == "Morocco"]
+    assert len(morocco) == 21
+    assert sum(city["status"] == "calibrated_local" for city in morocco) == 7
+    assert sum(city["status"] == "raw_only" for city in morocco) == 14
+
+
+def test_public_decision_flags_and_pilot_keys():
+    bench = load("frontend/public/artifacts/ieee_benchmark/sensor_switch_benchmark.json")
+    assert bench["pilot_study"] == load("benchmark/pilot_sets.json")
+    for case in bench["cases"]:
+        ai = case["predictions"]["residual_ai"]
+        reference = case["reference_aqua_to_aqua"]["label"]
+        published = ai["label"] in ("increase", "decrease")
+        assert case["flags"]["ai_correct_direction"] == (published and ai["label"] == reference)
+        if not case["paired_comparison_eligible"]:
+            assert not published
+        if case["case_id"] == bench["featured_failure_case_id"]:
+            assert abs(ai["effect"]) < case["practical_margin_tau"]
+            assert "inside the practical margin" in bench["featured_failure_reason"]
+
+
+def test_signed_date_components_close_for_all_partial_months():
+    bench = load("frontend/public/artifacts/ieee_benchmark/sensor_switch_benchmark.json")
+    diagnostics = [c["matched_date_diagnostic"] for c in bench["cases"] if not c["paired_comparison_eligible"]]
+    assert len(diagnostics) == 24
+    for diagnostic in diagnostics:
+        a = diagnostic["view_2_matched_dates_fixed_aqua"]
+        v = diagnostic["view_3_same_date_sensor_and_common_pixel"]
+        total = a["date_selection_shift"] + v["sensor_shift_on_shared_dates"] + v["viirs_calendar_shift"]
+        assert abs(total - diagnostic["total_raw_gap_viirs_minus_aqua"]) <= 3e-6

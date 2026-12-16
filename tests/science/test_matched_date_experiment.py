@@ -64,3 +64,23 @@ class TestMatchedDateDiagnostic:
         res = fit_seasonal_ratio_baseline(rows, adm1_code=3218, fallback_a_h=1.2, training_years=(2016,))
         assert res["factors_by_month"]["6"] == pytest.approx(1.4, rel=1e-3)
         assert res["factors_by_month"]["1"] == pytest.approx(1.2, rel=1e-3)  # fallback for empty month
+
+
+def test_missing_aqua_and_absent_calendar_rows():
+    rows = _synth_month_rows(2024, 6, missing_viirs_days={7})
+    rows.pop()
+    rows[10]["aqua_file_present"] = 0
+    rows[0]["D_viirs_common"] = None
+    args = dict(adm1_code=3218, year=2024, month=6, aqua_baseline_rate=0.90, a_h=1.4)
+    diag = compute_matched_date_diagnostic(rows, **args)
+    assert diag["days_in_month"] == 30
+    assert diag["missing_aqua_dates"] == ["2024-06-11", "2024-06-30"]
+    assert diag["missing_viirs_dates"] == ["2024-06-07", "2024-06-30"]
+    a = diag["view_2_matched_dates_fixed_aqua"]
+    v = diag["view_3_same_date_sensor_and_common_pixel"]
+    assert v["common_pixel_o_total"] == 26 * 95000
+    assert v["viirs_calendar_shift"] > 0
+    assert (a["date_selection_shift"] + v["sensor_shift_on_shared_dates"]
+            + v["viirs_calendar_shift"]) == pytest.approx(diag["total_raw_gap_viirs_minus_aqua"], abs=3e-6)
+    with pytest.raises(ValueError, match="Duplicate"):
+        compute_matched_date_diagnostic(rows + rows[:1], **args)

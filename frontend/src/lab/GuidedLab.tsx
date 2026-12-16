@@ -173,9 +173,9 @@ export default function GuidedLab({
         startLine1: `Right now you’re looking at ${caArea.name} through MODIS Aqua (1 km), where the peak month reaches ${formatValue((highest(orig)?.value as number) ?? 0)}.`,
         startLine2: 'Let’s change only the satellite sensor and hold the land and years constant.',
         controlTitle: 'satellite control',
-        controlExplain1: 'Switch the sensor below from MODIS Aqua (1 km) to VIIRS (375 m).',
+        controlExplain1: 'Switch the sensor below from MODIS Aqua (1 km) to VIIRS (1 km grid from 750 m observations).',
         controlExplain2: 'Same California land and calendar years — only the satellite eye changes.',
-        changeActionLabel: 'Switch to VIIRS · 375 m',
+        changeActionLabel: 'Switch to VIIRS · 1 km grid',
         origTitle: `${caArea.name} · ${SENSOR_LABEL.MODIS}`,
         updTitle: `${caArea.name} · ${SENSOR_LABEL.VIIRS}`,
         origSensor: 'MODIS' as Sensor,
@@ -310,7 +310,7 @@ export default function GuidedLab({
     { label: 'Updated series', value: `${expMeta.updTitle} (${updCounts.observed} observed · ${updCounts.partial} partial · peak ${formatValue(updPeak)})` },
     { label: 'Shared chart scale', value: `0.0000 to ${formatValue(sharedMax)} (locked identical Y-axis for both panels)` },
     { label: 'Unit', value: 'Detected fire cell-days per 1,000 usable clear land cell-days (R = 1000 · ΣD / ΣO)' },
-    { label: 'Sensors & products', value: 'MODIS Aqua (MODIS/061/MYD14A1 · 1 km) & VIIRS SNPP (NASA/VIIRS/002/VNP14A1 · 375 m)' },
+    { label: 'Sensors & products', value: 'MODIS Aqua (MODIS/061/MYD14A1 · 1 km) & VIIRS SNPP (NASA/VIIRS/002/VNP14A1 · 1 km grid from 750 m observations)' },
     { label: 'Sealed window & limits', value: '2020–2021 hatched as sealed holdout (not zero, not missing); NASA FIRMS points excluded' },
   ]
 
@@ -512,7 +512,7 @@ export default function GuidedLab({
                 aria-pressed={sensor === 'VIIRS'}
                 onClick={() => { onSwitchSensor('VIIRS'); onStepChange(3) }}
               >
-                VIIRS · 375 m{step === 2 ? ' (Click to switch)' : ''}
+                VIIRS · 1 km grid{step === 2 ? ' (Click to switch)' : ''}
               </button>
             </div>
           </div>

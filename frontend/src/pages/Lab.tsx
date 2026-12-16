@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { markScienceBriefingSeen, wantsScienceBriefing } from '../lib/firstVisit'
 import Hud from '../components/Hud'
@@ -25,7 +25,8 @@ import './workbench.css'
 import './evidence.css'
 import { setPageTitle } from '../content/pageTitles'
 
-type LabTab = 'calendar' | 'history' | 'evidence' | 'limits'
+const AnalystWorkspace = lazy(() => import('../lab/AnalystWorkspace'))
+type LabTab = 'calendar' | 'history' | 'evidence' | 'limits' | 'csv'
 type GuidePresetId = 'compare-eyes' | 'sealed-window' | 'peak-month' | 'partial-days' | null
 
 export default function Lab() {
@@ -125,8 +126,8 @@ export default function Lab() {
       return {
         title: `Comparing the two satellite eyes for ${area?.name ?? 'this region'}`,
         text: sensor === 'MODIS'
-          ? 'You are viewing MODIS Aqua (1 km coarse eye). Switch to VIIRS (375 m fine eye) to see how the vertical scale shifts on the exact same land — the reason raw numbers are never plotted together.'
-          : 'Now viewing VIIRS (375 m fine eye). Notice the axis ceiling changed relative to MODIS Aqua even though the ground is identical.',
+          ? 'You are viewing MODIS Aqua. Switch to VIIRS to compare detection rates on the same 1 km grid.'
+          : 'VIIRS uses 750 m observations to build its daily 1 km grid. Even on the same grid the sensors can detect different fires.',
         actionLabel: sensor === 'MODIS' ? 'Switch eye to VIIRS →' : 'Switch back to MODIS Aqua →',
         onAction: () => switchSensor(sensor === 'MODIS' ? 'VIIRS' : 'MODIS'),
       }
@@ -192,7 +193,7 @@ export default function Lab() {
           id: 'lab-graph',
           selector: '[data-tour="lab-graph"]',
           title: 'How to read the fire graph',
-          body: 'Each vertical bar is one month (or week) of real NASA fire rate: detected fire squares per 1,000 clear, cloud-free squares. Amber = MODIS Aqua (1 km), Teal = VIIRS (375 m), and the white top cap marks the peak period.',
+          body: 'Each vertical bar is one month (or week) of real NASA fire rate: detected fire cell-days per 1,000 usable land cell-days. Amber = MODIS Aqua (1 km), Teal = VIIRS (1 km grid), and the white top cap marks the peak period.',
           actionHint: 'Hatched 2020–2021 bars are sealed holdout test years (never zero); dashed stubs mark missing/partial days. Hover any bar to read its exact value.',
         },
         {
@@ -200,7 +201,7 @@ export default function Lab() {
           selector: '[data-tour="lab-control"]',
           title: 'Flip this live Lab control',
           body: 'Click the highlighted option right here to see Original and Updated graphs side by side on the exact same vertical scale.',
-          actionHint: 'Try clicking VIIRS · 375 m directly or press Next →.',
+          actionHint: 'Try clicking VIIRS · 1 km grid directly or press Next →.',
           advanceOnTargetClick: true,
         },
         {
@@ -244,7 +245,7 @@ export default function Lab() {
         id: 'lab-expert-controls',
         selector: '[data-tour="lab-expert-controls"]',
         title: 'Switch region, satellite eye, or time step',
-        body: 'Compare one satellite eye at a time (MODIS Aqua 1 km vs. VIIRS 375 m), filter by year, or switch between Monthly and Weekly resolution.',
+        body: 'Compare one satellite eye at a time (MODIS Aqua 1 km vs. VIIRS 1 km grid), filter by year, or switch between Monthly and Weekly resolution.',
       },
       {
         id: 'lab-expert-sitenav',
@@ -260,7 +261,7 @@ export default function Lab() {
       className="lab"
       objective={{
         title: 'Research Lab',
-        hint: effectiveMode === 'guided'
+        hint: labTab === 'csv' ? 'Check daily coverage, compare raw rates and export an evidence report.' : effectiveMode === 'guided'
           ? 'Change one control at a time with Professor Orez and compare before vs. after.'
           : 'Pick a place and a satellite, then click any month.',
       }}
@@ -274,6 +275,11 @@ export default function Lab() {
             <button type="button" className="chip" aria-pressed={labTab === 'calendar'} onClick={() => switchLabTab('calendar')}>Fire calendar</button>
             <button type="button" className="chip" aria-pressed={labTab === 'history'} onClick={() => { setHistoryEra('all'); switchLabTab('history') }}>California 2002–2025</button>
             <button type="button" className="chip" aria-pressed={labTab === 'evidence'} onClick={() => switchLabTab('evidence')}>Calibration proof</button>
+            <button type="button" className="chip" aria-pressed={labTab === 'csv'}
+              onFocus={e => e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest' })}
+              onClick={e => { switchLabTab('csv'); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest' }) }}>
+              Analyze CSV
+            </button>
             <button type="button" className="chip" aria-pressed={labTab === 'limits'} onClick={() => switchLabTab('limits')}>Limits</button>
           </nav>
           )}
@@ -401,7 +407,7 @@ export default function Lab() {
                         aria-pressed={sensor === 'VIIRS'}
                         onClick={() => switchSensor('VIIRS')}
                       >
-                        VIIRS · 375 m
+                        VIIRS · 1 km grid
                       </button>
                     </div>
                   </div>
@@ -528,6 +534,12 @@ export default function Lab() {
         )}
 
         {labTab === 'history' && <LongCaliforniaCalendar initialEra={historyEra} />}
+
+        {labTab === 'csv' && (
+          <Suspense fallback={<p role="status">Loading CSV analysis…</p>}>
+            <AnalystWorkspace />
+          </Suspense>
+        )}
 
         {labTab === 'evidence' && (
           <div className="wb__tabstack">

@@ -25,7 +25,7 @@ function doPost(e) {
     var sessions = sheet_(ss, 'Sessions', [
       'submission_id', 'received_at_utc', 'participant_id', 'role', 'years_exp', 'order_group', 'assignment_method',
       'consent_given', 'n_trials', 'benchmark_sha256', 'briefing_case_id', 'briefing_condition',
-      'allow_anonymous_quote', 'briefing_text', 'briefing_evidence',
+      'allow_anonymous_quote', 'briefing_text', 'briefing_evidence', 'prior_exposure',
     ]);
 
     // Retries from the browser reuse the same submission_id: store each session once.
@@ -44,7 +44,7 @@ function doPost(e) {
     sessions.appendRow(safeRow_([
       body.submission_id, body.received_at_utc, s.participant_id, s.role, s.years_exp, s.order_group, s.assignment_method,
       s.consent_given, s.n_trials, s.benchmark_sha256, b.case_id || '', b.condition || '',
-      b.allow_anonymous_quote === true, b.text || '', b.evidence || '',
+      b.allow_anonymous_quote === true, b.text || '', b.evidence || '', s.prior_exposure || '',
     ]));
     return reply_({ ok: true });
   } catch (err) {
@@ -56,9 +56,17 @@ function doPost(e) {
 
 function sheet_(ss, name, header) {
   var sh = ss.getSheetByName(name) || ss.insertSheet(name);
+  var width = sh.getMaxColumns();
+  if (width < header.length) sh.insertColumnsAfter(width, header.length - width);
   if (sh.getLastRow() === 0) {
     sh.appendRow(header);
     sh.setFrozenRows(1);
+  } else if (header[header.length - 1] === 'prior_exposure') {
+    // Prior versions stored the same columns except for the final screening answer.
+    var last = sh.getRange(1, header.length);
+    var label = last.getValue();
+    if (label && label !== 'prior_exposure') throw new Error('unexpected screening column in ' + name);
+    if (!label) last.setValue('prior_exposure');
   }
   return sh;
 }

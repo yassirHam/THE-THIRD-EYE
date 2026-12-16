@@ -52,6 +52,18 @@ const browser = await chromium.launch().catch(() => chromium.launch({ channel: '
 try {
   const page = await browser.newPage()
   await page.goto(`http://localhost:${PORT}/pilot`)
+  await page.waitForSelector('#pilot-exposure', { timeout: 20000 })
+  await page.selectOption('#pilot-exposure', 'yes')
+  if (await page.locator('#pilot-role').count()) throw new Error('exposed reviewer can enter the blind trial')
+  await page.getByLabel('Optional expert feedback.').fill('The uncertainty explanation was clear.')
+  const pendingDownload = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download expert feedback' }).click()
+  const download = await pendingDownload
+  if (download.suggestedFilename() !== 'third_eye_expert_feedback.txt' || received.length)
+    throw new Error('expert feedback did not stay in its own download')
+  await page.selectOption('#pilot-exposure', 'unsure')
+  if (await page.locator('#pilot-role').count()) throw new Error('unsure reviewer can enter the blind trial')
+  await page.selectOption('#pilot-exposure', 'no')
   await page.waitForSelector('#pilot-role', { timeout: 20000 })
   await page.check('.ms__consent input[type=checkbox]')
   await page.selectOption('#pilot-role', { index: 2 })
@@ -70,6 +82,12 @@ try {
     await page.locator('button', { hasText: 'Submit briefing' }).click()
   }
   await page.waitForSelector('.ms__sendstatus--sent', { timeout: 15000 })
+  const pendingPacket = page.waitForEvent('download')
+  await page.getByRole('button', { name: /^Download Blind-Review Packet/ }).click()
+  const packet = await pendingPacket
+  const packetText = await readFile(await packet.path(), 'utf8')
+  if (!packetText.includes('Fire activity rose') || /Participant Background|6 yrs|P-[A-Z2-9]{6}/.test(packetText))
+    throw new Error('review packet is incomplete or exposes participant metadata')
   console.log('ok   page shows "Submitted automatically"')
   // A refresh must not send the session again.
   await page.reload(); await page.waitForTimeout(2500)
@@ -83,7 +101,7 @@ try {
 if (received.length !== 1) { failed = true; console.log(`FAIL fake sheet received ${received.length} sessions (expected 1)`) }
 else {
   const s = received[0]
-  const ok = s.rows.length === 8 && s.columns.length === s.rows[0].length && s.session.role && s.briefing.text
+  const ok = s.rows.length === 8 && s.columns.length === s.rows[0].length && s.session.role && s.session.prior_exposure === 'no' && s.briefing.text
   console.log(ok ? `ok   sheet got 8 rows, ${s.columns.length} columns, participant ${s.session.participant_id}, briefing text included` : 'FAIL sheet payload incomplete')
   if (!ok) failed = true
 }

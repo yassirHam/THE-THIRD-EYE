@@ -1,7 +1,7 @@
 {
   "benchmark_format": "tte-ieee-sensor-switch-benchmark-v2",
   "artifact_version": "ieee-real-ca-bc-v1",
-  "sha256_full_payload": "9393004e3e4b3dc478d1fce2b42891b70311f6c9913a2a01a88801a442d95a27",
+  "sha256_full_payload": "77ee823f6a544d861d6c525297af1c089b1b4eeef95a455114f04ded453e25d1",
   "eligibility_rule": "Unified rule across Lab, Benchmark, Pilot, and Video: a month is paired-comparison-eligible only when BOTH Aqua and VIIRS have complete daily files and 100% processed footprint coverage (72 of 96 open 2022\u20132025 months). The 24 partially observed months are reported separately as a sensitivity analysis and withheld from public directional verdicts.",
   "split_governance": {
     "training": "2016\u20132018 (Stage A a_H variants + Residual AI Ridge weights + LOYO OOF error-scale calibration with a_H recomputed inside each fold)",
@@ -4537,6 +4537,7 @@
         "share_of_total_gap_percent": 59.3
       },
       "view_3_same_date_sensor_and_common_pixel": {
+        "viirs_calendar_shift": 0.0,
         "viirs_matched_rate": 0.145546,
         "sensor_shift_on_shared_dates": -0.063726,
         "share_of_total_gap_percent": 40.7,

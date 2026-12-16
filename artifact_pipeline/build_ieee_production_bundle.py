@@ -1299,6 +1299,8 @@ def build_sensor_switch_benchmark(
             if ce.is_abstention and ce.predicted_value is not None else None
         )
         if not c_elig["paired_comparison_eligible"]:
+            # Directional flags describe public decisions. The ungated label remains available separately.
+            ai_correct = ai_wrong = ai_unsupported = simple_beat_ai = False
             public_ai_label = "insufficient_evidence"
             withhold_reason = (
                 f"Withheld by calendar coverage rule: VIIRS has {c_elig['viirs_days_with_file']}/{c_elig['days_in_period']} file days, "
@@ -1450,8 +1452,9 @@ def build_sensor_switch_benchmark(
         "Paired-eligible month where Residual AI issued an unsupported or wrong directional claim."
         if ai_err_elig
         else (
-            "Paired-eligible month where Stage A reversed direction and Residual AI's point estimate "
-            "also leaned the wrong way (+0.039 rate error); only the error gate prevented a wrong call."
+            "Stage A reversed direction. The residual estimate leaned the wrong way but stayed inside the practical margin even before adding the uncertainty allowance."
+            if abs(ai_failure_case["predictions"]["residual_ai"]["effect"]) <= ai_failure_case["practical_margin_tau"]
+            else "Stage A reversed direction. The residual estimate leaned the wrong way and the uncertainty gate withheld it."
         )
         if point_wrong_elig
         else "Paired-eligible month where single-factor Stage A answered correctly and Residual AI withheld judgment."

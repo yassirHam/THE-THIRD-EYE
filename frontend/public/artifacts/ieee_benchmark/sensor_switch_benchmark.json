@@ -3794,6 +3794,7 @@
           "common_pixel_viirs_rate": 0.009285,
           "sensor_shift_on_shared_dates": -0.000442,
           "share_of_total_gap_percent": -157.8,
+          "viirs_calendar_shift": 0.000721,
           "viirs_matched_rate": 0.008997
         },
         "viirs_days_present": 30
@@ -5305,7 +5306,7 @@
         "region_name": "California"
       },
       "flags": {
-        "ai_correct_direction": true,
+        "ai_correct_direction": false,
         "ai_unsupported_claim": false,
         "ai_wrong_direction": false,
         "raw_missed_change": false,
@@ -5354,6 +5355,7 @@
           "common_pixel_viirs_rate": 0.031346,
           "sensor_shift_on_shared_dates": -0.018807,
           "share_of_total_gap_percent": 85.5,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.031031
         },
         "viirs_days_present": 26
@@ -5854,7 +5856,7 @@
         "region_name": "California"
       },
       "flags": {
-        "ai_correct_direction": true,
+        "ai_correct_direction": false,
         "ai_unsupported_claim": false,
         "ai_wrong_direction": false,
         "raw_missed_change": false,
@@ -5908,6 +5910,7 @@
           "common_pixel_viirs_rate": 0.049155,
           "sensor_shift_on_shared_dates": -0.008438,
           "share_of_total_gap_percent": 87.0,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.048641
         },
         "viirs_days_present": 21
@@ -11462,7 +11465,7 @@
         "region_name": "California"
       },
       "flags": {
-        "ai_correct_direction": true,
+        "ai_correct_direction": false,
         "ai_unsupported_claim": false,
         "ai_wrong_direction": false,
         "raw_missed_change": false,
@@ -11507,6 +11510,7 @@
           "common_pixel_viirs_rate": 0.027744,
           "sensor_shift_on_shared_dates": -0.014701,
           "share_of_total_gap_percent": 97.1,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.027777
         },
         "viirs_days_present": 30
@@ -16602,6 +16606,7 @@
           "common_pixel_viirs_rate": 0.019658,
           "sensor_shift_on_shared_dates": -0.000198,
           "share_of_total_gap_percent": 22.4,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.019623
         },
         "viirs_days_present": 29
@@ -17109,7 +17114,7 @@
         "raw_opposite_reversal": false,
         "raw_unsupported_claim": false,
         "raw_wrong_direction": true,
-        "simple_correction_beat_ai": true,
+        "simple_correction_beat_ai": false,
         "stage_a_wrong_direction": false
       },
       "matched_date_diagnostic": {
@@ -17149,6 +17154,7 @@
           "common_pixel_viirs_rate": 0.037019,
           "sensor_shift_on_shared_dates": -0.025248,
           "share_of_total_gap_percent": 125.4,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.036878
         },
         "viirs_days_present": 27
@@ -17649,7 +17655,7 @@
         "region_name": "California"
       },
       "flags": {
-        "ai_correct_direction": true,
+        "ai_correct_direction": false,
         "ai_unsupported_claim": false,
         "ai_wrong_direction": false,
         "raw_missed_change": false,
@@ -17704,6 +17710,7 @@
           "common_pixel_viirs_rate": 0.146231,
           "sensor_shift_on_shared_dates": -0.063726,
           "share_of_total_gap_percent": 40.7,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.145546
         },
         "viirs_days_present": 20
@@ -18709,7 +18716,7 @@
         "region_name": "California"
       },
       "flags": {
-        "ai_correct_direction": true,
+        "ai_correct_direction": false,
         "ai_unsupported_claim": false,
         "ai_wrong_direction": false,
         "raw_missed_change": false,
@@ -18754,6 +18761,7 @@
           "common_pixel_viirs_rate": 0.088676,
           "sensor_shift_on_shared_dates": -0.013102,
           "share_of_total_gap_percent": 98.8,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.088031
         },
         "viirs_days_present": 29
@@ -19766,7 +19774,7 @@
         "raw_opposite_reversal": false,
         "raw_unsupported_claim": false,
         "raw_wrong_direction": false,
-        "simple_correction_beat_ai": true,
+        "simple_correction_beat_ai": false,
         "stage_a_wrong_direction": false
       },
       "matched_date_diagnostic": {
@@ -19806,6 +19814,7 @@
           "common_pixel_viirs_rate": 0.055438,
           "sensor_shift_on_shared_dates": -0.026451,
           "share_of_total_gap_percent": 103.2,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.053339
         },
         "viirs_days_present": 27
@@ -23845,7 +23854,7 @@
         "region_name": "California"
       },
       "flags": {
-        "ai_correct_direction": true,
+        "ai_correct_direction": false,
         "ai_unsupported_claim": false,
         "ai_wrong_direction": false,
         "raw_missed_change": false,
@@ -23892,6 +23901,7 @@
           "common_pixel_viirs_rate": 0.064262,
           "sensor_shift_on_shared_dates": -0.028756,
           "share_of_total_gap_percent": 99.4,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.063634
         },
         "viirs_days_present": 28
@@ -26412,7 +26422,7 @@
         "region_name": "California"
       },
       "flags": {
-        "ai_correct_direction": true,
+        "ai_correct_direction": false,
         "ai_unsupported_claim": false,
         "ai_wrong_direction": false,
         "raw_missed_change": false,
@@ -26457,6 +26467,7 @@
           "common_pixel_viirs_rate": 0.025155,
           "sensor_shift_on_shared_dates": 0.005258,
           "share_of_total_gap_percent": 138.8,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.023816
         },
         "viirs_days_present": 30
@@ -30387,6 +30398,7 @@
           "common_pixel_viirs_rate": 0.001515,
           "sensor_shift_on_shared_dates": -0.000389,
           "share_of_total_gap_percent": -154.7,
+          "viirs_calendar_shift": 0.00064,
           "viirs_matched_rate": 0.001236
         },
         "viirs_days_present": 30
@@ -31903,7 +31915,7 @@
         "region_name": "British Columbia"
       },
       "flags": {
-        "ai_correct_direction": true,
+        "ai_correct_direction": false,
         "ai_unsupported_claim": false,
         "ai_wrong_direction": false,
         "raw_missed_change": false,
@@ -31952,6 +31964,7 @@
           "common_pixel_viirs_rate": 0.006629,
           "sensor_shift_on_shared_dates": -0.006307,
           "share_of_total_gap_percent": 43.7,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.006301
         },
         "viirs_days_present": 26
@@ -32453,7 +32466,7 @@
         "region_name": "British Columbia"
       },
       "flags": {
-        "ai_correct_direction": true,
+        "ai_correct_direction": false,
         "ai_unsupported_claim": false,
         "ai_wrong_direction": false,
         "raw_missed_change": false,
@@ -32507,6 +32520,7 @@
           "common_pixel_viirs_rate": 0.02871,
           "sensor_shift_on_shared_dates": -0.02064,
           "share_of_total_gap_percent": 101.5,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.027088
         },
         "viirs_days_present": 21
@@ -38074,7 +38088,7 @@
         "region_name": "British Columbia"
       },
       "flags": {
-        "ai_correct_direction": true,
+        "ai_correct_direction": false,
         "ai_unsupported_claim": false,
         "ai_wrong_direction": false,
         "raw_missed_change": false,
@@ -38119,6 +38133,7 @@
           "common_pixel_viirs_rate": 0.37384,
           "sensor_shift_on_shared_dates": -0.187567,
           "share_of_total_gap_percent": 107.8,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.354872
         },
         "viirs_days_present": 30
@@ -43178,7 +43193,7 @@
         "region_name": "British Columbia"
       },
       "flags": {
-        "ai_correct_direction": true,
+        "ai_correct_direction": false,
         "ai_unsupported_claim": false,
         "ai_wrong_direction": false,
         "raw_missed_change": false,
@@ -43224,6 +43239,7 @@
           "common_pixel_viirs_rate": 0.13709,
           "sensor_shift_on_shared_dates": -0.059725,
           "share_of_total_gap_percent": 118.3,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.116153
         },
         "viirs_days_present": 29
@@ -43726,7 +43742,7 @@
         "region_name": "British Columbia"
       },
       "flags": {
-        "ai_correct_direction": true,
+        "ai_correct_direction": false,
         "ai_unsupported_claim": false,
         "ai_wrong_direction": false,
         "raw_missed_change": false,
@@ -43773,6 +43789,7 @@
           "common_pixel_viirs_rate": 0.10249,
           "sensor_shift_on_shared_dates": -0.056858,
           "share_of_total_gap_percent": 88.2,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.087338
         },
         "viirs_days_present": 27
@@ -44275,7 +44292,7 @@
         "region_name": "British Columbia"
       },
       "flags": {
-        "ai_correct_direction": true,
+        "ai_correct_direction": false,
         "ai_unsupported_claim": false,
         "ai_wrong_direction": false,
         "raw_missed_change": false,
@@ -44330,6 +44347,7 @@
           "common_pixel_viirs_rate": 0.429581,
           "sensor_shift_on_shared_dates": -0.239495,
           "share_of_total_gap_percent": 264.2,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.407594
         },
         "viirs_days_present": 20
@@ -45382,6 +45400,7 @@
           "common_pixel_viirs_rate": 0.042301,
           "sensor_shift_on_shared_dates": -0.030601,
           "share_of_total_gap_percent": 107.4,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.036496
         },
         "viirs_days_present": 29
@@ -46389,7 +46408,7 @@
         "region_name": "British Columbia"
       },
       "flags": {
-        "ai_correct_direction": true,
+        "ai_correct_direction": false,
         "ai_unsupported_claim": false,
         "ai_wrong_direction": false,
         "raw_missed_change": false,
@@ -46436,6 +46455,7 @@
           "common_pixel_viirs_rate": 0.052923,
           "sensor_shift_on_shared_dates": 0.012458,
           "share_of_total_gap_percent": 123.0,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.045566
         },
         "viirs_days_present": 27
@@ -49471,7 +49491,7 @@
         "region_name": "British Columbia"
       },
       "flags": {
-        "ai_correct_direction": true,
+        "ai_correct_direction": false,
         "ai_unsupported_claim": false,
         "ai_wrong_direction": false,
         "raw_missed_change": false,
@@ -49514,6 +49534,7 @@
           "common_pixel_viirs_rate": 0.062417,
           "sensor_shift_on_shared_dates": -0.027509,
           "share_of_total_gap_percent": 100.0,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.051626
         },
         "viirs_days_present": 31
@@ -50523,7 +50544,7 @@
         "region_name": "British Columbia"
       },
       "flags": {
-        "ai_correct_direction": true,
+        "ai_correct_direction": false,
         "ai_unsupported_claim": false,
         "ai_wrong_direction": false,
         "raw_missed_change": false,
@@ -50570,6 +50591,7 @@
           "common_pixel_viirs_rate": 0.022907,
           "sensor_shift_on_shared_dates": -0.010609,
           "share_of_total_gap_percent": 96.1,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.021527
         },
         "viirs_days_present": 28
@@ -52589,7 +52611,7 @@
         "region_name": "British Columbia"
       },
       "flags": {
-        "ai_correct_direction": true,
+        "ai_correct_direction": false,
         "ai_unsupported_claim": false,
         "ai_wrong_direction": false,
         "raw_missed_change": false,
@@ -52632,6 +52654,7 @@
           "common_pixel_viirs_rate": 0.052889,
           "sensor_shift_on_shared_dates": -0.005999,
           "share_of_total_gap_percent": 100.0,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.044541
         },
         "viirs_days_present": 30
@@ -53134,7 +53157,7 @@
         "region_name": "British Columbia"
       },
       "flags": {
-        "ai_correct_direction": true,
+        "ai_correct_direction": false,
         "ai_unsupported_claim": false,
         "ai_wrong_direction": false,
         "raw_missed_change": false,
@@ -53179,6 +53202,7 @@
           "common_pixel_viirs_rate": 0.015315,
           "sensor_shift_on_shared_dates": -0.005464,
           "share_of_total_gap_percent": 112.6,
+          "viirs_calendar_shift": 0.0,
           "viirs_matched_rate": 0.013435
         },
         "viirs_days_present": 30
@@ -53596,7 +53620,7 @@
   },
   "featured_demo_case_id": "GAUL-826:2022-09",
   "featured_failure_case_id": "GAUL-826:2022-11",
-  "featured_failure_reason": "Paired-eligible month where Stage A reversed direction and Residual AI's point estimate also leaned the wrong way (+0.039 rate error); only the error gate prevented a wrong call.",
+  "featured_failure_reason": "Stage A reversed direction. The residual estimate leaned the wrong way but stayed inside the practical margin even before adding the uncertainty allowance.",
   "featured_incomplete_case_id": "GAUL-3218:2024-07",
   "generated_at_utc": "2026-12-02T22:00:00+00:00",
   "geographic_scope": {
@@ -53663,6 +53687,7 @@
         "common_pixel_viirs_rate": 0.146231,
         "sensor_shift_on_shared_dates": -0.063726,
         "share_of_total_gap_percent": 40.7,
+        "viirs_calendar_shift": 0.0,
         "viirs_matched_rate": 0.145546
       },
       "viirs_days_present": 20

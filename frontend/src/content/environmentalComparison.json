@@ -1,0 +1,120 @@
+{
+  "years": [
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "regions": [
+    {
+      "region": "California",
+      "region_id": "GAUL-3218",
+      "scope": "CAL FIRE State Responsibility Area fires",
+      "source": "https://www.fire.ca.gov/our-impact/statistics",
+      "examples": {
+        "same": {
+          "years": [
+            2022,
+            2023
+          ],
+          "month": 1,
+          "count_change": -61,
+          "rate_change": -0.019802
+        },
+        "opposite": {
+          "years": [
+            2022,
+            2023
+          ],
+          "month": 5,
+          "count_change": -138,
+          "rate_change": 0.001597
+        }
+      },
+      "eligible_months": 37,
+      "paired_contrasts": 45,
+      "summary": {
+        "aqua": {
+          "same": 36,
+          "opposite": 9,
+          "unresolved": 0
+        },
+        "raw_handover": {
+          "same": 35,
+          "opposite": 10,
+          "unresolved": 0
+        },
+        "stage_a_point": {
+          "same": 35,
+          "opposite": 10,
+          "unresolved": 0
+        },
+        "seasonal_ratio": {
+          "same": 35,
+          "opposite": 10,
+          "unresolved": 0
+        },
+        "residual_ai": {
+          "same": 35,
+          "opposite": 10,
+          "unresolved": 0
+        }
+      }
+    },
+    {
+      "region": "British Columbia",
+      "region_id": "GAUL-826",
+      "scope": "BC Wildfire Service Fire incidents by ignition month",
+      "source": "https://open.canada.ca/data/en/dataset/e2dadc60-292f-4d98-b42b-56ca9e4fe694",
+      "examples": {
+        "same": {
+          "years": [
+            2022,
+            2023
+          ],
+          "month": 1,
+          "count_change": 3,
+          "rate_change": 0.009982
+        },
+        "opposite": {
+          "years": [
+            2022,
+            2023
+          ],
+          "month": 3,
+          "count_change": 16,
+          "rate_change": -0.00161
+        }
+      },
+      "eligible_months": 35,
+      "paired_contrasts": 41,
+      "summary": {
+        "aqua": {
+          "same": 23,
+          "opposite": 17,
+          "unresolved": 1
+        },
+        "raw_handover": {
+          "same": 26,
+          "opposite": 14,
+          "unresolved": 1
+        },
+        "stage_a_point": {
+          "same": 26,
+          "opposite": 14,
+          "unresolved": 1
+        },
+        "seasonal_ratio": {
+          "same": 26,
+          "opposite": 14,
+          "unresolved": 1
+        },
+        "residual_ai": {
+          "same": 25,
+          "opposite": 15,
+          "unresolved": 1
+        }
+      }
+    }
+  ]
+}

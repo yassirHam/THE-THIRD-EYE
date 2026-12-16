@@ -1,3 +1,4 @@
+import { cases, benchmarkHash, protocolSeed } from './pilotKeys.mjs'
 // Blind Pilot submission: validation, CSV building and delivery. Used by api/pilot-submit.mjs.
 // Kept outside api/ so Vercel builds one function, and so it can be tested with plain Node.
 //
@@ -27,6 +28,7 @@ export const CSV_COLUMNS = [
   'viirs_days_with_file', 'aqua_days_with_file', 'days_in_period', 'chosen_direction', 'approved_publish',
   'confidence_1_5', 'seconds_elapsed', 'aqua_reference_direction',
   'is_unsupported_claim', 'is_reversal', 'is_supported_withheld', 'fast_response_under_5s',
+  'prior_exposure',
 ]
 
 const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max
@@ -47,21 +49,27 @@ export function validateSubmission(body) {
   if (s.order_group !== 'group_a' && s.order_group !== 'group_b') return fail('bad order_group')
   if (s.assignment_method !== 'random' && s.assignment_method !== 'researcher_assigned') return fail('bad assignment_method')
   if (s.consent_given !== true) return fail('consent is required')
-  if (!str(s.benchmark_sha256, 64) || !/^([0-9a-f]{64})?$/.test(s.benchmark_sha256)) return fail('bad benchmark_sha256')
-  if (!isInt(s.protocol_shuffle_seed, 0, 2 ** 32) || !isInt(s.session_shuffle_seed, 0, 2 ** 32)) return fail('bad seeds')
+  if (s.prior_exposure !== 'no') return fail('blind pilot requires a no prior exposure response')
+  // The earlier publication used identical pilot keys before the case narrative correction.
+  if (s.benchmark_sha256 !== benchmarkHash && s.benchmark_sha256 !== '9393004e3e4b3dc478d1fce2b42891b70311f6c9913a2a01a88801a442d95a27') return fail('bad benchmark_sha256')
+  if (s.protocol_shuffle_seed !== protocolSeed || !isInt(s.session_shuffle_seed, 0, 2 ** 32)) return fail('bad seeds')
 
   const recs = body.records
-  if (!Array.isArray(recs) || recs.length < 1 || recs.length > 16) return fail('records must hold 1 to 16 trials')
+  if (!Array.isArray(recs) || recs.length !== cases.length) return fail('expected eight registered trials')
   const records = []
+  const remaining = new Map(cases.map(c => [c.case_id, c]))
   const seen = new Set()
   for (const r of recs) {
     if (!r || typeof r !== 'object') return fail('bad record')
-    if (!isInt(r.trial_index, 1, 16) || seen.has(r.trial_index)) return fail('bad trial_index')
+    if (!isInt(r.trial_index, 1, cases.length) || seen.has(r.trial_index)) return fail('bad trial_index')
     seen.add(r.trial_index)
-    if (r.set_id !== 'set_1' && r.set_id !== 'set_2') return fail('bad set_id')
-    if (!str(r.case_id, 24) || !/^GAUL-\d{1,5}:\d{4}-\d{2}$/.test(r.case_id)) return fail('bad case_id')
-    if (!str(r.slot_type, 40) || !/^[a-z0-9_]+$/i.test(r.slot_type)) return fail('bad slot_type')
-    if (!CONDITIONS.has(r.condition)) return fail('bad condition')
+    const key = remaining.get(r.case_id)
+    if (!key || Object.entries(key).some(([field, value]) => r[field] !== value)) return fail('invalid or repeated case')
+    remaining.delete(r.case_id)
+    const first = r.trial_index <= 4
+    if (r.set_id !== (first ? 'set_1' : 'set_2')) return fail('wrong set order')
+    const calendar = first === (s.order_group === 'group_a')
+    if (r.condition !== (calendar ? 'calibrated_calendar' : 'the_third_eye')) return fail('wrong condition')
     if (!DIRECTIONS.has(r.chosen_direction)) return fail('bad chosen_direction')
     if (!REF_LABELS.has(r.aqua_reference_direction)) return fail('bad aqua_reference_direction')
     if (!isInt(r.confidence, 1, 5)) return fail('bad confidence')
@@ -70,6 +78,11 @@ export function validateSubmission(body) {
     for (const k of ['approved_publish', 'paired_comparison_eligible', 'is_unsupported_claim', 'is_reversal', 'is_supported_withheld']) {
       if (!isBool(r[k])) return fail(`bad ${k}`)
     }
+    const publishes = r.approved_publish && r.chosen_direction !== 'insufficient_evidence'
+    const decisive = key.paired_comparison_eligible && ['increase', 'decrease'].includes(key.aqua_reference_direction)
+    const opposite = decisive && publishes && r.chosen_direction !== key.aqua_reference_direction
+    if (r.is_reversal !== opposite || r.is_supported_withheld !== (decisive && !publishes)
+      || r.is_unsupported_claim !== (publishes && (!decisive || opposite))) return fail('inconsistent trial score')
     records.push({
       trial_index: r.trial_index, set_id: r.set_id, case_id: r.case_id, slot_type: r.slot_type, condition: r.condition,
       paired_comparison_eligible: r.paired_comparison_eligible, viirs_days_with_file: r.viirs_days_with_file,
@@ -93,7 +106,7 @@ export function validateSubmission(body) {
       submission_id: body.submission_id.toLowerCase(),
       session: {
         participant_id: s.participant_id, role: s.role, years_exp: years, order_group: s.order_group,
-        assignment_method: s.assignment_method, consent_given: true, benchmark_sha256: s.benchmark_sha256,
+        assignment_method: s.assignment_method, consent_given: true, prior_exposure: s.prior_exposure, benchmark_sha256: s.benchmark_sha256,
         protocol_shuffle_seed: s.protocol_shuffle_seed, session_shuffle_seed: s.session_shuffle_seed,
       },
       records: records.sort((a, c) => a.trial_index - c.trial_index),
@@ -118,6 +131,7 @@ export function toRows(sub, receivedAt) {
     r.viirs_days_with_file, r.aqua_days_with_file, r.days_in_period, r.chosen_direction, r.approved_publish,
     r.confidence, r.seconds_elapsed, r.aqua_reference_direction,
     r.is_unsupported_claim, r.is_reversal, r.is_supported_withheld, r.seconds_elapsed < 5,
+    s.prior_exposure,
   ])
 }
 

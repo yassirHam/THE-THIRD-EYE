@@ -17,8 +17,8 @@ Structure: **1-Minute California July 2024 Sentence Challenge · Supported BC Co
 ## [1:00 – 1:45] Counterexample Where Publishing IS Justified (`BC · Sep 2022`) + Real Failure (`BC · Nov 2022`)
 - **On screen**: Click **`Case 2 · Supported`** (`GAUL-826:2022-09`), click **`MODIS Aqua · Same-sensor check`**.
 - **Narration**:
-  > "Now compare a case where publishing IS justified. In British Columbia in September 2022, both satellites captured all 30 days. Raw VIIRS looks lower than the earlier baseline, yet flipping to Aqua reveals Aqua detections rose. Our Residual AI recovers that increase from VIIRS alone and produces a report-ready sentence."
-- **Action**: Click **`Case 3 · Honest limit`** (`GAUL-826:2022-11`), show the single-factor reversal caught by the OOF error gate.
+  > "Now compare a case where publishing IS justified. In British Columbia in September 2022, both satellites captured all 30 days. The raw rate was slightly lower, inside our no-change margin. Both single-factor calibration and our model recovered the increase recorded by Aqua."
+- **Action**: Click **`Case 3 · Honest limit`** (`GAUL-826:2022-11`), show how the learned correction brought the reversed estimate inside the practical margin.
 
 ## [1:45 – 2:55] Skeptical Judge Proof: Risk–Coverage, Sealed 2020–2021 Holdout & Equal-Budget Repair
 - **On screen**: Switch to **`Overall score`** (`/mission?view=results`), scroll to **Section 4 (Risk–Coverage Frontier + Sealed Holdout)** and **Section 5 (Equal-Budget 1 Extra Look)**.

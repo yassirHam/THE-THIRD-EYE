@@ -34,7 +34,7 @@ def test_risk_coverage_on_open_72_cases_and_synced_artifact() -> None:
     res = compute_risk_coverage_audit(cases, model, factors)
     assert res["n_cases"] == 72
     assert res["sealed_2020_2021_touched"] is False
-    assert res["aurc_10_to_48_claims"]["residual_ai"] < res["aurc_10_to_48_claims"]["ablation_a_h_gated"]
+    assert res["aurc_10_to_44_claims"]["residual_ai"] < res["aurc_10_to_44_claims"]["ablation_a_h_gated"]
     assert res["zero_error_max_claims"]["residual_ai"] >= res["zero_error_max_claims"]["ablation_a_h_gated"]
 
     # Sync check: artifact_pipeline bundle and frontend/public/artifacts match byte-for-byte
@@ -144,3 +144,19 @@ def test_long_california_calendar_2002_2025_sealed_and_synced() -> None:
         assert m["viirs_rate"] is None
         assert m["aqua_d"] is None
         assert m["viirs_d"] is None
+
+
+def test_common_risk_range_and_unreachable_counts():
+    report = json.loads((ROOT / "benchmark/risk_coverage_results.json").read_text(encoding="utf-8"))
+    for method, points in report["frontiers"].items():
+        counts = {p["claims_issued"]: p["incorrect_or_unsupported"] for p in points}
+        area = sum(counts[k] / k * (0.5 if k in (10, 44) else 1) for k in range(10, 45))
+        assert round(area / 34, 6) == report["aurc_10_to_44_claims"][method]
+        assert points[0]["selective_risk"] is None
+        for row in report["matched_coverage_table"]:
+            target = row["target_claims_issued"]
+            point = row["methods"][method]
+            if target in counts:
+                assert point["claims_issued"] == target
+            else:
+                assert point is None

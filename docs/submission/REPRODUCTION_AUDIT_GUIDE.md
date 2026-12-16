@@ -30,7 +30,7 @@ python benchmark/run_risk_coverage.py --check
 ```
 Expected verified metrics on `benchmark/risk_coverage_results.json`:
 - Zero-error maximum directional claims (72 open paired-eligible months): Seasonal competitor `42`, Margin-gated raw handover `42`, Residual AI `41`, `a_H` ablation `40` (under the identical OOF error gate)
-- AURC (10–48 claims): Seasonal competitor `0.001352`, Raw handover `0.003418`, Residual AI `0.004260`, `a_H` ablation `0.004957` (Residual AI earns its complexity via `-10.3%` lower continuous rate MAE on the sealed `2020–2021` holdout, `0.01910` vs `0.02128`)
+- AURC (10–44 claims): Seasonal competitor `0.001352`, Raw handover `0.001018`, Residual AI `0.002737`, `a_H` ablation `0.003454` (Residual AI earns its complexity via `-10.3%` lower continuous rate MAE on the sealed `2020–2021` holdout, `0.01910` vs `0.02128`)
 
 ## Step 4 — Locate the California July 2024 `59.3%` Matched-Date Calculation (2 min)
 ```bash

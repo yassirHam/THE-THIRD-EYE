@@ -10,10 +10,11 @@ import pytest
 from benchmark.aggregate_pilot_results import aggregate_pilot_csvs
 
 HEADER = [
+    "consent_given", "set_id",
     "participant_id", "role", "years_exp", "order_group", "case_id", "slot_type",
     "condition", "paired_comparison_eligible", "chosen_direction", "approved_publish",
     "confidence_1_5", "seconds_elapsed", "aqua_reference_direction",
-    "is_unsupported_claim", "is_supported_withheld",
+    "is_unsupported_claim", "is_supported_withheld", "prior_exposure",
 ]
 
 
@@ -34,18 +35,22 @@ def _make_participant_rows(pid: str = "P01", *, flip_first: bool = False) -> lis
             ch, pub, unsup = "insufficient_evidence", "false", "false"
         rows.append({
             "participant_id": pid,
+            "consent_given": "true",
+            "set_id": "set_1" if i < 4 else "set_2",
+            "prior_exposure": "no",
             "role": "GIS Analyst",
             "years_exp": "4",
             "order_group": "group_a",
             "case_id": cid,
             "slot_type": "test",
             "condition": cond,
-            "paired_comparison_eligible": "true",
+            "paired_comparison_eligible": "false" if i in (0, 4) else "true",
             "chosen_direction": ch,
             "approved_publish": pub,
             "confidence_1_5": "4",
             "seconds_elapsed": "20",
-            "aqua_reference_direction": "increase",
+            "aqua_reference_direction": ("increase", "within_margin", "decrease", "increase",
+                                         "decrease", "within_margin", "decrease", "decrease")[i],
             "is_unsupported_claim": unsup,
             "is_supported_withheld": withh,
         })
@@ -57,6 +62,16 @@ def _write_csv(path: Path, rows: list[dict[str, str]]) -> None:
         w = csv.DictWriter(fh, fieldnames=HEADER)
         w.writeheader()
         w.writerows(rows)
+
+
+@pytest.mark.parametrize("answer", ["", "yes", "unsure"])
+def test_blind_aggregation_requires_negative_exposure_screen(tmp_path: Path, answer: str) -> None:
+    rows = _make_participant_rows()
+    rows[0]["prior_exposure"] = answer
+    _write_csv(tmp_path / "pilot_results_P01.csv", rows)
+
+    with pytest.raises(ValueError, match="ineligible prior_exposure"):
+        aggregate_pilot_csvs(tmp_path)
 
 
 def test_identical_duplicate_csv_counted_once(tmp_path: Path) -> None:
@@ -119,3 +134,47 @@ def test_order_group_mismatch_raises(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="order_group"):
         aggregate_pilot_csvs(tmp_path)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("is_unsupported_claim", "false"), ("is_supported_withheld", ""),
+    ("aqua_reference_direction", "decrease"), ("paired_comparison_eligible", "true"),
+    ("seconds_elapsed", "nan"), ("confidence_1_5", "7"),
+])
+def test_bad_trial_rejected(tmp_path, field, value):
+    rows = _make_participant_rows()
+    rows[0][field] = value
+    _write_csv(tmp_path / "pilot_results_bad.csv", rows)
+    with pytest.raises(ValueError):
+        aggregate_pilot_csvs(tmp_path)
+
+@pytest.mark.parametrize("field", ["consent_given", "order_group", "set_id"])
+def test_missing_required_column(tmp_path, field):
+    path = tmp_path / "pilot_results_missing.csv"
+    with path.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=[k for k in HEADER if k != field], extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(_make_participant_rows())
+    with pytest.raises(ValueError, match="consent|order_group|set_id"):
+        aggregate_pilot_csvs(tmp_path)
+
+
+def test_paired_analysis_preserves_tool_order(tmp_path):
+    _write_csv(tmp_path / "pilot_results_a.csv", _make_participant_rows("A"))
+    single = aggregate_pilot_csvs(tmp_path)
+    assert not single["order_groups_balanced"]
+    assert single["paired_action_accuracy_by_order"]["group_b"]["mean_difference_pp"] is None
+    assert "unbalanced" in single["ieee_reporting_statement"]
+    rows = _make_participant_rows("B")
+    for row in rows:
+        row["order_group"] = "group_b"
+        row["condition"] = "the_third_eye" if row["set_id"] == "set_1" else "calibrated_calendar"
+    _write_csv(tmp_path / "pilot_results_b.csv", rows)
+    both = aggregate_pilot_csvs(tmp_path)
+    assert both["order_groups_balanced"]
+    assert both["paired_action_accuracy"] == {
+        "participants": 2, "more_correct": 1, "same_correct": 0, "fewer_correct": 1,
+        "mean_difference_pp": 0,
+    }
+    assert both["paired_action_accuracy_by_order"]["group_a"]["mean_difference_pp"] == 25
+    assert both["paired_action_accuracy_by_order"]["group_b"]["mean_difference_pp"] == -25

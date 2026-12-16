@@ -2,10 +2,8 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 
-/* Sensor footprints drawn as a thin grid over a sharp globe, instead of pixelating the frame.
-   The left half of the screen shows the fine grid (VIIRS), the right half the coarse grid
-   (MODIS); each half fades with its own weight. The fine cells are 2.67 times smaller, the
-   ratio of 1 km to 375 m. Both are drawn far larger than real, so they can be seen. */
+/* Illustrative nominal sensor footprints, enlarged equally on the globe.
+   Both daily products are gridded to 1 km before the rate comparison. */
 
 const vert = /* glsl */ `
 varying vec3 vN; varying vec3 vW;
@@ -37,7 +35,9 @@ void main(){
   bool left = gl_FragCoord.x < uRes.x * 0.5;
   float w = left ? uFine : uCoarse;
   vec3 col = left ? vec3(0.45, 0.82, 0.86) : vec3(1.0, 0.66, 0.26);
-  float lines = grid(N, left ? 107.0 : 40.0) * (left ? 0.26 : 0.38);
+  float modisCells = 40.0;
+  float viirsCells = modisCells * (1000.0 / 750.0);
+  float lines = grid(N, left ? viirsCells : modisCells) * (left ? 0.26 : 0.38);
   // a scan line sweeping along the swath
   float along = dot(N, normalize(cross(across, toCam)));
   float scan = (1.0 - smoothstep(0.0, 0.006, abs(along - uScan))) * 0.5;

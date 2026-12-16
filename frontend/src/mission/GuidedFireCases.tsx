@@ -1,3 +1,4 @@
+import { coverageSummary, dateReplay } from './benchmarkLoader'
 import { useEffect, useMemo, useState } from 'react'
 import OrezGuide, { WhyThisResult, type WhyDetailItem } from '../components/OrezGuide'
 import { FACTS } from '../content/facts'
@@ -24,7 +25,7 @@ const LABEL_PLAIN: Record<string, string> = {
 }
 
 const SELECTOR_SHORT: Record<string, string> = {
-  uncertainty_aware_spread: 'Uncertainty spread (best in benchmark)',
+  uncertainty_aware_spread: 'Uncertainty spread (highest net score)',
   ai_evidence_selector: 'AI selector',
   highest_activity_neighbor: 'Highest-activity neighbor',
 }
@@ -57,13 +58,10 @@ function blockDateLabel(periodLabel: string, days: number[]): string {
 function buildConclusionSentence(c: BenchmarkCase): { sentence: string; detail: string; mood: ProfessorMood } {
   const ai = c.predictions.residual_ai
   const ref = c.reference_aqua_to_aqua
-  const cov = c.coverage_check
   if (!c.paired_comparison_eligible) {
-    const md = c.matched_date_diagnostic
-    const pct = md ? ` (${md.view_2_matched_dates_fixed_aqua.share_of_total_gap_percent}% of the apparent drop comes from date differences alone)` : ''
     return {
-      sentence: `Evidence is insufficient: VIIRS captured only ${cov.viirs_days_with_file} of ${cov.days_in_period} days in ${c.period_label}${pct}.`,
-      detail: `Because Aqua observed ${cov.aqua_days_with_file}/${cov.days_in_period} days while VIIRS observed ${cov.viirs_days_with_file}/${cov.days_in_period} days, The Third Eye withholds a headline trend instead of guessing.`,
+      sentence: `Insufficient coverage for ${c.period_label}. ${coverageSummary(c)}`,
+      detail: dateReplay(c) || 'The comparison requires complete daily files and a fully processed footprint.',
       mood: 'thinking',
     }
   }
@@ -79,7 +77,7 @@ function buildConclusionSentence(c: BenchmarkCase): { sentence: string; detail: 
   const agrees = ref.label === ai.label
   return {
     sentence: agrees
-      ? `Fire activity in ${c.region_name} ${verb} in ${c.period_label}, and same-sensor MODIS Aqua agrees.`
+      ? `The estimated fire detection rate in ${c.region_name} ${verb} in ${c.period_label}, and same-sensor MODIS Aqua agrees.`
       : `Adjusted VIIRS estimates fire ${verb} in ${c.region_name} (${c.period_label}), though same-sensor MODIS Aqua reads ${LABEL_PLAIN[ref.label] ?? ref.label}.`,
     detail: `Residual AI estimates ${fmtRate(ai.target_rate)} vs. the ${c.baseline_label} of ${fmtRate(c.observations.aqua_baseline_rate)} (clear of the ±${(c.practical_margin_tau + (ai.sigma_hat ?? 0)).toFixed(4)} gate).`,
     mood: agrees ? 'correct' : 'thinking',
@@ -196,7 +194,7 @@ export default function GuidedFireCases({
 
   const quickCases = useMemo(() => {
     const wanted = [
-      { id: 'GAUL-826:2022-09', tag: 'Start here · raw data missed a real rise' },
+      { id: 'GAUL-826:2022-09', tag: 'Start here · raw data missed an Aqua increase' },
       { id: 'GAUL-3218:2025-06', tag: 'Includes the missing-days test' },
       { id: 'GAUL-3218:2024-07', tag: '11 satellite days missing' },
       { id: 'GAUL-826:2022-11', tag: 'Where a simple fix fails' },
@@ -219,7 +217,7 @@ export default function GuidedFireCases({
     const sc = activeCase.reversal_analysis?.scalar_reversal
     const gate = activeCase.practical_margin_tau + (ai.sigma_hat ?? 0)
     return [
-      { label: 'Sensors', value: 'MODIS Aqua (MYD14A1 · 1 km) & VIIRS SNPP (VNP14A1 · 375 m)' },
+      { label: 'Sensors', value: 'MODIS Aqua (MYD14A1 · 1 km) & VIIRS SNPP (VNP14A1 · 1 km grid from 750 m observations)' },
       { label: 'Target & baseline', value: `${activeCase.period_label} vs. ${activeCase.baseline_label}` },
       { label: 'Daily file coverage', value: `VIIRS ${cov.viirs_days_with_file}/${cov.days_in_period} days · Aqua ${cov.aqua_days_with_file}/${cov.days_in_period} days` },
       { label: 'Unit', value: 'Detected fire cell-days per 1,000 usable clear land cell-days' },
@@ -236,7 +234,7 @@ export default function GuidedFireCases({
       { label: 'Revealed 3-day block', value: `${blockDateLabel(activeReplay.period_label, revealedBlock.days)} · ${revealedBlock.revealed_viirs_d.toLocaleString()} fire / ${revealedBlock.revealed_viirs_o.toLocaleString()} clear cell-days (VIIRS ${revealedBlock.revealed_viirs_rate.toFixed(4)})` },
       { label: 'Updated 24-day estimate', value: `VIIRS ${ar.combined_viirs_rate.toFixed(4)} → Residual AI ${ar.ai_pred_rate.toFixed(4)} (Δ ${ar.ai_effect_vs_baseline >= 0 ? '+' : ''}${ar.ai_effect_vs_baseline.toFixed(4)})` },
       { label: 'Decision gate', value: `Practical margin ±${activeReplay.practical_margin_tau} + OOF σ (${ar.ai_sigma.toFixed(4)}) = ±${ar.ai_gate_threshold.toFixed(4)}` },
-      { label: 'True full-month Aqua reference', value: `${LABEL_PLAIN[activeReplay.aqua_reference_direction]} (${activeReplay.aqua_full_target_rate.toFixed(4)} vs. baseline ${activeReplay.aqua_baseline_rate.toFixed(4)})` },
+      { label: 'Full-month Aqua reference', value: `${LABEL_PLAIN[activeReplay.aqua_reference_direction]} (${activeReplay.aqua_full_target_rate.toFixed(4)} vs. baseline ${activeReplay.aqua_baseline_rate.toFixed(4)})` },
       { label: 'Pre-reveal selector score', value: `Uncertainty spread ${revealedBlock.spread_score.toFixed(4)} · Selected by: ${revealedBlock.selected_by.length ? revealedBlock.selected_by.map((s) => SELECTOR_SHORT[s] ?? s).join(', ') : 'none'}` },
     ]
   }, [activeReplay, revealedBlock])
@@ -394,14 +392,8 @@ export default function GuidedFireCases({
         nextPreview: GUIDED_STEP_NAMES[4],
         question: `Imagine nine days were missing from ${activeReplay.period_label}. Which three days would you recover?`,
         lines: [
-          'Nine days of this month are now hidden, as if the satellite had missed them. The verdict on the right uses only the 21 days left.',
-          'You may recover just three days. Click one of the three blocks on the right, or press the button below and I will pick.',
-          ...(activeCase.predictions.residual_ai.label === 'insufficient_evidence' &&
-          (activeReplay.before_masked.ai_verdict === 'increase' || activeReplay.before_masked.ai_verdict === 'decrease')
-            ? [
-                `Notice the odd part: with ${activeReplay.before_masked.visible_days_count} visible days the verdict is "${LABEL_PLAIN[activeReplay.before_masked.ai_verdict] ?? activeReplay.before_masked.ai_verdict}", but the full month is withheld. The hidden days happened to be low-activity days, and the full month sits inside the uncertainty band. This is why we never trust a verdict that depends on which days were missing.`,
-              ]
-            : []),
+          `This simulation uses the ${activeReplay.before_masked.visible_days_count} visible days. Even after recovering three days, six are missing and the public calendar would still withhold the comparison.`,
+          'Pick a block to see how it changes the estimate, or let the uncertainty-spread rule choose.',
         ],
         mood: 'thinking' as ProfessorMood,
         fromStoryNote: null,
@@ -426,8 +418,8 @@ export default function GuidedFireCases({
       const spreadPick = activeReplay.candidate_blocks.find((b) => b.selected_by.includes('uncertainty_aware_spread'))
       const selectorNote = aiPick
         ? aiPick.after_reveal.outcome_vs_before === 'lost_correct'
-          ? `Our AI selector picked ${blockDateLabel(activeReplay.period_label, aiPick.days)} here, and that was the wrong choice. Across the benchmark the uncertainty-spread selector does best${spreadPick ? ` (here it picked ${blockDateLabel(activeReplay.period_label, spreadPick.days)})` : ''}. We show this failure on purpose.`
-          : `Our AI selector picked ${blockDateLabel(activeReplay.period_label, aiPick.days)} here. Across the benchmark the uncertainty-spread selector does best${spreadPick ? ` (here it picked ${blockDateLabel(activeReplay.period_label, spreadPick.days)})` : ''}.`
+          ? `Our AI selector picked ${blockDateLabel(activeReplay.period_label, aiPick.days)} here, and that was the wrong choice. The model-assisted uncertainty-spread rule had the highest net score in these trials${spreadPick ? ` (here it picked ${blockDateLabel(activeReplay.period_label, spreadPick.days)})` : ''}. We show this failure on purpose.`
+          : `Our AI selector picked ${blockDateLabel(activeReplay.period_label, aiPick.days)} here. The model-assisted uncertainty-spread rule had the highest net score in these trials${spreadPick ? ` (here it picked ${blockDateLabel(activeReplay.period_label, spreadPick.days)})` : ''}.`
         : null
 
       // End screen: shown after the visitor presses Finish.
@@ -664,7 +656,7 @@ export default function GuidedFireCases({
       </div>
       )}
 
-      {/* LIVE 62-CITY NASA LP DAAC VIEW (41 CALIBRATED US + 21 RAW-ONLY MOROCCO) */}
+      {/* NASA LP DAAC city boxes with per-city calibration status */}
       {placeScope === 'cities' && selectedCity && (
         <section className="ms__card ms__card--main" aria-label="62 live NASA cities evaluation">
           <div className="ms__headrow">
@@ -813,7 +805,7 @@ export default function GuidedFireCases({
           <p className="ms__sub" style={{ margin: 0 }}>
             {activeCase.paired_comparison_eligible
               ? `Both satellites recorded all ${activeCase.coverage_check.days_in_period} days of this month.`
-              : `The new satellite (VIIRS) has files for only ${activeCase.coverage_check.viirs_days_with_file} of ${activeCase.coverage_check.days_in_period} days this month.`}
+              : coverageSummary(activeCase)}
             {' '}Compared with the usual {monthNameOf(activeCase.period_label)} level in 2016–2018.
           </p>
 
@@ -842,7 +834,7 @@ export default function GuidedFireCases({
               >
                 {bench.cases.map((c) => (
                   <option key={c.case_id} value={c.case_id}>
-                    {c.region_name} · {c.period_label} ({c.paired_comparison_eligible ? 'complete' : 'missing days'})
+                    {c.region_name} · {c.period_label} ({c.paired_comparison_eligible ? 'complete' : 'partial coverage'})
                   </option>
                 ))}
               </select>
@@ -854,7 +846,7 @@ export default function GuidedFireCases({
               <div className="ms__baritem">
                 <div className="ms__barlbl">
                   <strong>Usual level · old satellite (MODIS Aqua)</strong>
-                  <span>{activeCase.baseline_label} (1 km eye)</span>
+                  <span>{activeCase.baseline_label} (1 km grid)</span>
                 </div>
                 <div className="ms__track">
                   <div className="ms__fill ms__fill--base" style={{ width: barPct(baseRate) }} />
@@ -865,7 +857,7 @@ export default function GuidedFireCases({
               <div className="ms__baritem">
                 <div className="ms__barlbl">
                   <strong>This month · new satellite (VIIRS), raw</strong>
-                  <span>{activeCase.period_label} (375 m eye · unadjusted)</span>
+                  <span>{activeCase.period_label} (1 km grid · unadjusted)</span>
                 </div>
                 <div className="ms__track">
                   <div className="ms__fill ms__fill--viirs" style={{ width: barPct(viirsRate) }} />
@@ -900,7 +892,7 @@ export default function GuidedFireCases({
             <div className="ms__baritem">
               <div className="ms__barlbl">
                 <strong>Usual level · old satellite (MODIS Aqua)</strong>
-                <span>{activeCase.baseline_label} (1 km eye)</span>
+                <span>{activeCase.baseline_label} (1 km grid)</span>
               </div>
               <div className="ms__track">
                 <div className="ms__fill ms__fill--base" style={{ width: barPct(baseRate) }} />
@@ -912,7 +904,7 @@ export default function GuidedFireCases({
             <div className="ms__baritem">
               <div className="ms__barlbl">
                 <strong>This month · new satellite (VIIRS), raw</strong>
-                <span>{activeCase.period_label} (375 m eye · {(activeCase.observations.viirs_usable_fraction * 100).toFixed(0)}% clear sky)</span>
+                <span>{activeCase.period_label} (1 km grid · {(activeCase.observations.viirs_usable_fraction * 100).toFixed(0)}% usable)</span>
               </div>
               <div className="ms__track">
                 <div className="ms__fill ms__fill--viirs" style={{ width: barPct(viirsRate) }} />
@@ -990,7 +982,7 @@ export default function GuidedFireCases({
           </div>
 
           <div className="ms__replay-before">
-            <span className="ms__vlabel">With {activeReplay.before_masked.visible_days_count} of {activeReplay.days_in_month} days visible, the verdict is</span>
+            <span className="ms__vlabel">Simulated decision with {activeReplay.before_masked.visible_days_count} of {activeReplay.days_in_month} days visible</span>
             <p className="gfc-before">
               <strong>{LABEL_PLAIN[activeReplay.before_masked.ai_verdict] ?? activeReplay.before_masked.ai_verdict}</strong>
               <span>

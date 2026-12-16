@@ -3,6 +3,7 @@ benchmark/aggregate_pilot_results.py — Aggregate exported /pilot CSV files
 (`pilot_results_*.csv`) into exact IEEE submission counts and summary JSON.
 
 Guarantees:
+  - Requires a recorded no prior exposure answer on every included trial.
   - Deduplicates identical re-exported copies of the same `(participant_id, case_id)`
     trial so each participant's decision is counted strictly once.
   - Fails closed (`ValueError`) on any conflicting duplicate `(participant_id, case_id)`
@@ -34,6 +35,7 @@ ORDER_GROUP_SET_CONDITIONS = {
     "group_b": {"set_1": "the_third_eye", "set_2": "calibrated_calendar"},
 }
 CONFLICT_CHECK_FIELDS = (
+    "order_group",
     "condition",
     "chosen_direction",
     "approved_publish",
@@ -46,25 +48,60 @@ CONFLICT_CHECK_FIELDS = (
 
 
 def _to_bool(val: str) -> bool:
-    return str(val).strip().lower() in ("true", "1", "yes")
+    normalized = str(val).strip().lower()
+    if normalized not in ("true", "false", "1", "0", "yes", "no"):
+        raise ValueError(f"Invalid boolean: {val!r}")
+    return normalized in ("true", "1", "yes")
+
+
+def _validate_trial(row: dict[str, str], entry: dict[str, Any]) -> None:
+    """Reconstruct the decision from the registered reference, never trust CSV totals."""
+    cid = entry["case_id"]
+    if row.get("prior_exposure") != "no":
+        raise ValueError(f"Missing or ineligible prior_exposure for {cid}; set aside this session")
+    choice = row.get("chosen_direction")
+    if choice not in ("increase", "decrease", "insufficient_evidence"):
+        raise ValueError(f"Invalid choice for {cid}")
+    if not row.get("consent_given") or not _to_bool(row["consent_given"]):
+        raise ValueError(f"Missing consent for {cid}")
+    if row.get("confidence_1_5") not in {"1", "2", "3", "4", "5"}:
+        raise ValueError(f"Invalid confidence for {cid}")
+    if not 0 <= float(row.get("seconds_elapsed") or "nan") <= 86400:
+        raise ValueError(f"Invalid time for {cid}")
+    ref = entry["ground_truth_aqua_label"]
+    eligible = entry["paired_comparison_eligible"]
+    if row.get("aqua_reference_direction") != ref or _to_bool(row.get("paired_comparison_eligible")) != eligible:
+        raise ValueError(f"Reference mismatch for {cid}")
+    publish = _to_bool(row.get("approved_publish")) and choice != "insufficient_evidence"
+    decisive = eligible and ref in ("increase", "decrease")
+    flags = {
+        "is_unsupported_claim": publish and (not decisive or choice != ref),
+        "is_supported_withheld": decisive and not publish,
+    }
+    if "is_reversal" in row:
+        flags["is_reversal"] = publish and decisive and choice != ref
+    for field, expected in flags.items():
+        if _to_bool(row.get(field)) != expected:
+            raise ValueError(f"Score mismatch for {cid}: {field}")
+
 
 
 def _normalized_signature(row: dict[str, str]) -> tuple[str, ...]:
     return tuple(str(row.get(k, "")).strip() for k in CONFLICT_CHECK_FIELDS)
 
 
-def _load_registered_sets(pilot_sets_path: Path | None = None) -> tuple[set[str], set[str]]:
+def _load_registered_sets(pilot_sets_path: Path | None = None) -> tuple[set[str], set[str], dict[str, Any]]:
     path = pilot_sets_path or DEFAULT_PILOT_SETS_PATH
     data = json.loads(path.read_text(encoding="utf-8"))
     s1 = {str(item["case_id"]).strip() for item in data["set_1"]}
     s2 = {str(item["case_id"]).strip() for item in data["set_2"]}
     if len(s1) != EXPECTED_PER_CONDITION or len(s2) != EXPECTED_PER_CONDITION or (s1 & s2):
         raise ValueError(f"Invalid registered pilot_sets.json at {path}")
-    return s1, s2
+    return s1, s2, {e["case_id"]: e for e in data["set_1"] + data["set_2"]}
 
 
 def aggregate_pilot_csvs(csv_dir: Path, *, pilot_sets_path: Path | None = None) -> dict[str, Any]:
-    set_1_ids, set_2_ids = _load_registered_sets(pilot_sets_path)
+    set_1_ids, set_2_ids, registry = _load_registered_sets(pilot_sets_path)
     registered_ids = set_1_ids | set_2_ids
 
     files = sorted(csv_dir.glob("pilot_results_*.csv"))
@@ -78,7 +115,7 @@ def aggregate_pilot_csvs(csv_dir: Path, *, pilot_sets_path: Path | None = None) 
     for f in files:
         with f.open("r", encoding="utf-8", newline="") as fh:
             for row in csv.DictReader(fh):
-                pid = str(row.get("participant_id", "")).strip()
+                pid = (row.get("participant_id") or "").strip()
                 cid = str(row.get("case_id", "")).strip()
                 if not pid or not cid:
                     raise ValueError(f"Missing participant_id or case_id in {f.name}")
@@ -87,9 +124,10 @@ def aggregate_pilot_csvs(csv_dir: Path, *, pilot_sets_path: Path | None = None) 
                         f"Unregistered case_id {cid!r} for participant {pid} in {f.name}; "
                         f"must be one of registered pilot_sets.json cases {sorted(registered_ids)}"
                     )
+                _validate_trial(row, registry[cid])
                 expected_set = "set_1" if cid in set_1_ids else "set_2"
                 row_set = str(row.get("set_id", "")).strip()
-                if row_set and row_set != expected_set:
+                if row_set != expected_set:
                     raise ValueError(
                         f"Mismatched set_id {row_set!r} for ({pid}, {cid}) in {f.name}; "
                         f"registered under {expected_set!r}"
@@ -112,6 +150,8 @@ def aggregate_pilot_csvs(csv_dir: Path, *, pilot_sets_path: Path | None = None) 
                 else:
                     unique_trials[key] = (row, f.name)
 
+    if not unique_trials:
+        raise ValueError("No trial records found")
     if conflicts:
         raise ValueError(
             f"Conflicting duplicate pilot records detected ({len(conflicts)}): "
@@ -157,22 +197,15 @@ def aggregate_pilot_csvs(csv_dir: Path, *, pilot_sets_path: Path | None = None) 
                 f"set_1={sorted(s1_conds)}, set_2={sorted(s2_conds)}; "
                 f"each registered set must use a single opposite condition."
             )
-        groups = {str(r.get("order_group", "")).strip() for r in p_rows if str(r.get("order_group", "")).strip()}
-        if len(groups) > 1:
+        groups = {(r.get("order_group") or "").strip() for r in p_rows}
+        if len(groups) != 1:
             raise ValueError(f"Inconsistent order_group values for participant {pid}: {sorted(groups)}")
-        if len(groups) == 1:
-            og = next(iter(groups))
-            if og not in ORDER_GROUP_SET_CONDITIONS:
-                raise ValueError(
-                    f"Unknown order_group {og!r} for participant {pid}; "
-                    f"expected one of {sorted(ORDER_GROUP_SET_CONDITIONS)}"
-                )
-            exp = ORDER_GROUP_SET_CONDITIONS[og]
-            if next(iter(s1_conds)) != exp["set_1"] or next(iter(s2_conds)) != exp["set_2"]:
-                raise ValueError(
-                    f"Participant {pid} order_group={og!r} expects set_1={exp['set_1']!r}, "
-                    f"set_2={exp['set_2']!r}, got set_1={next(iter(s1_conds))!r}, set_2={next(iter(s2_conds))!r}"
-                )
+        og = groups.pop()
+        if og not in ORDER_GROUP_SET_CONDITIONS:
+            raise ValueError(f"Unknown order_group {og!r} for participant {pid}")
+        exp = ORDER_GROUP_SET_CONDITIONS[og]
+        if s1_conds != {exp["set_1"]} or s2_conds != {exp["set_2"]}:
+            raise ValueError(f"Participant {pid} assignments conflict with order_group={og!r}")
 
     participants = sorted(per_participant.keys())
     roles = sorted({str(r.get("role", "unspecified")).strip() or "unspecified" for r in rows})
@@ -184,8 +217,14 @@ def aggregate_pilot_csvs(csv_dir: Path, *, pilot_sets_path: Path | None = None) 
     def _summarize(subset: list[dict[str, str]]) -> dict[str, Any]:
         times = [float(r["seconds_elapsed"]) for r in subset if r.get("seconds_elapsed")]
         confs = [float(r["confidence_1_5"]) for r in subset if r.get("confidence_1_5")]
+        correct = sum(not _to_bool(r["is_unsupported_claim"]) and not _to_bool(r["is_supported_withheld"])
+                      for r in subset)
         return {
             "n_decisions": len(subset),
+            "correct_publication_actions": correct,
+            "action_accuracy": round(correct / len(subset), 4),
+            "directions_withheld": sum(r["chosen_direction"] == "insufficient_evidence"
+                                       or not _to_bool(r["approved_publish"]) for r in subset),
             "unsupported_claims_approved": sum(1 for r in subset if _to_bool(r["is_unsupported_claim"])),
             "supported_trends_withheld": sum(1 for r in subset if _to_bool(r["is_supported_withheld"])),
             "median_seconds": round(statistics.median(times), 1) if times else None,
@@ -208,9 +247,35 @@ def aggregate_pilot_csvs(csv_dir: Path, *, pilot_sets_path: Path | None = None) 
             "the_third_eye": p_tte,
         })
 
+    # Count each participant once. The four trials per condition share an analyst.
+    def paired_accuracy(pairs):
+        changes = [
+            p["the_third_eye"]["correct_publication_actions"]
+            - p["calibrated_calendar"]["correct_publication_actions"]
+            for p in pairs
+        ]
+        return {
+            "participants": len(changes),
+            "more_correct": sum(x > 0 for x in changes),
+            "same_correct": changes.count(0),
+            "fewer_correct": sum(x < 0 for x in changes),
+            "mean_difference_pp": (
+                round(100 * statistics.mean(changes) / EXPECTED_PER_CONDITION, 2) if changes else None
+            ),
+        }
+
+    by_order = {
+        group: paired_accuracy([p for p in per_participant_paired if p["order_group"] == group])
+        for group in ORDER_GROUP_SET_CONDITIONS
+    }
+    order_balanced = by_order["group_a"]["participants"] == by_order["group_b"]["participants"]
+
     markdown_table = "\n".join([
         "| What happened? | Conventional calendar | THE THIRD EYE |",
         "|---|---:|---:|",
+        f"| Correct publication actions | {cal['correct_publication_actions']} | {tte['correct_publication_actions']} |",
+        f"| Directions withheld | {cal['directions_withheld']} | {tte['directions_withheld']} |",
+        f"| Mean confidence (1-5) | {cal['mean_confidence']} | {tte['mean_confidence']} |",
         f"| Unsupported directional claims approved | {cal['unsupported_claims_approved']} | {tte['unsupported_claims_approved']} |",
         f"| Supported trends withheld | {cal['supported_trends_withheld']} | {tte['supported_trends_withheld']} |",
         f"| Median time to make a decision | {cal['median_seconds']}s | {tte['median_seconds']}s |",
@@ -218,12 +283,16 @@ def aggregate_pilot_csvs(csv_dir: Path, *, pilot_sets_path: Path | None = None) 
 
     statement = (
         f"Across {len(rows)} seasonal briefing decisions by {len(participants)} participants "
-        f"({', '.join(roles)}), analysts approved {cal['unsupported_claims_approved']} unsupported "
+        f"({by_order['group_a']['participants']} calendar first, "
+        f"{by_order['group_b']['participants']} THE THIRD EYE first), participants approved {cal['unsupported_claims_approved']} unsupported "
         f"directional claims with a conventional calibrated calendar (a_H) compared to "
         f"{tte['unsupported_claims_approved']} with THE THIRD EYE, while withholding "
-        f"{cal['supported_trends_withheld']} vs {tte['supported_trends_withheld']} genuinely "
+        f"{cal['supported_trends_withheld']} vs {tte['supported_trends_withheld']} reference-"
         f"supported trends (median decision time {cal['median_seconds']}s vs {tte['median_seconds']}s)."
     )
+
+    if not order_balanced:
+        statement += " Tool order was unbalanced, so case difficulty and learning may affect the comparison."
 
     return {
         "n_csv_files": len(files),
@@ -234,6 +303,9 @@ def aggregate_pilot_csvs(csv_dir: Path, *, pilot_sets_path: Path | None = None) 
         "n_total_decisions": len(rows),
         "per_participant_counts": {pid: dict(counts) for pid, counts in sorted(per_participant.items())},
         "per_participant_paired": per_participant_paired,
+        "paired_action_accuracy": paired_accuracy(per_participant_paired),
+        "paired_action_accuracy_by_order": by_order,
+        "order_groups_balanced": order_balanced,
         "calibrated_calendar": cal,
         "the_third_eye": tte,
         "markdown_table": markdown_table,

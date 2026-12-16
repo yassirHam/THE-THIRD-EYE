@@ -37,11 +37,33 @@ for (const r of ROUTES) {
   else pass(`${r}: no forbidden text`)
 }
 
+// Check all local comparisons against the public source, independently of generated facts.
+const study = page.locator('#morocco-box')
+await study.waitFor({ timeout: 20000 })
+const bundle = await (await page.request.get(BASE + '/artifacts/global_cities/global_cities_summary.json')).json()
+const morocco = bundle.cities.filter(c => c.country === 'Morocco' && c.status === 'calibrated_local')
+const fields = ['raw_mae', 'stage_a_mae', 'seasonal_mae', 'residual_ai_mae']
+for (const box of [...morocco, null]) {
+  const id = box?.city_id ?? 'mean'
+  await study.selectOption(id)
+  const expected = fields.map(field => (box ? box.eval_2022_2025[field]
+    : morocco.reduce((sum, x) => sum + x.eval_2022_2025[field], 0) / morocco.length).toFixed(6))
+  const actual = await page.locator('#morocco li span:last-child').allTextContents()
+  if (actual.join() !== expected.join()) fail('Moroccan comparison mismatch for ' + id)
+  const best = await page.locator('#morocco li.is-low span:last-child').first().textContent()
+  if (best !== [...expected].sort()[0]) fail('Wrong lowest error highlighted for ' + id)
+}
+if (!/withheld 3 unsupported directions and 4 that agreed/.test(await page.locator('#results .doc__scorecard').innerText())) {
+  fail('Unexpected error allowance trade-off')
+}
+
 // 2. Claim checker always answers
 const CLAIMS = [
   ['British Columbia fire activity rose in September 2022.', /supported/i],
   ['BC fires went up in Sept 2022', /supported/i],
-  ['Fires in California doubled in June 2025', /not enough evidence/i],
+  ['BC fire activity rose month over month in September 2022', /does not test another comparison period/i],
+  ['BC wildfire counts rose in September 2022', /remove any event count or change magnitude/i],
+  ['Fires in California doubled in June 2025', /remove any event count or change magnitude/i],
   ['California fire activity increased in August 2020.', /sealed/i],
   ['Morocco fires rose in 2024', /Morocco/i],
   ['hello', /couldn't read/i],
@@ -89,6 +111,7 @@ else fail('unknown URL does not show the 404 page')
 
 // 6. Blind Pilot: consent gate, empty required fields, full 8-case run, plain case names, send-your-file notice
 await page.goto(`${BASE}/pilot`, { waitUntil: 'domcontentloaded' })
+await page.selectOption('#pilot-exposure', 'no', { timeout: 20000 })
 await page.waitForSelector('#pilot-role', { timeout: 20000 })
 const beginBtn = page.locator('button', { hasText: /^Begin/ })
 if (await beginBtn.isDisabled()) pass('pilot: Begin is disabled before consent and fields')
@@ -148,6 +171,16 @@ for (const name of ['iPhone SE', 'iPhone 13', 'Pixel 7']) {
   for (const r of MOBILE_ROUTES) {
     await mp.goto(BASE + r, { waitUntil: 'domcontentloaded' })
     await mp.waitForTimeout(2500)
+    if (r === '/mission?view=results&mode=expert') {
+      const svg = mp.locator('.ms__rcsvg')
+      await svg.waitFor({ timeout: 20000 })
+      const size = await svg.evaluate(el => {
+        const label = el.querySelector('text')
+        const matrix = label.getScreenCTM()
+        return parseFloat(getComputedStyle(label).fontSize) * Math.hypot(matrix.a, matrix.b)
+      })
+      if (size < 12) fail(name + ': risk chart labels are only ' + size.toFixed(1) + 'px')
+    }
     // Also measure the fixed app frame: being position:fixed, it can be too wide without widening the page.
     const { sw, iw } = await mp.evaluate(() => ({ sw: Math.max(document.documentElement.scrollWidth, ...[...document.querySelectorAll('.hud, .hud__stage, .doc')].map((e) => Math.round(e.getBoundingClientRect().width))), iw: window.innerWidth }))
     const W = dev.viewport.width

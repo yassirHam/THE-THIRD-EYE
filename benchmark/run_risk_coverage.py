@@ -33,18 +33,13 @@ def main() -> int:
     residual_model = json.loads((bench_dir / "residual_model.json").read_text(encoding="utf-8"))
     factor_registry = json.loads((bench_dir / "factor_registry.json").read_text(encoding="utf-8"))
 
-    # Read seasonal per-month factors if already published in sensor_switch_benchmark.json
-    seasonal_map: dict[str, dict[int, float]] | None = None
-    ssb_path = ROOT / "artifact_pipeline" / "build" / "bundle" / "ieee_benchmark" / "sensor_switch_benchmark.json"
-    if ssb_path.exists():
-        ssb = json.loads(ssb_path.read_text(encoding="utf-8"))
-        tmp: dict[str, dict[int, float]] = {}
-        for c in ssb.get("cases", []):
-            sr = c.get("predictions", {}).get("seasonal_ratio")
-            if sr and sr.get("factor_month") is not None:
-                tmp.setdefault(c["region_id"], {})[int(c["month"])] = float(sr["factor_month"])
-        if tmp:
-            seasonal_map = tmp
+    # Use the published training factors directly. A missing month is not a single-factor result.
+    ssb_path = ROOT / "artifact_pipeline/build/bundle/ieee_benchmark/sensor_switch_benchmark.json"
+    ssb = json.loads(ssb_path.read_text(encoding="utf-8"))
+    seasonal_map = {
+        rid: {int(month): float(value) for month, value in spec["factors_by_month"].items()}
+        for rid, spec in ssb["seasonal_ratio_factors_by_region"].items()
+    }
 
     result = compute_risk_coverage_audit(
         cases,
@@ -111,7 +106,7 @@ def main() -> int:
 
     print("=== Risk-Coverage Frontier (72 Open Paired-Eligible Months) ===")
     print("Zero-error max claims:", result["zero_error_max_claims"])
-    print("AURC (10..48 claims): ", result["aurc_10_to_48_claims"])
+    print("AURC (10..44 claims): ", result["aurc_10_to_44_claims"])
     print(result["honest_finding"])
     return 0
 

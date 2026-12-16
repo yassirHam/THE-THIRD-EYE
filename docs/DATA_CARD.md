@@ -17,7 +17,9 @@
 | **Aqua Fire Daily** | `MODIS/061/MYD14A1` | Aqua MODIS | 1 km Sinusoidal Grid | 2002-07-04 (first data day) to present | NASA LP DAAC / Google Earth Engine |
 | **VIIRS Fire Daily** | `NASA/VIIRS/002/VNP14A1` | Suomi NPP VIIRS | 1 km Sinusoidal Grid (from 750m) | 2012-01-19 (first data day) to 2026-11-02 (closed) | NASA LP DAAC / Google Earth Engine |
 | **Administrative Units** | `FAO/GAUL/2015/level1` | Global Administrative Unit Layers | Polygons | 2015 | FAO / Google Earth Engine |
-| **Auxiliary Hotspots** | FIRMS Country Summaries (CSV) | MODIS & VIIRS 375m | Point vector | 2002–2025 | NASA FIRMS (Separate view only; never enters D/O) |
+| **Auxiliary Hotspots** | FIRMS Country Summaries (CSV) | MODIS and separate VIIRS 375 m hotspots | Point vector | 2002–2025 | NASA FIRMS (Separate view only; never enters D/O) |
+
+The [NASA VNP14A1.002 product description](https://data.nasa.gov/dataset/viirs-npp-thermal-anomalies-and-fire-daily-l3-global-1km-sin-grid-v002-af393) distinguishes the 750 m observations from the daily 1 km grid. Both experimental products use the 1 km grid. The globe illustrates nominal sensor footprints, enlarged for visibility. The separate 375 m detections never enter this comparison.
 
 ---
 

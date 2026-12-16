@@ -1,3 +1,4 @@
+import { coverageSummary, dateReplay } from './benchmarkLoader'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { markScienceBriefingSeen, wantsScienceBriefing } from '../lib/firstVisit'
@@ -8,6 +9,7 @@ import SpotlightTour, { type TourStep } from '../components/SpotlightTour'
 import AreaMap from '../lab/AreaMap'
 import GuidedFireCases from './GuidedFireCases'
 import RiskCoverageCard from './RiskCoverageCard'
+import EnvironmentalComparison from './EnvironmentalComparison'
 import type { AreaView } from '../lab/model'
 import {
   evaluateBriefingClaim,
@@ -102,19 +104,17 @@ function buildBriefingPair(c: BenchmarkCase): {
   const proposed = `${c.region_name} fire activity ${rawVerb} in ${c.period_label}.`
 
   if (!c.paired_comparison_eligible) {
-    const share = md?.view_2_matched_dates_fixed_aqua.share_of_total_gap_percent
     return {
       proposed,
       proposedSupported: false,
-      defensible: `The ${c.period_label} ${c.region_name} records cover different days (Aqua ${c.coverage_check.aqua_days_with_file}/${c.coverage_check.days_in_period} days vs. VIIRS ${c.coverage_check.viirs_days_with_file}/${c.coverage_check.days_in_period} days), so this comparison does not support reporting a ${raw.label === 'decrease' ? 'decrease' : 'directional change'} in fire activity.`,
+      defensible: `Coverage is incomplete for ${c.region_name} in ${c.period_label}. ${coverageSummary(c)} We cannot report a direction.`,
       evidenceLines: [
-        `Case: ${c.case_id} (${c.region_name}, ${c.period_label}) vs. ${c.baseline_label}`,
-        `File counts: Aqua ${c.coverage_check.aqua_days_with_file}/${c.coverage_check.days_in_period} days · VIIRS ${c.coverage_check.viirs_days_with_file}/${c.coverage_check.days_in_period} days`,
-        ...(share !== null && share !== undefined
-          ? [`Matched-date replay (fixed Aqua on shared ${md?.shared_dates_count} UTC dates): ${fmtRate(md?.view_1_available_days.aqua_rate)} → ${fmtRate(md?.view_2_matched_dates_fixed_aqua.aqua_matched_rate)} (${share}% of raw gap from missing dates alone)`]
-          : []),
-        `Missing VIIRS UTC dates: ${md?.missing_viirs_dates.join(', ') || 'see coverage ledger'}`,
-      ],
+        `Case: ${c.case_id} vs. ${c.baseline_label}`,
+        coverageSummary(c),
+        dateReplay(c),
+        `Missing Aqua UTC dates: ${md?.missing_aqua_dates.join(', ') || 'none listed'}`,
+        `Missing VIIRS UTC dates: ${md?.missing_viirs_dates.join(', ') || 'none listed'}`,
+      ].filter(Boolean),
     }
   }
 
@@ -136,7 +136,7 @@ function buildBriefingPair(c: BenchmarkCase): {
   return {
     proposed,
     proposedSupported: supported,
-    defensible: `${c.region_name} fire activity ${aiVerb} in ${c.period_label} relative to the ${c.baseline_label} across complete ${c.coverage_check.viirs_days_with_file}/${c.coverage_check.days_in_period}-day observations (Residual AI estimate ${fmtSigned(ai.effect)} per 1,000 usable cell-days; consistent with same-sensor Aqua check ${fmtSigned(c.reference_aqua_to_aqua.effect)}).`,
+    defensible: `${c.region_name} estimated fire detection rate ${aiVerb} in ${c.period_label} relative to the ${c.baseline_label} across complete ${c.coverage_check.viirs_days_with_file}/${c.coverage_check.days_in_period}-day observations (Residual AI estimate ${fmtSigned(ai.effect)} per 1,000 usable cell-days; consistent with same-sensor Aqua check ${fmtSigned(c.reference_aqua_to_aqua.effect)}).`,
     evidenceLines: [
       `Case: ${c.case_id} (${c.region_name}, ${c.period_label}) vs. ${c.baseline_label}`,
       `Complete coverage: ${c.coverage_check.viirs_days_with_file}/${c.coverage_check.days_in_period} days (Aqua & VIIRS)`,
@@ -168,35 +168,15 @@ function buildCaseSynthesis(
   const stg = c.predictions.stage_a_point
   const ref = c.reference_aqua_to_aqua
   const gate = (c.practical_margin_tau + (ai.sigma_hat ?? 0)).toFixed(4)
-  const share = c.matched_date_diagnostic?.view_2_matched_dates_fixed_aqua.share_of_total_gap_percent
-
-  // 1. Missing-days case (e.g. CA Jul 2024, BC Jul 2022)
   if (!c.paired_comparison_eligible) {
-    if (judgeCall === 'insufficient_evidence') {
-      return {
-        tone: 'ok',
-        badge: 'Defensible universe · You caught the gap',
-        headline: 'Good call: you held back instead of publishing from missing days.',
-        body: `You chose "Not enough proof." VIIRS only captured ${c.coverage_check.viirs_days_with_file} of ${c.coverage_check.days_in_period} days (Aqua had ${c.coverage_check.aqua_days_with_file}).${share !== null && share !== undefined ? ` Replaying Aqua on the exact same dates shows ${share}% of the apparent gap came purely from missing dates.` : ''}`,
-        consequence: 'In your briefing, nobody acts on an archive gap. Click Next to see the exact same-date replay.',
-      }
-    }
-    if (judgeCall === 'increase' || judgeCall === 'decrease') {
-      const picked = CALL_SHORT[judgeCall]
-      return {
-        tone: 'parallel',
-        badge: 'Parallel universe · What if you published that?',
-        headline: `You published "${picked}" — on a month with ${c.coverage_check.days_in_period - c.coverage_check.viirs_days_with_file} missing VIIRS days.`,
-        body: `In this parallel universe, your briefing tells readers fire ${judgeCall === 'increase' ? 'rose' : 'fell'} using only ${c.coverage_check.viirs_days_with_file}/${c.coverage_check.days_in_period} VIIRS days against ${c.coverage_check.aqua_days_with_file}/${c.coverage_check.days_in_period} Aqua days.${share !== null && share !== undefined ? ` ${share}% of the apparent drop was missing calendar dates alone — not fire disappearing.` : ''}`,
-        consequence: 'Your headline depends on which days the satellite missed. Try clicking "Not enough proof" to return to the defensible universe.',
-        recommendedCall: 'insufficient_evidence',
-      }
-    }
+    const held = judgeCall === 'insufficient_evidence'
     return {
-      tone: 'warn',
-      badge: 'Archive coverage check',
-      headline: 'Missing VIIRS days broke the month before calibration could act.',
-      body: `VIIRS recorded only ${c.coverage_check.viirs_days_with_file} of ${c.coverage_check.days_in_period} days (Aqua had ${c.coverage_check.aqua_days_with_file}). Pick one of the 3 calls above to test what happens if you publish vs. hold back.`,
+      tone: held ? 'ok' : judgeCall ? 'parallel' : 'warn',
+      badge: 'Coverage check',
+      headline: held ? 'You withheld the claim because coverage was incomplete.' : 'Coverage cannot support a direction.',
+      body: `${coverageSummary(c)} ${dateReplay(c)}`,
+      consequence: 'A comparison requires daily files from both sensors and complete processing across the study area.',
+      recommendedCall: 'insufficient_evidence',
     }
   }
 
@@ -273,7 +253,7 @@ function buildCaseSynthesis(
   if (judgeCall === 'insufficient_evidence') {
     return {
       tone: 'warn',
-      badge: 'Cautious universe · Safe, but missed a real trend',
+      badge: 'Cautious universe · Safe, but missed an Aqua change',
       headline: `You held back ("Not enough proof") — safe from errors, though this real ${ref.label} was publishable.`,
       body: `Holding back never publishes a false claim. Still, here Residual AI (${fmtSigned(ai.effect)}) cleared the ±${gate} gate and matched same-sensor MODIS Aqua (${fmtSigned(ref.effect)}).`,
       consequence: `Try clicking "${CALL_SHORT[expectedCall]}" above to see the publishable briefing sentence.`,
@@ -420,7 +400,7 @@ export default function Mission() {
       if (loaded) {
         const req = params.get('case')
         // Suggested opening case: British Columbia, September 2022. Raw VIIRS calls it flat, while Aqua and
-        // Residual AI both see a real rise, so raw alone would have missed it. ?case= links are respected.
+        // Residual AI both see a rise in Aqua detections, so raw alone would have missed it. ?case= links are respected.
         const defaultOpening = 'GAUL-826:2022-09'
         const startId = req && loaded.cases.some((c) => c.case_id === req)
           ? req
@@ -624,16 +604,16 @@ export default function Mission() {
     {
       id: bench.featured_demo_case_id,
       num: 'Case 2 · Supported',
-      title: 'A real rise',
+      title: 'A rise in Aqua detections',
       sub: 'British Columbia · Sep 2022',
-      lesson: 'Real rise survives the satellite switch',
+      lesson: 'Aqua rise survives the satellite switch',
     },
     {
       id: bench.featured_failure_case_id,
       num: 'Case 3 · Honest limit',
       title: 'A simple fix fails',
       sub: 'British Columbia · Nov 2022',
-      lesson: 'Single-factor flips; error gate holds back',
+      lesson: 'Single factor reverses. AI stays inside ±0.01.',
     },
   ] : []
 
@@ -698,7 +678,7 @@ export default function Mission() {
         id: 'expert-cases',
         selector: '[data-tour="expert-cases"]',
         title: 'Pick a real NASA audit case',
-        body: 'Select a featured case on this left rail — missing days trap, publishable real rise, or honest model failure — or click "Browse all 120 months & claim check".',
+        body: 'Select a featured case on this left rail — missing days trap, publishable rise in Aqua detections, or honest model failure — or click "Browse all 120 months & claim check".',
       },
       {
         id: 'expert-stepper',
@@ -934,14 +914,14 @@ export default function Mission() {
                       </select>
 
                       <h3 className="ms__drawer-title" style={{ marginTop: 12 }}>Test a briefing sentence</h3>
-                      <p className="ms__note">Deterministic parser: names California or British Columbia, a month, and a year. No LLM decides admissibility.</p>
+                      <p className="ms__note">Name California or British Columbia, a month and a year. We check whether the satellite fire detection rate rose or fell against the same calendar month in the 2016–2018 Aqua baseline. This cannot verify wildfire counts or month-to-month changes.</p>
                       <form className="ms__claimform" onSubmit={(e) => { e.preventDefault(); handleCheckClaim() }}>
                         <label className="sr-only" htmlFor="claim-input">Seasonal briefing claim</label>
                         <input
                           id="claim-input"
                           type="text"
                           value={claimInput}
-                          onChange={(e) => setClaimInput(e.target.value)}
+                          onChange={(e) => { setClaimInput(e.target.value); setClaimResult(null) }}
                           placeholder="e.g. British Columbia fire activity rose in September 2022"
                         />
                         <button type="submit" className="chip">Check</button>
@@ -981,7 +961,7 @@ export default function Mission() {
                   <span className={activeCase.paired_comparison_eligible ? 'is-ok' : 'is-warn'}>
                     {activeCase.paired_comparison_eligible
                       ? `all ${activeCase.coverage_check.days_in_period} days recorded`
-                      : `only ${activeCase.coverage_check.viirs_days_with_file} of ${activeCase.coverage_check.days_in_period} days recorded by VIIRS`}
+                      : coverageSummary(activeCase)}
                   </span>
                 </p>
 
@@ -1190,13 +1170,8 @@ export default function Mission() {
                             {md && !activeCase.paired_comparison_eligible && (
                               <div className="ms__banner ms__banner--warn" role="status">
                                 <div>
-                                  <strong>The missing days explain most of the drop</strong>
-                                  <p style={{ margin: '4px 0 0' }}>
-                                    On the {md.shared_dates_count} days both satellites recorded, the old satellite alone drops from{' '}
-                                    <strong>{fmtRate(md.view_1_available_days.aqua_rate)}</strong> to{' '}
-                                    <strong>{fmtRate(md.view_2_matched_dates_fixed_aqua.aqua_matched_rate)}</strong>. So{' '}
-                                    <strong>{md.view_2_matched_dates_fixed_aqua.share_of_total_gap_percent}% of the gap comes from which days are missing</strong>, not from fire or from the satellite switch.
-                                  </p>
+                                  <strong>Incomplete coverage</strong>
+                                  <p style={{ margin: '4px 0 0' }}>{coverageSummary(activeCase)} {dateReplay(activeCase)}</p>
                                 </div>
                               </div>
                             )}
@@ -1214,7 +1189,7 @@ export default function Mission() {
                                 <p>
                                   {activeCase.predictions.residual_ai.label === 'insufficient_evidence'
                                     ? !activeCase.paired_comparison_eligible
-                                      ? 'Stays silent: too many satellite days are missing to publish a trend.'
+                                      ? coverageSummary(activeCase)
                                       : `Stays silent: the adjusted change (${fmtSigned(activeCase.predictions.residual_ai.effect)}) is too small to tell apart from calibration error.`
                                     : `Adjusted change ${fmtSigned(activeCase.predictions.residual_ai.effect)}, large enough to survive the satellite switch.`}
                                 </p>
@@ -1326,7 +1301,7 @@ export default function Mission() {
                           aria-pressed={deepTab === 'matched'}
                           onClick={() => setDeepTab(deepTab === 'matched' ? 'none' : 'matched')}
                         >
-                          Which missing days caused it
+                          Check dates and coverage
                         </button>
                       )}
                       <button
@@ -1362,7 +1337,7 @@ export default function Mission() {
                       return (
                         <div className="ms__deep-body">
                           <p className="ms__deep-lead">
-                            <strong>What this 3-view check separates:</strong> how much of the apparent VIIRS−Aqua gap comes from missing calendar dates versus the physical sensor change on the exact same days.
+                            <strong>What this 3-view check separates:</strong> the effect of matching dates on each record and the remaining difference on shared dates. Different usable pixels can still affect that difference.
                           </p>
                           <div className="ms__verdicts">
                             <div className="ms__vbox">
@@ -1375,19 +1350,23 @@ export default function Mission() {
                             </div>
                             <div className="ms__vbox ms__vbox--ai">
                               <span className="ms__vlabel">View 2 · Same {md.shared_dates_count} dates (fixed Aqua)</span>
-                              <strong>{md.view_2_matched_dates_fixed_aqua.share_of_total_gap_percent ?? '—'}% is missing dates</strong>
+                              <strong>{dateReplay(activeCase) || 'Both calendars cover the full month.'}</strong>
                               <p>
-                                Restricting Aqua to VIIRS’s {md.shared_dates_count} dates drops Aqua from {fmtRate(md.view_1_available_days.aqua_rate)} to <b>{fmtRate(md.view_2_matched_dates_fixed_aqua.aqua_matched_rate)}</b> ({fmtSigned(md.view_2_matched_dates_fixed_aqua.date_selection_shift)} shift before switching sensors).
+                                Restricting Aqua to {md.shared_dates_count} shared dates changes the rate from {fmtRate(md.view_1_available_days.aqua_rate)} to <b>{fmtRate(md.view_2_matched_dates_fixed_aqua.aqua_matched_rate)}</b> ({fmtSigned(md.view_2_matched_dates_fixed_aqua.date_selection_shift)} shift before switching sensors).
                               </p>
                             </div>
                             <div className="ms__vbox">
                               <span className="ms__vlabel">View 3 · Same dates &amp; common pixels</span>
-                              <strong>{md.view_3_same_date_sensor_and_common_pixel.share_of_total_gap_percent ?? '—'}% is sensor shift</strong>
+                              <strong>VIIRS minus Aqua on shared dates</strong>
                               <p>
-                                Remaining sensor shift: {fmtSigned(md.view_3_same_date_sensor_and_common_pixel.sensor_shift_on_shared_dates)}. On {md.view_3_same_date_sensor_and_common_pixel.common_pixel_o_total.toLocaleString()} mutually usable cell-days: Aqua {fmtRate(md.view_3_same_date_sensor_and_common_pixel.common_pixel_aqua_rate)} vs VIIRS {fmtRate(md.view_3_same_date_sensor_and_common_pixel.common_pixel_viirs_rate)} (ratio {md.view_3_same_date_sensor_and_common_pixel.common_pixel_ratio_aqua_over_viirs?.toFixed(2) ?? '—'}×).
+                                Shared-date gap before matching pixels: {fmtSigned(md.view_3_same_date_sensor_and_common_pixel.sensor_shift_on_shared_dates)}. On {md.view_3_same_date_sensor_and_common_pixel.common_pixel_o_total.toLocaleString()} mutually usable cell-days: Aqua {fmtRate(md.view_3_same_date_sensor_and_common_pixel.common_pixel_aqua_rate)} vs VIIRS {fmtRate(md.view_3_same_date_sensor_and_common_pixel.common_pixel_viirs_rate)} (ratio {md.view_3_same_date_sensor_and_common_pixel.common_pixel_ratio_aqua_over_viirs?.toFixed(2) ?? '—'}×).
                               </p>
                             </div>
                           </div>
+                          {md.viirs_days_present > md.shared_dates_count && (
+                            <p className="ms__note">Returning from shared dates to all available VIIRS dates adds {fmtSigned(md.view_3_same_date_sensor_and_common_pixel.viirs_calendar_shift)} to the gap.</p>
+                          )}
+                          {md.missing_aqua_dates.length > 0 && <p className="ms__note">Missing Aqua UTC dates: {md.missing_aqua_dates.join(', ')}.</p>}
                           {md.missing_viirs_dates.length > 0 && (
                             <p className="ms__note">
                               Missing VIIRS UTC dates ({md.missing_viirs_dates.length}): {md.missing_viirs_dates.join(', ')}.
@@ -1508,7 +1487,7 @@ export default function Mission() {
                   </div>
                   <div className="ms__stat">
                     <span className="ms__statlabel">What staying silent costs</span>
-                    <strong>{primaryConf.abstentions_on_decisive_ref} real trends withheld</strong>
+                    <strong>{primaryConf.abstentions_on_decisive_ref} Aqua changes withheld</strong>
                     <p>The other {primaryConf.abstentions_on_within_margin_ref} withheld months really were flat (within ±0.01).</p>
                   </div>
                   <div className="ms__stat">
@@ -1583,7 +1562,7 @@ export default function Mission() {
                 <section className="ms__card">
                   <h2 className="ms__title">2. Missing-day stress test: why calibration alone is not enough</h2>
                   <p className="ms__sub">
-                    In California July 2024 (20/31 VIIRS days), missing dates alone caused <strong>{bench.matched_date_experiment.featured_diagnostic.view_2_matched_dates_fixed_aqua.share_of_total_gap_percent}%</strong> of the apparent drop before any sensor switch. Applying frozen missing-day masks across all 72 complete months shows how often unguarded methods flip direction.
+                    In California July 2024 (20/31 VIIRS days), matching dates on Aqua accounts for <strong>{bench.matched_date_experiment.featured_diagnostic.view_2_matched_dates_fixed_aqua.share_of_total_gap_percent}%</strong> of the apparent drop before any sensor switch. Applying frozen missing-day masks across all 72 complete months shows how often unguarded methods flip direction.
                   </p>
                   <div className="ms__tablewrap" tabIndex={0} role="region" aria-label="Table (scrolls sideways on small screens)">
                     <table className="ms__table">
@@ -1746,6 +1725,8 @@ export default function Mission() {
                 )}
               </section>
 
+              <EnvironmentalComparison />
+
               <RiskCoverageCard
                 rc={riskCov}
                 eq={eqRepair}
@@ -1807,9 +1788,9 @@ export default function Mission() {
                             <td className={c.flags.ai_wrong_direction ? 'is-bad' : ''}>{LABEL_PLAIN[c.predictions.residual_ai.label]}</td>
                             <td>
                               {c.case_id === bench.featured_failure_case_id
-                                ? 'Stage A reversed; AI point error caught by gate'
+                                ? 'Stage A reversed direction. AI withheld.'
                                 : c.flags.simple_correction_beat_ai
-                                  ? 'AI withheld a real trend (coverage cost)'
+                                  ? 'AI withheld an Aqua change (coverage cost)'
                                   : c.flags.stage_a_wrong_direction
                                     ? 'Stage A unsupported/wrong'
                                     : 'Raw handover mismatch'}

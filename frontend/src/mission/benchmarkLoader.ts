@@ -131,6 +131,7 @@ export interface MatchedDateDiagnostic {
     share_of_total_gap_percent: number | null
   }
   view_3_same_date_sensor_and_common_pixel: {
+    viirs_calendar_shift: number | null
     viirs_matched_rate: number | null
     sensor_shift_on_shared_dates: number | null
     share_of_total_gap_percent: number | null
@@ -450,6 +451,19 @@ const INCREASE_RE = /\b(increas\w*|higher|rose|risen|rise[sn]?|up|went\s+up|surg
 const DECREASE_RE = /\b(decreas\w*|lower|fell|fallen|falls?|down|went\s+down|drop\w*|declin\w*|shrank|halv\w*|less\s+fires?|fewer\s+fires?|reduc\w*|baiss\w*|diminu\w*|recul\w*|moins\s+de\s+feux)\b/i
 const FLAT_RE = /\b(unchanged|no\s+change|flat|stable|steady|similar|same|stayed\s+flat|inchang\w*)\b/i
 
+// Strip only a named, supported comparator before collecting years and directions.
+// Otherwise "same" reads as a flat trend and 2016–2018 as extra target years.
+const AQUA_BASELINE_RE = /\b(?:compared? (?:to|with|against)|relative to|versus|vs\.?|against|than|from) (?:the )?(?:same (?:calendar )?month (?:in|of|during|from) (?:the )?)?(?:2016 *- *2018 (?:modis )?aqua (?:([a-z]+) )?baseline|(?:modis )?aqua baseline (?:for |from |of )?2016 *- *2018)(?: for the same (?:calendar )?month)?\b/i
+
+// These predicates describe comparisons the benchmark does not make.
+const ALTERNATE_BASELINE_RE = /\b(?:month[-\s]+(?:over|on|to)[-\s]+month|year[-\s]+(?:over|on|to)[-\s]+year|m\/?o\/?m|y\/?o\/?y|(?:previous|prior|preceding|last|earlier|before)\s+(?:month|year|season)|(?:same|equivalent)\s+(?:month|period)\s+last\s+year|compared?\s+(?:to|with|against)|relative\s+to|versus|vs|par\s+rapport\s+a|comparee?\s+a|d['\u2019]un\s+mois\s+a\s+l['\u2019]autre|(?:mois|annee|saison)\s+(?:precedent\w*|derni(?:er|ere)))\b/i
+const RELATIVE_PERIOD_RE = /\b(?:(?:month|year|season) (?:ago|earlier|before|prior)|mois sur mois|en glissement (?:mensuel|annuel))\b/i
+const EVENT_COUNT_RE = /\b(?:counts?|totals?|tall(?:y|ies)|numbers?|incidents?|occurrences?|ignitions?|events?|nombre|departs? de feu|(?:more|fewer|less|additional|new) (?:wildfires|fires|hotspots|detections)|(?:plus|moins) d(?:e |')(?:feux|incendies))\b/i
+const NUMERIC_COUNT_RE = /\b(?:to|from|at|reached) \d+|\b\d+ (?:wildfires?|fires?|hotspots?|detections?)\b/i
+const NUMERIC_DATE_RE = /\b(?:20\d{2}[-/.](0?[1-9]|1[0-2])|(0?[1-9]|1[0-2])[-/.]20\d{2})\b/g
+const MAGNITUDE_RE = /(?:\b(?:doubl\w*|tripl\w*|quadrupl\w*|halv\w*|twice|moitie|twofold|threefold|pourcent)\b|\b\d+(?:[.,]\d+)?\s*(?:%|(?:percent(?:age)?|pour\s+cent|times|x|fois)\b)|\b(?:by|de)\s+\d+(?:[.,]\d+)?\b)/i
+const SUBREGION_RE = /\b(?:(?:northern|southern|eastern|western|central|coastal)\s+(?:california|british\s+columbia)|(?:california|californie|british\s+columbia|colombie[-\s]britannique)\s+(?:county|comte|coast)|county|city|comte)/i
+
 /** Other places people commonly ask about. Verdicts are only issued for the two evaluated regions. */
 const OTHER_PLACES: Array<[RegExp, string]> = [
   [/\b(morocco|maroc|casablanca|tetouan|rabat|marrakech|tangier|tanger|fes|agadir)\b/i,
@@ -462,29 +476,28 @@ const OTHER_PLACES: Array<[RegExp, string]> = [
 
 /** Deterministic parser for seasonal briefing sentences (no LLM decides scientific admissibility). Always returns a message. */
 export function evaluateBriefingClaim(text: string, benchmark: SensorSwitchBenchmark): ClaimParseResult {
-  const clean = text.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  const normalized = text.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u2010-\u2015\u2212]/g, '-').replace(/’/g, "'").replace(/\s+/g, ' ')
+  const baselineMonth = normalized.match(AQUA_BASELINE_RE)?.[1]
+  const clean = normalized.replace(AQUA_BASELINE_RE, ' ')
   if (!clean) {
     return { status: 'unreadable', message: `Type a sentence to check. ${CLAIM_TEMPLATE}` }
   }
 
   // Detect region
-  let regionId: string | null = null
-  if (/\bcalifornia\b|\bcalifornie\b|\bca\b|3218/i.test(clean)) regionId = 'GAUL-3218'
-  else if (/\bbritish\s+columbia\b|\bcolombie[-\s]britannique\b|\bb\.?c\.?\b|826/i.test(clean)) regionId = 'GAUL-826'
+  const ca = /\b(?:california|californie|ca|GAUL-3218)\b/i.test(clean)
+  const bc = /\b(?:british\s+columbia|colombie[-\s]britannique|b\.?c\.?|GAUL-826)\b/i.test(clean)
+  const regionId = ca ? 'GAUL-3218' : bc ? 'GAUL-826' : null
 
   // Detect year and month (accepts "September 2022", "Sept 2022", "2022-09", "09/2022", "9/2022")
   const years = Array.from(clean.matchAll(/\b(20\d{2})\b/g)).map((m) => Number(m[1]))
-  let month: number | null = null
-  for (const [re, m] of MONTH_PATTERNS) {
-    if (re.test(clean)) { month = m; break }
+  const months = new Set(MONTH_PATTERNS.filter(([re]) => re.test(clean)).map(([, m]) => m))
+  for (const match of clean.matchAll(NUMERIC_DATE_RE)) {
+    months.add(Number(match[1] ?? match[2]))
   }
-  if (!month) {
-    const iso = clean.match(/\b20\d{2}[-/.](0?[1-9]|1[0-2])\b/)
-    const slash = clean.match(/\b(0?[1-9]|1[0-2])[-/.]20\d{2}\b/)
-    if (iso) month = Number(iso[1])
-    else if (slash) month = Number(slash[1])
-  }
-  const hasDirection = INCREASE_RE.test(clean) || DECREASE_RE.test(clean) || FLAT_RE.test(clean)
+  const [month] = months
+  const directions = [INCREASE_RE, DECREASE_RE, FLAT_RE].filter(re => re.test(clean))
+  const hasDirection = directions.length > 0
 
   if (!regionId) {
     for (const [re, msg] of OTHER_PLACES) {
@@ -506,6 +519,26 @@ export function evaluateBriefingClaim(text: string, benchmark: SensorSwitchBench
       message: '2020–2021 is the sealed holdout. Its monthly verdicts are not shown, so they cannot leak into model choices. Pick a month in 2022–2025 (open) or 2019 (development).',
     }
   }
+  if (/\b(?:morocco|maroc|australia|australie|oregon|arizona|nevada|alberta|texas|florida)\b/i.test(clean)) {
+    return { status: 'out_of_scope', message: 'Check one evaluated region at a time. Other locations require separate calibration.' }
+  }
+  if ((ca && bc) || new Set(years).size > 1 || months.size > 1) {
+    return { status: 'unreadable', message: `Check one region and one month at a time. ${CLAIM_TEMPLATE}` }
+  }
+  if (/\b(?:burnt|burned|acres?|hectares?|severity|intensity|fatalities|emissions|temperature|rainfall|deaths|evacuations|superficie|brulee?|gravite)\b/i.test(clean)) {
+    return { status: 'out_of_scope', message: 'This check covers the direction of satellite fire detection rates only. It cannot assess area burned, severity or other outcomes.' }
+  }
+  const wrongMonth = baselineMonth && !MONTH_PATTERNS.some(([re, m]) => m === month && re.test(baselineMonth))
+  if (wrongMonth || ALTERNATE_BASELINE_RE.test(clean) || RELATIVE_PERIOD_RE.test(clean)) {
+    return { status: 'out_of_scope', message: 'This check compares each month with the same calendar month in the 2016–2018 Aqua baseline. It does not test another comparison period.' }
+  }
+  const withoutDates = clean.replace(NUMERIC_DATE_RE, ' ').replace(/\b(?:20\d{2}|GAUL-(?:826|3218))\b/gi, ' ')
+  if (EVENT_COUNT_RE.test(clean) || NUMERIC_COUNT_RE.test(withoutDates) || MAGNITUDE_RE.test(clean)) {
+    return { status: 'out_of_scope', message: 'This check tests direction of the satellite detection rate only. Remove any event count or change magnitude before checking the direction.' }
+  }
+  if (SUBREGION_RE.test(clean)) {
+    return { status: 'out_of_scope', message: 'This check covers California and British Columbia at the region level. It cannot assess a city, county or other subregion.' }
+  }
   const targetYear = years.find((y) => [2019, 2022, 2023, 2024, 2025].includes(y))
   if (!targetYear) {
     return {
@@ -520,6 +553,14 @@ export function evaluateBriefingClaim(text: string, benchmark: SensorSwitchBench
       status: 'needs_period',
       message: `Found ${regionName} (${targetYear}), but no month. Verdicts are monthly: add a month such as July or 07/${targetYear}.`,
     }
+  }
+
+  const negated = /\b(?:not|never|neither|without|no(?!\s+change\b)|pas|aucune?|jamais|sans)\b|n['’]t\b/i.test(clean)
+  if (!/\b(?:fires?|wildfires?|hotspots?|detections?|feux|feu|incendies?)\b/i.test(clean)) {
+    return { status: 'unreadable', message: `Specify a fire detection trend. ${CLAIM_TEMPLATE}` }
+  }
+  if (directions.length !== 1 || negated) {
+    return { status: 'unreadable', message: `State one direction directly (rise, fall or no change). ${CLAIM_TEMPLATE}` }
   }
 
   const caseId = `${regionId}:${targetYear}-${String(month).padStart(2, '0')}`
@@ -541,7 +582,7 @@ export function evaluateBriefingClaim(text: string, benchmark: SensorSwitchBench
   let message = ''
   if (!found.paired_comparison_eligible) {
     verdictOnClaim = 'insufficient_evidence'
-    message = `${where}: not enough evidence. VIIRS has files for only ${found.coverage_check.viirs_days_with_file} of ${found.coverage_check.days_in_period} days, so no trend is published for this month.`
+    message = `${where}: not enough evidence. ${coverageSummary(found)} No trend is published for this month.`
   } else if (ai.is_abstention || ai.label === 'insufficient_evidence') {
     verdictOnClaim = 'insufficient_evidence'
     message = `${where}: not enough evidence. The adjusted change stays inside the uncertainty gate, so The Third Eye stays silent. Do not publish ${claimed ? claimWord : 'a trend'} for this month.`
@@ -550,13 +591,12 @@ export function evaluateBriefingClaim(text: string, benchmark: SensorSwitchBench
     message = `${where}: your sentence says no change, but the evidence supports ${ai.label === 'increase' ? 'a rise' : 'a drop'} that survives the satellite switch.`
   } else if (claimed && claimed === ai.label) {
     verdictOnClaim = 'supported'
-    message = `${where}: supported. ${claimed === 'increase' ? 'The rise' : 'The drop'} survives the satellite switch and clears the uncertainty gate.${/doubl|tripl|halv/i.test(clean) ? ' The direction is supported; the size ("doubled", "halved") is not checked.' : ''}`
+    message = `${where}: supported for the direction of the satellite detection rate relative to the 2016–2018 Aqua baseline. The check does not verify individual fires or the size of a change.`
   } else if (claimed && claimed !== ai.label) {
     verdictOnClaim = 'contradicted'
     message = `${where}: contradicted. Your sentence claims ${claimWord}, but the evidence supports ${ai.label === 'increase' ? 'a rise' : 'a drop'} (raw VIIRS alone says ${found.predictions.raw_handover.label.replace(/_/g, ' ')}).`
   } else {
-    verdictOnClaim = 'supported'
-    message = `${where}: your sentence names no direction. The evidence supports ${ai.label === 'increase' ? 'a rise' : 'a drop'} that survives the satellite switch.`
+    return { status: 'unreadable', message: CLAIM_TEMPLATE }
   }
 
   return { status: 'matched', message, matchedCase: found, claimedDirection: claimed, verdictOnClaim }
@@ -572,7 +612,7 @@ export interface RiskCoveragePoint {
   incorrect_or_unsupported: number
   withheld_decisive: number
   withheld_margin: number
-  selective_risk: number
+  selective_risk: number | null
   selective_accuracy: number | null
   mae_on_issued: number | null
   mae_all: number | null
@@ -587,7 +627,7 @@ export interface RiskCoverageArtifact {
   sealed_2020_2021_touched: boolean
   method_labels: Record<string, string>
   zero_error_max_claims: Record<string, number>
-  aurc_10_to_48_claims: Record<string, number | null>
+  aurc_10_to_44_claims: Record<string, number | null>
   frontiers: Record<string, RiskCoveragePoint[]>
   honest_finding: string
   frozen_sealed_2020_2021_citation?: {
@@ -694,7 +734,8 @@ export async function loadRiskCoverage(base = '/artifacts/'): Promise<RiskCovera
   try {
     const res = await fetch(`${base}ieee_benchmark/risk_coverage_results.json`)
     if (!res.ok) return null
-    return (await res.json()) as RiskCoverageArtifact
+    const audit = await res.json() as RiskCoverageArtifact
+    return audit.schema_version === 'tte-risk-coverage-v2' && audit.aurc_10_to_44_claims ? audit : null
   } catch {
     return null
   }
@@ -708,4 +749,32 @@ export async function loadEqualBudgetRepair(base = '/artifacts/'): Promise<Equal
   } catch {
     return null
   }
+}
+
+export function coverageSummary(c: BenchmarkCase): string {
+  const v = c.coverage_check
+  const counts = `Aqua ${v.aqua_days_with_file}/${v.days_in_period} days, VIIRS ${v.viirs_days_with_file}/${v.days_in_period} days.`
+  return v.ineligible_reasons.includes('low_processed_coverage')
+    ? counts + ' Part of the study area was not processed.'
+    : counts
+}
+
+export function dateReplay(c: BenchmarkCase): string {
+  const m = c.matched_date_diagnostic
+  if (!m || m.shared_dates_count === m.days_in_month) return ''
+  const a = m.view_1_available_days
+  const b = m.view_2_matched_dates_fixed_aqua
+  const v = m.view_3_same_date_sensor_and_common_pixel
+  const rate = (n: number | null) => n == null ? 'unavailable' : n.toFixed(4)
+  const both = `On ${m.shared_dates_count} shared UTC dates, Aqua records ${rate(b.aqua_matched_rate)} and VIIRS ${rate(v.viirs_matched_rate)}.`
+  if (m.missing_aqua_dates.length) {
+    if (m.viirs_days_present === m.shared_dates_count) return both
+    return `${both} VIIRS records ${rate(a.viirs_rate)} on its full available calendar. Matching dates also changes the VIIRS sample.`
+  }
+  const pct = b.share_of_total_gap_percent
+  if (pct == null || pct === 0) return both
+  const result = pct < 0 ? 'The date shift offsets part of the sensor difference.'
+    : pct > 100 ? 'The date shift exceeds the observed gap because the other component offsets it.'
+    : `Date selection accounts for ${pct}% of the observed gap.`
+  return `Matching dates changes Aqua from ${rate(a.aqua_rate)} to ${rate(b.aqua_matched_rate)}. ${result}`
 }

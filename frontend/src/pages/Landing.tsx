@@ -67,7 +67,7 @@ function HeadlineStatus({ className }: { className: string }) {
         ({o.period}) and {s.months} sealed months ({s.period}).
       </p>
       <p>
-        <b>What it costs:</b> we stay silent on {o.withheld} of {o.eligible} open months, including {o.withheldRealTrends} real trends.
+        <b>What it costs:</b> we stay silent on {o.withheld} of {o.eligible} open months, including {o.withheldRealTrends} Aqua reference changes.
       </p>
       <p>
         <b>What we don&apos;t claim:</b> Residual AI is not always the most accurate number. Raw VIIRS has the lowest error in{' '}
@@ -395,7 +395,7 @@ export default function Landing() {
             <section className="chapter chapter--left chapter--eye">
               <p className="chapter__meta">The Third Eye</p>
               <h2 className="chapter__head"><Animated text="We check the switch itself." /></h2>
-              <p className="chapter__body">The Third Eye separates real fire changes from camera changes, skips cloudy sky instead of guessing zero, and tells you honestly when the data cannot prove a trend.</p>
+              <p className="chapter__body">The Third Eye checks how observation dates and sensor changes affect detection rates. It leaves cloudy cells out and flags comparisons with insufficient evidence.</p>
             </section>
 
             <section className="finale" aria-label="Start the story">

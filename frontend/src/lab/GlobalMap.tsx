@@ -14,6 +14,7 @@ import {
   type RegionalTransferReport,
 } from './globalCitiesLoader'
 import './globalMap.css'
+import LocationEvidencePanel from './LocationEvidencePanel'
 
 const CITY_METHOD_LABEL: Record<CityMethodKey, string> = {
   raw_handover: 'Raw VIIRS',
@@ -41,8 +42,8 @@ const STATIC_GLOBAL_PLACES: PlacePreset[] = [
   // Primary evaluated statewide NASA LP DAAC benchmark regions
   { id: 'ca-state', name: 'California (Statewide)', country: 'USA', lat: 37.2, lon: -119.5, zoom: 6, status: 'evaluated', regionId: 'GAUL-3218', note: 'Primary statewide NASA LP DAAC benchmark (473,731 1 km cells).' },
   { id: 'bc-state', name: 'British Columbia (Province)', country: 'Canada', lat: 54.0, lon: -125.0, zoom: 5, status: 'evaluated', regionId: 'GAUL-826', note: 'Primary province-wide NASA LP DAAC benchmark (1,101,703 1 km cells).' },
-  { id: 'bc-kelowna', name: 'Kelowna, BC', country: 'Canada', lat: 49.8880, lon: -119.4960, zoom: 11, status: 'evaluated', regionId: 'GAUL-826', note: 'Inside evaluated British Columbia GAUL-826 footprint.' },
-  { id: 'bc-kamloops', name: 'Kamloops, BC', country: 'Canada', lat: 50.6745, lon: -120.3273, zoom: 11, status: 'evaluated', regionId: 'GAUL-826', note: 'Inside evaluated British Columbia GAUL-826 footprint.' },
+  { id: 'bc-kelowna', name: 'Kelowna, BC (province results only)', country: 'Canada', lat: 49.8880, lon: -119.4960, zoom: 11, status: 'evaluated', regionId: 'GAUL-826', note: 'Inside evaluated British Columbia GAUL-826 footprint.' },
+  { id: 'bc-kamloops', name: 'Kamloops, BC (province results only)', country: 'Canada', lat: 50.6745, lon: -120.3273, zoom: 11, status: 'evaluated', regionId: 'GAUL-826', note: 'Inside evaluated British Columbia GAUL-826 footprint.' },
   // International expansion targets outside the active US+Morocco Colab batch
   { id: 'gr-athens', name: 'Athens / Attica, Greece', country: 'Greece', lat: 37.9838, lon: 23.7275, zoom: 10, status: 'pending_colab', bbox: [22.9, 37.6, 24.1, 38.4], note: 'Eastern Mediterranean wildfire corridor; pending Colab NASA calibration.' },
   { id: 'pt-leiria', name: 'Leiria / Central Portugal', country: 'Portugal', lat: 39.7436, lon: -8.8071, zoom: 9, status: 'pending_colab', bbox: [-9.2, 39.3, -7.8, 40.5], note: 'Iberian pine/eucalyptus belt; pending Colab NASA calibration.' },
@@ -500,6 +501,7 @@ export default function GlobalMap({
   const focusArea = (id: string) => {
     setPendingNotice(null)
     setSelectedCity(null)
+    setSelectedTransfer(null)
     onSelect(id)
     const map = mapRef.current
     const o = outlines.find((x) => x.id === id)
@@ -511,7 +513,9 @@ export default function GlobalMap({
   return (
     <figure className={`gmap ${compact ? 'gmap--compact' : ''}`}>
       <div className="gmap__bar">
-        <div className="gmap__searchwrap">
+        <div className="gmap__searchwrap" onBlur={e => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setSearchOpen(false)
+        }} onKeyDown={e => { if (e.key === 'Escape') setSearchOpen(false) }}>
           <input
             type="search"
             className="gmap__search"
@@ -519,7 +523,7 @@ export default function GlobalMap({
             aria-label="Search city or country to zoom map"
             value={query}
             onFocus={() => setSearchOpen(true)}
-            onBlur={() => window.setTimeout(() => setSearchOpen(false), 180)}
+            onClick={() => setSearchOpen(true)}
             onChange={(e) => { setQuery(e.target.value); setSearchOpen(true) }}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && filteredPlaces.length) { e.preventDefault(); jumpToPlace(filteredPlaces[0]) }
@@ -527,14 +531,14 @@ export default function GlobalMap({
             }}
           />
           {searchOpen && (
-            <ul className="gmap__results" role="listbox" aria-label="Matching locations">
+            <ul className="gmap__results" aria-label="Matching locations">
               {filteredPlaces.map((p) => (
                 <li key={p.id}>
-                  <button type="button" onMouseDown={(e) => { e.preventDefault(); jumpToPlace(p) }}>
+                  <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => jumpToPlace(p)}>
                     <span><strong>{p.name}</strong> <small style={{ opacity: 0.65 }}>· {p.country}</small></span>
                     <span className={`gmap__tag gmap__tag--${p.status === 'evaluated' ? 'eval' : p.status === 'calibrated_local' ? 'city' : p.status === 'raw_only' ? 'raw' : p.status === 'insufficient_overlap' ? 'insuff' : 'pending'}`}>
                       {p.status === 'evaluated'
-                        ? 'Evaluated'
+                        ? 'Regional results'
                         : p.status === 'calibrated_local'
                           ? 'Calibrated locally'
                           : p.status === 'raw_only'
@@ -588,11 +592,12 @@ export default function GlobalMap({
       </div>
 
       {!compact && (
-        <div className="gmap__legend" aria-label="Map region status categories">
-          <span className="gmap__legitem"><i className="gmap__swatch gmap__swatch--eval" /> Evaluated ({outlines.length} benchmark regions + {globalCities?.progress.n_cities_calibrated ?? 41} calibrated cities)</span>
-          <span className="gmap__legitem"><i className="gmap__swatch gmap__swatch--raw" /> Data available, unevaluated / raw only ({globalCities?.progress.n_cities_raw_only ?? 21} cities)</span>
-          <span className="gmap__legitem"><i className="gmap__swatch gmap__swatch--insuff" /> Insufficient overlap (Top End: {transferReport?.eligible_evaluation_months ?? 22} of 48 months eligible, minimum 24)</span>
-        </div>
+        <LocationEvidencePanel
+          selected={selectedCity?.city_id ?? selectedTransfer?.region.id ?? pendingNotice?.id ?? selected}
+          benchmark={bench}
+          cities={globalCities}
+          transfer={transferReport}
+        />
       )}
 
       {!compact && regionEvidenceCard && !selectedCity && !selectedTransfer && !pendingNotice && (

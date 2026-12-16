@@ -338,7 +338,7 @@ export default function ScienceBriefing() {
             <line x1="20" y1="98" x2="620" y2="98" stroke="rgba(229,217,188,0.22)" />
             <line x1="316" y1="12" x2="316" y2="108" stroke="#e5d9bc" strokeDasharray="3 5" opacity="0.65" />
             <text x="24" y="20" fill="#e5a43b" fontSize="12" fontWeight="600" fontFamily="Chakra Petch">MODIS AQUA (1 km · 2002–present)</text>
-            <text x="328" y="20" fill="#8cc9cc" fontSize="12" fontWeight="600" fontFamily="Chakra Petch">VIIRS SNPP (375 m · raw handover)</text>
+            <text x="328" y="20" fill="#8cc9cc" fontSize="12" fontWeight="600" fontFamily="Chakra Petch">VIIRS SNPP (1 km grid · raw handover)</text>
             <path
               className="sfilm__draw sfilm__draw--1"
               d="M24 54 L96 46 L176 58 L248 44 L316 50 L316 82 L392 78 L472 86 L550 74 L616 80"
@@ -421,7 +421,7 @@ export default function ScienceBriefing() {
         <div className="sfilm__stats">
           <div className="sfilm__stat sfilm__stat--ok">
             <strong>38 claims · 0 wrong</strong>
-            <span>72 open months · 34 withheld (10 were real trends)</span>
+            <span>72 open months · 34 withheld (10 were Aqua reference changes)</span>
           </div>
           <div className="sfilm__stat sfilm__stat--ok">
             <strong>25 claims · 0 wrong</strong>

@@ -1139,14 +1139,14 @@
 }
 .ms__rcsvg { width: 100%; height: auto; display: block; font-family: var(--ui); }
 .ms__rclegend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  font-family: var(--sans);
-  font-size: 12.5px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 6px 22px;
+  font: 14px/1.45 var(--sans);
   color: var(--ivory-dim);
 }
-.ms__rclegend span { display: inline-flex; align-items: center; gap: 7px; }
+.ms__rclegend p { grid-column: 1 / -1; margin: 0 0 4px; color: var(--ivory); }
+.ms__rclegend span { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }
 .ms__rclegend i { display: inline-block; width: 14px; height: 3px; flex: none; }
 .ms__rclegend strong { color: var(--ivory); }
 

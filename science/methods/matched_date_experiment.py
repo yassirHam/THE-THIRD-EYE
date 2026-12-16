@@ -23,6 +23,7 @@ Simple seasonal-factor competitor:
 
 from __future__ import annotations
 
+from calendar import monthrange
 from collections import defaultdict
 from datetime import date
 from typing import Any, Mapping, Sequence
@@ -152,6 +153,9 @@ def compute_matched_date_diagnostic(
         if d_obj.year == year and d_obj.month == month:
             mrows.append((d_obj, r))
     mrows.sort(key=lambda item: item[0])
+    if len({day for day, _ in mrows}) != len(mrows):
+        raise ValueError("Duplicate region-day in matched-date input")
+    calendar = {date(year, month, day) for day in range(1, monthrange(year, month)[1] + 1)}
 
     aqua_days = [(d, r) for d, r in mrows if int(r.get("aqua_file_present") or 0) == 1 and r.get("O_aqua") is not None]
     viirs_days = [(d, r) for d, r in mrows if int(r.get("viirs_file_present") or 0) == 1 and r.get("O_viirs") is not None]
@@ -162,8 +166,8 @@ def compute_matched_date_diagnostic(
         and r.get("O_aqua") is not None
         and r.get("O_viirs") is not None
     ]
-    missing_viirs_dates = [d.isoformat() for d, r in mrows if int(r.get("viirs_file_present") or 0) == 0]
-    missing_aqua_dates = [d.isoformat() for d, r in mrows if int(r.get("aqua_file_present") or 0) == 0]
+    missing_viirs_dates = sorted(d.isoformat() for d in calendar.difference(d for d, _ in viirs_days))
+    missing_aqua_dates = sorted(d.isoformat() for d in calendar.difference(d for d, _ in aqua_days))
 
     r_aqua_all = _safe_rate(sum(int(r["D_aqua"]) for _, r in aqua_days), sum(int(r["O_aqua"]) for _, r in aqua_days))
     r_viirs_all = _safe_rate(sum(int(r["D_viirs"]) for _, r in viirs_days), sum(int(r["O_viirs"]) for _, r in viirs_days))
@@ -171,9 +175,11 @@ def compute_matched_date_diagnostic(
     r_viirs_matched = _safe_rate(sum(int(r["D_viirs"]) for _, r in shared_days), sum(int(r["O_viirs"]) for _, r in shared_days))
 
     # Common-pixel verified mask on shared dates (same cell & same UTC date)
-    o_comm = sum(int(r["O_common"]) for _, r in shared_days if r.get("O_common") is not None)
-    da_comm = sum(int(r["D_aqua_common"]) for _, r in shared_days if r.get("D_aqua_common") is not None)
-    dv_comm = sum(int(r["D_viirs_common"]) for _, r in shared_days if r.get("D_viirs_common") is not None)
+    common = [r for _, r in shared_days if all(r.get(key) is not None
+              for key in ("O_common", "D_aqua_common", "D_viirs_common"))]
+    o_comm = sum(int(r["O_common"]) for r in common)
+    da_comm = sum(int(r["D_aqua_common"]) for r in common)
+    dv_comm = sum(int(r["D_viirs_common"]) for r in common)
     r_aqua_common = _safe_rate(da_comm, o_comm)
     r_viirs_common = _safe_rate(dv_comm, o_comm)
 
@@ -192,7 +198,7 @@ def compute_matched_date_diagnostic(
     return {
         "case_id": f"GAUL-{adm1_code}:{year}-{month:02d}",
         "aqua_baseline_rate": round(aqua_baseline_rate, 6),
-        "days_in_month": len(mrows),
+        "days_in_month": len(calendar),
         "aqua_days_present": len(aqua_days),
         "viirs_days_present": len(viirs_days),
         "shared_dates_count": len(shared_days),
@@ -215,6 +221,9 @@ def compute_matched_date_diagnostic(
             "share_of_total_gap_percent": date_share_pct,
         },
         "view_3_same_date_sensor_and_common_pixel": {
+            # Return from shared dates to VIIRS's own dates to close the signed gap.
+            "viirs_calendar_shift": (round(round(r_viirs_all, 6) - round(r_viirs_matched, 6), 6)
+                                     if r_viirs_all is not None and r_viirs_matched is not None else None),
             "viirs_matched_rate": round(r_viirs_matched, 6) if r_viirs_matched is not None else None,
             "sensor_shift_on_shared_dates": round(sensor_shift, 6) if sensor_shift is not None else None,
             "share_of_total_gap_percent": sensor_share_pct,

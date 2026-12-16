@@ -1,0 +1,86 @@
+import type { GlobalCityRecord, RegionalTransferReport } from './globalCitiesLoader'
+import type { SensorSwitchBenchmark } from '../mission/benchmarkLoader'
+
+export const evidenceLabels = {
+  eval: 'Locally evaluated',
+  city: 'Limited evaluation evidence',
+  raw: 'Calibration unavailable',
+  insuff: 'Insufficient observations',
+} as const
+
+export interface LocationEvidence {
+  id: string
+  name: string
+  kind: keyof typeof evidenceLabels
+  eligible: number
+  byYear: number[]
+  detail: string
+}
+
+export const openYears = [2022, 2023, 2024, 2025]
+const months = openYears.flatMap(y => Array.from({ length: 12 }, (_, i) => `${y}-${String(i + 1).padStart(2, '0')}`))
+const validRate = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0
+
+function coverage(dates: string[], paired: string[]) {
+  if (dates.length !== months.length || new Set(dates).size !== months.length || !dates.every(d => months.includes(d))) return null
+  return {
+    eligible: paired.length,
+    byYear: openYears.map(year => paired.filter(d => d.startsWith(String(year))).length),
+  }
+}
+
+export function cityEvidence(c: GlobalCityRecord): LocationEvidence | null {
+  const rows = c.monthly_2022_2025
+  const stats = c.eval_2022_2025
+  const paired = rows.filter(m => m.elig)
+  const counts = coverage(rows.map(m => m.ym), paired.map(m => m.ym))
+  if (!counts || rows.some(m => typeof m.elig !== 'boolean')
+    || paired.some(m => !validRate(m.r_aqua) || !validRate(m.r_viirs))
+    || stats.n_months_total !== months.length || stats.n_paired_eligible !== counts.eligible) return null
+  const base = { id: c.city_id, name: c.name, ...counts }
+  if (!counts.eligible) return { ...base, kind: 'insuff', detail: 'No complete paired months for this box.' }
+  const active = paired.filter(m => (m.r_aqua ?? 0) > 0).length
+  const detections = `Aqua recorded detections in ${active} of ${counts.eligible} paired months.`
+  if (c.status === 'raw_only' && !c.calibration) {
+    return { ...base, kind: 'raw', detail: `Only raw satellite rates are available here. ${detections}` }
+  }
+  if (c.status !== 'calibrated_local' || !c.calibration || !(c.calibration.stage_a_variants.full_training > 0)) return null
+  const check = validRate(stats.residual_ai_mae)
+    ? 'This box has a local rate comparison. Trend directions were not evaluated.'
+    : 'This box has a local calibration but no published AI rate score.'
+  return { ...base, kind: 'city', detail: `${check} ${detections}` }
+}
+
+export function regionalEvidence(b: SensorSwitchBenchmark, id: string): LocationEvidence | null {
+  const rows = b.cases.filter(c => c.region_id === id && c.split === 'open_applicability_2022_2025')
+  const paired = rows.filter(c => c.paired_comparison_eligible)
+  const counts = coverage(rows.map(c => c.case_id.slice(id.length + 1)), paired.map(c => c.case_id.slice(id.length + 1)))
+  if (!counts || !rows.every(c => c.case_id === `${id}:${c.year}-${String(c.month).padStart(2, '0')}`
+    && typeof c.paired_comparison_eligible === 'boolean')) return null
+  const base = { id, name: rows[0].region_name, ...counts }
+  if (!counts.eligible) return { ...base, kind: 'insuff', detail: 'No complete paired months in this region.' }
+  const model = b.residual_ai_models?.by_region[id]
+  if (!model || model.region_id !== id || !(model.a_h > 0)) return null
+  const audited = paired.every(c => {
+    const ai = c.predictions.residual_ai
+    return validRate(c.observations.aqua_target_rate) && validRate(ai.target_rate)
+      && [-1, 0, 1].includes(c.reference_aqua_to_aqua.direction ?? NaN)
+      && (ai.is_abstention === true || (ai.is_abstention === false && Math.abs(ai.direction ?? 0) === 1))
+  })
+  if (!audited) return { ...base, kind: 'city', detail: 'Local calibration is available. The rate and direction audit is incomplete.' }
+  const issued = paired.filter(c => !c.predictions.residual_ai.is_abstention).length
+  return { ...base, kind: 'eval',
+    detail: `Rates and trend directions were checked against Aqua across this region. The model issued ${issued} directions and withheld ${counts.eligible - issued}.` }
+}
+
+export function transferEvidence(t: RegionalTransferReport): LocationEvidence | null {
+  if (t.status !== 'insufficient_overlap' || t.evaluation_years.join() !== openYears.join()) return null
+  const excluded = Object.keys(t.excluded_months)
+  if (!excluded.every(d => months.includes(d))) return null
+  const counts = coverage(months, months.filter(d => !excluded.includes(d)))
+  if (!counts || counts.eligible !== t.eligible_evaluation_months) return null
+  const reason = t.feasibility_reasons.includes('too_few_eligible_evaluation_months') && counts.eligible < 24
+    ? 'This pilot required 24 paired months. Scoring stopped before any trend evaluation.'
+    : 'This pilot did not meet its registered observation requirements.'
+  return { id: t.region.id, name: t.region.name, ...counts, kind: 'insuff', detail: reason }
+}

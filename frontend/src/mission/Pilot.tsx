@@ -15,6 +15,7 @@ import { setPageTitle } from '../content/pageTitles'
 type OrderGroup = 'group_a' | 'group_b'
 type PilotChoice = 'increase' | 'decrease' | 'insufficient_evidence'
 type ConditionId = 'calibrated_calendar' | 'the_third_eye'
+type PriorExposure = '' | 'no' | 'yes' | 'unsure'
 
 interface TrialRecord {
   trial_index: number
@@ -64,6 +65,7 @@ interface SavedSession {
   phase: 'trial' | 'briefing' | 'done'; stepIdx: number; records: TrialRecord[]
   briefingText: string; briefingEvidence: string; allowAnonQuote: boolean
   submissionId?: string; sendStatus?: SendStatus
+  priorExposure?: 'no'
 }
 
 type SendStatus = 'idle' | 'sending' | 'sent' | 'failed' | 'not_configured'
@@ -160,7 +162,10 @@ export default function Pilot() {
   const [orderGroup, setOrderGroup] = useState<OrderGroup>(saved?.orderGroup ?? assigned.group)
   const [assignment, setAssignment] = useState<'random' | 'researcher_assigned'>(saved?.assignment ?? assigned.method)
   const [consent, setConsent] = useState(Boolean(saved))
+  const [priorExposure, setPriorExposure] = useState<PriorExposure>(saved?.priorExposure ?? '')
+  const [expertFeedback, setExpertFeedback] = useState('')
   const [phase, setPhase] = useState<'setup' | 'trial' | 'briefing' | 'done'>(saved?.phase ?? 'setup')
+  const hasUnscreenedSession = phase !== 'setup' && priorExposure !== 'no'
 
   // Active trial state
   const [stepIdx, setStepIdx] = useState(saved?.stepIdx ?? 0)
@@ -188,18 +193,18 @@ export default function Pilot() {
     try {
       if (phase === 'setup') sessionStorage.removeItem(SESSION_KEY)
       else {
-        const s: SavedSession = { participantId, role, yearsExp, orderGroup, assignment, phase, stepIdx, records, briefingText, briefingEvidence, allowAnonQuote, submissionId, sendStatus }
+        const s: SavedSession = { participantId, role, yearsExp, orderGroup, assignment, phase, stepIdx, records, briefingText, briefingEvidence, allowAnonQuote, submissionId, sendStatus, priorExposure: priorExposure === 'no' ? 'no' : undefined }
         sessionStorage.setItem(SESSION_KEY, JSON.stringify(s))
       }
     } catch { /* storage unavailable: the session is simply not restorable */ }
-  }, [participantId, role, yearsExp, orderGroup, assignment, phase, stepIdx, records, briefingText, briefingEvidence, allowAnonQuote, submissionId, sendStatus])
+  }, [participantId, role, yearsExp, orderGroup, assignment, phase, stepIdx, records, briefingText, briefingEvidence, allowAnonQuote, submissionId, sendStatus, priorExposure])
 
   useEffect(() => {
-    if (phase !== 'trial' && phase !== 'briefing') return
+    if (hasUnscreenedSession || (phase !== 'trial' && phase !== 'briefing')) return
     const warn = (e: BeforeUnloadEvent) => { e.preventDefault() }
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
-  }, [phase])
+  }, [phase, hasUnscreenedSession])
 
   useEffect(() => {
     setPageTitle('/pilot')
@@ -235,6 +240,7 @@ export default function Pilot() {
   }, [bench, orderGroup, sessionShuffleSeed])
 
   const startSession = () => {
+    if (priorExposure !== 'no') return
     setStepIdx(0)
     setRecords([])
     setChoice(null)
@@ -277,9 +283,9 @@ export default function Pilot() {
       (choice === 'increase' || choice === 'decrease') &&
       (coverageIneligible || refLabel === 'within_margin' || refLabel !== choice)
 
-    // A reversal: an approved direction opposite to a real Aqua change. Counted on its own and also as unsupported.
+    // A reversal: an approved direction opposite to a decisive Aqua change on a complete month. Counted on its own and also as unsupported.
     const isReversal =
-      approvePublish &&
+      !coverageIneligible && approvePublish &&
       (choice === 'increase' || choice === 'decrease') &&
       (refLabel === 'increase' || refLabel === 'decrease') &&
       refLabel !== choice
@@ -327,7 +333,7 @@ export default function Pilot() {
   // Automatic collection: send the finished session once. The server validates every field and the
   // sheet ignores repeats of the same submission ID, so a retry can never create a duplicate row.
   const sendSession = async () => {
-    if (!records.length) return
+    if (!records.length || priorExposure !== 'no' || !bench?._manifest?.sha256) return
     setSendStatus('sending')
     const payload = {
       submission_id: submissionId,
@@ -338,7 +344,8 @@ export default function Pilot() {
         order_group: orderGroup,
         assignment_method: assignment,
         consent_given: consent,
-        benchmark_sha256: bench?._manifest?.sha256 ?? '',
+        prior_exposure: priorExposure,
+        benchmark_sha256: bench._manifest.sha256,
         protocol_shuffle_seed: protocolShuffleSeed,
         session_shuffle_seed: sessionShuffleSeed,
       },
@@ -364,8 +371,8 @@ export default function Pilot() {
   }
 
   useEffect(() => {
-    if (phase === 'done' && sendStatus === 'idle' && records.length) void sendSession()
-  }, [phase]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (phase === 'done' && sendStatus === 'idle' && records.length && bench) void sendSession()
+  }, [phase, bench]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const downloadCsv = () => {
     const header = [
@@ -375,6 +382,7 @@ export default function Pilot() {
       'viirs_days_with_file', 'aqua_days_with_file', 'days_in_period', 'chosen_direction', 'approved_publish',
       'confidence_1_5', 'seconds_elapsed', 'aqua_reference_direction',
       'is_unsupported_claim', 'is_reversal', 'is_supported_withheld', 'fast_response_under_5s',
+      'prior_exposure',
     ]
     const lines = [header.join(',')]
     for (const r of records) {
@@ -385,13 +393,44 @@ export default function Pilot() {
         r.viirs_days_with_file, r.aqua_days_with_file, r.days_in_period, r.chosen_direction, r.approved_publish,
         r.confidence, r.seconds_elapsed, r.aqua_reference_direction,
         r.is_unsupported_claim, r.is_reversal ?? false, r.is_supported_withheld, r.seconds_elapsed < FAST_RESPONSE_SECONDS,
+        priorExposure,
       ].map((v) => JSON.stringify(String(v))).join(','))
     }
-    const blob = new Blob([`${lines.join('\n')}\n`], { type: 'text/csv' })
-    const url = URL.createObjectURL(blob)
+    const name = priorExposure === 'no' ? 'pilot_results' : 'pilot_unscreened'
+    downloadFile(`${name}_${participantId.replace(/\W+/g, '_')}.csv`, `${lines.join('\n')}\n`, 'text/csv')
+  }
+
+  const downloadExpertFeedback = () => {
+    const exposure = priorExposure === 'yes' ? 'Yes' : 'Unsure'
+    const text = `The Third Eye expert feedback\nPrior exposure to demonstration cases or benchmark answers: ${exposure}\n\n${expertFeedback.trim()}\n`
+    downloadFile('third_eye_expert_feedback.txt', text, 'text/plain')
+  }
+
+  const resetSession = () => {
+    const g = initialGroup()
+    setParticipantId(newParticipantId())
+    setOrderGroup(g.group)
+    setAssignment(g.method)
+    setRole('')
+    setYearsExp('')
+    setConsent(false)
+    setPriorExposure('')
+    setExpertFeedback('')
+    setBriefingText('')
+    setBriefingEvidence('')
+    setAllowAnonQuote(false)
+    setRecords([])
+    setStepIdx(0)
+    setSubmissionId(newSubmissionId())
+    setSendStatus('idle')
+    setPhase('setup')
+  }
+
+  function downloadFile(filename: string, content: string, type: string) {
+    const url = URL.createObjectURL(new Blob([content], { type }))
     const a = document.createElement('a')
     a.href = url
-    a.download = `pilot_results_${participantId.replace(/\W+/g, '_')}.csv`
+    a.download = filename
     document.body.appendChild(a)
     a.click()
     a.remove()
@@ -406,13 +445,12 @@ export default function Pilot() {
   const downloadBlindBriefing = () => {
     if (!briefingCase) return
     const anonCode = getBriefingAnonCode()
-    // Strictly blind reviewer packet: zero participant_id, zero assigned tool/condition, zero Aqua ground truth.
+    // The export omits participant metadata and the answer key. Review free text before sharing.
     const md = [
       `# Blind Practitioner Briefing Review Packet`,
       ``,
       `- **Blind Review ID:** \`${anonCode}\``,
       `- **Case:** ${briefingCase.region_name} — ${briefingCase.period_label} (\`${briefingCase.case_id}\`)`,
-      `- **Participant Background:** ${role} (${yearsExp} yrs GIS/remote sensing)`,
       `- **Permission for anonymized quote:** ${allowAnonQuote ? 'Yes' : 'No'}`,
       ``,
       `## Practitioner's Two-Sentence Land-Manager Briefing`,
@@ -478,8 +516,50 @@ export default function Pilot() {
         <div className="ms__container">
           {loading && <section className="ms__card"><p className="ms__sub">Loading verified pilot cases…</p></section>}
 
-          {/* SETUP: consent first, then background. Nothing is sent anywhere. */}
           {!loading && bench && phase === 'setup' && (
+            <section className="ms__card">
+              <h2 className="ms__title">Check eligibility for the blind pilot</h2>
+              <label className="ms__field" htmlFor="pilot-exposure">
+                Have you previously seen any of The Third Eye’s demonstration cases or benchmark answers,
+                including through the public demo, repository, or an earlier pilot session?
+                <select id="pilot-exposure" className="ms__select" value={priorExposure} onChange={(e) => setPriorExposure(e.target.value as PriorExposure)} required>
+                  <option value="">Choose one…</option>
+                  <option value="no">No</option>
+                  <option value="yes">Yes</option>
+                  <option value="unsure">I’m not sure</option>
+                </select>
+              </label>
+              {(priorExposure === 'yes' || priorExposure === 'unsure') && (
+                <>
+                  <p className="ms__sub">The study needs participants who are new to the cases. You can still share feedback on the tool, data, or methods with the person who invited you.</p>
+                  <label className="ms__field">
+                    Optional expert feedback. Leave out names and other personal details.
+                    <textarea className="ms__textarea" value={expertFeedback} onChange={(e) => setExpertFeedback(e.target.value)} />
+                  </label>
+                  <div className="ms__btnrow">
+                    <button type="button" className="chip chip--quiet" onClick={downloadExpertFeedback} disabled={!expertFeedback.trim()}>
+                      Download expert feedback
+                    </button>
+                  </div>
+                  <p className="ms__note">The download contains your feedback and screening answer. Share it directly if you choose. This feedback stays on your device until you share it.</p>
+                </>
+              )}
+            </section>
+          )}
+
+          {hasUnscreenedSession && (
+            <section className="ms__card">
+              <h2 className="ms__title">Saved session without an eligibility check</h2>
+              <p className="ms__sub">This session started before the prior-exposure question was available. You can keep a copy of your answers. They are excluded from the blind study results.</p>
+              <div className="ms__btnrow">
+                {records.length > 0 && <button type="button" className="chip" onClick={downloadCsv}>Download saved answers</button>}
+                <button type="button" className="chip chip--quiet" onClick={resetSession}>Return to eligibility check</button>
+              </div>
+            </section>
+          )}
+
+          {/* SETUP: eligibility, consent and background. */}
+          {!loading && bench && phase === 'setup' && priorExposure === 'no' && (
             <section className="ms__card">
               <span className="ms__kicker">Research study · about 15 minutes · answers unlock at the end</span>
               <h2 className="ms__title">Would you publish these fire trends?</h2>
@@ -492,7 +572,7 @@ export default function Pilot() {
                 <h3 id="consent-title" className="ms__drawer-title">Before you start</h3>
                 <ul>
                   <li><b>Purpose:</b> test whether The Third Eye helps people avoid publishing fire trends that the data cannot support.</li>
-                  <li><b>What is recorded:</b> your 8 choices, confidence, time per case, your role and years of experience, and the optional briefing you write at the end. No name, email or IP address is stored.</li>
+                  <li><b>What is recorded:</b> your screening answer, 8 choices, confidence, time per case, role and years of experience, and the optional briefing you write at the end. No name, email or IP address is stored in study records.</li>
                   <li><b>Where it goes:</b> when you finish, these answers are sent automatically to the Parallax Zero team and saved in a private spreadsheet. Nothing is sent before you finish, and you can also download your own copy.</li>
                   <li><b>Your rights:</b> taking part is voluntary. You can stop at any time by closing the tab (nothing is sent), or ask the Parallax Zero team to delete your answers later using your participant code.</li>
                   <li><b>Contact:</b> open an issue on <a href={`${FACTS.repoUrl}/issues`} target="_blank" rel="noreferrer">the project&apos;s GitHub page</a> or reply to the person who sent you this link.</li>
@@ -533,7 +613,7 @@ export default function Pilot() {
                 <button
                   type="button"
                   className="chip"
-                  disabled={schedule.length === 0 || !consent || !role || yearsExp.trim() === '' || Number(yearsExp) < 0}
+                  disabled={schedule.length === 0 || !consent || !role || yearsExp.trim() === '' || !Number.isInteger(Number(yearsExp)) || Number(yearsExp) < 0 || Number(yearsExp) > 60}
                   onClick={startSession}
                 >
                   Begin ({schedule.length} cases)
@@ -546,7 +626,7 @@ export default function Pilot() {
           )}
 
           {/* ACTIVE BLIND TRIAL CASE */}
-          {phase === 'trial' && current && (() => {
+          {phase === 'trial' && !hasUnscreenedSession && current && (() => {
             const c = current.full
             const isTte = current.condition === 'the_third_eye'
             const baseRate = c.observations.aqua_baseline_rate
@@ -562,7 +642,7 @@ export default function Pilot() {
                 <div className="ms__headrow">
                   <div className="ms__card-meta">
                     <span className="ms__id">Case {stepIdx + 1} of {schedule.length}</span>
-                    <span className={`ms__tag ${isTte ? 'ms__tag--ok' : 'ms__tag--warn'}`}>
+                    <span className="ms__tag">
                       {isTte ? 'Condition B · THE THIRD EYE' : 'Condition A · Calibrated Calendar (a_H)'}
                     </span>
                   </div>
@@ -657,7 +737,7 @@ export default function Pilot() {
           })()}
 
           {/* SEPARATE UNFAMILIAR BRIEFING WRITING EXERCISE (BEFORE REVEALING AQUA ANSWERS) */}
-          {phase === 'briefing' && briefingCase && (() => {
+          {phase === 'briefing' && !hasUnscreenedSession && briefingCase && (() => {
             const c = briefingCase
             const isTte = briefingCondition === 'the_third_eye'
             const baseRate = c.observations.aqua_baseline_rate
@@ -669,7 +749,7 @@ export default function Pilot() {
               <section className="ms__card">
                 <div className="ms__headrow">
                   <span className="ms__kicker">Post-pilot exercise · Unfamiliar case · Aqua still locked</span>
-                  <span className={`ms__tag ${isTte ? 'ms__tag--ok' : 'ms__tag--warn'}`}>
+                  <span className="ms__tag">
                     {isTte ? 'Using THE THIRD EYE' : 'Using Calibrated Calendar (a_H)'}
                   </span>
                 </div>
@@ -737,7 +817,7 @@ export default function Pilot() {
           })()}
 
           {/* SESSION COMPLETE & DEBRIEF */}
-          {phase === 'done' && (
+          {phase === 'done' && !hasUnscreenedSession && (
             <section className="ms__card">
               <span className="ms__kicker">Session complete · Aqua reference unlocked · Order seed {sessionShuffleSeed}</span>
               <h2 className="ms__title">Pilot results for {participantId}</h2>
@@ -842,24 +922,14 @@ export default function Pilot() {
                 <button
                   type="button"
                   className="chip chip--quiet"
-                  onClick={() => {
-                    const g = initialGroup()
-                    setParticipantId(newParticipantId())
-                    setOrderGroup(g.group)
-                    setAssignment(g.method)
-                    setRole('')
-                    setYearsExp('')
-                    setConsent(false)
-                    setRecords([])
-                    setStepIdx(0)
-                    setSubmissionId(newSubmissionId())
-                    setSendStatus('idle')
-                    setPhase('setup')
-                  }}
+                  onClick={resetSession}
                 >
                   Start new participant
                 </button>
               </div>
+              {briefingText.trim() && (
+                <p className="ms__note">Before sending the review packet, remove any names and clues that identify the tool from the briefing and cited evidence. Keep the researcher key private.</p>
+              )}
             </section>
           )}
         </div>

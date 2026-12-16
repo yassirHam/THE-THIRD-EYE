@@ -28,6 +28,6 @@ On the open 2022–2025 benchmark, 72 of 96 California and British Columbia regi
 - The two regions contribute repeated months. Omitting 2022 reverses the small rate advantage in the [open sensitivity analysis](../SCIENTIFIC_APPENDIX.md#statistical-interpretation). The 216 simulated outages reuse 72 months and are not independent tests. The completeness rule withheld every masked case.
 - The holdout used geoBoundaries polygons in place of the original GAUL boundaries. A September 2021 Aqua outage excluded both regions that month. The raw holdout remains offline.
 - In [northern Australia](REGIONAL_TRANSFER_PROTOCOL.md), only 22 months met the required coverage. The minimum was 24, so we withheld transfer scores.
-- The [practitioner study](PILOT_STUDY_PROTOCOL.md) describes how to test briefing decisions. We have no participant outcomes to report.
+- A researcher who had seen the cases provided [qualitative feedback](PILOT_STUDY_PROTOCOL.md). We excluded this review from the blind study. Practitioner outcomes remain unmeasured.
 
 [Reproduce the open results](REPRODUCTION_AUDIT_GUIDE.md) · [Holdout summary](../../eval/sealed_2020_2021/eval_summary_sealed_2020_2021_primary.json) · [Scientific appendix](../SCIENTIFIC_APPENDIX.md)

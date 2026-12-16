@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { EqualBudgetRepairArtifact, EqualBudgetReplayExample, RiskCoverageArtifact } from './benchmarkLoader'
 
 const VERDICT_LABEL: Record<string, string> = {
@@ -15,7 +15,7 @@ const MASK_SHORT: Record<string, string> = {
 }
 
 const SELECTOR_SHORT: Record<string, string> = {
-  uncertainty_aware_spread: 'Uncertainty spread (best)',
+  uncertainty_aware_spread: 'Uncertainty spread (highest net score)',
   ai_evidence_selector: 'AI selector',
   highest_activity_neighbor: 'Highest-activity neighbor',
 }
@@ -52,10 +52,10 @@ function choiceResult(replay: EqualBudgetReplayExample) {
 }
 
 const SERIES_STYLE: Record<string, { color: string; dash?: string; short: string }> = {
-  residual_ai: { color: '#70d69e', short: 'Residual AI (OOF-gated)' },
-  ablation_a_h_gated: { color: '#e5a43b', dash: '5 3', short: 'a_H ablation (same gate)' },
-  seasonal_competitor_gated: { color: '#729c9e', dash: '2 3', short: 'Seasonal (same gate)' },
-  raw_handover_gated: { color: '#c97b63', dash: '8 4', short: 'Raw handover (margin gate)' },
+  residual_ai: { color: '#70d69e', short: 'Residual AI' },
+  ablation_a_h_gated: { color: '#e5a43b', dash: '5 3', short: 'Single factor' },
+  seasonal_competitor_gated: { color: '#729c9e', dash: '2 3', short: 'Seasonal' },
+  raw_handover_gated: { color: '#c97b63', dash: '8 4', short: 'Raw VIIRS' },
 }
 
 export default function RiskCoverageCard({
@@ -81,6 +81,18 @@ export default function RiskCoverageCard({
   const revealedBlockIdx = controlledBlockIdx !== undefined ? controlledBlockIdx : localBlockIdx
   const setRevealedBlockIdx = onRevealBlockIdx ?? setLocalBlockIdx
 
+  const chart = useRef<SVGSVGElement>(null)
+  const [chartWidth, setChartWidth] = useState(680)
+  useEffect(() => {
+    if (!chart.current || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(([entry]) => {
+      const width = Math.floor(entry.contentRect.width)
+      if (width > 0) setChartWidth(Math.min(840, Math.max(180, width)))
+    })
+    observer.observe(chart.current)
+    return () => observer.disconnect()
+  }, [rc])
+
   if (!rc && !eq) return null
 
   const replays = eq?.replay_examples_2024_2025 ?? []
@@ -93,12 +105,12 @@ export default function RiskCoverageCard({
       ? activeReplay.candidate_blocks.find((b) => b.block_index === revealedBlockIdx) ?? null
       : null
 
-  const W = 680
+  const W = chartWidth
   const H = 240
-  const padL = 48
+  const padL = W < 400 ? 36 : 48
   const padR = 20
   const padT = 18
-  const padB = 38
+  const padB = 46
   const plotW = W - padL - padR
   const plotH = H - padT - padB
 
@@ -117,7 +129,7 @@ export default function RiskCoverageCard({
     no_extra_check: 'No extra check (masked month only)',
     random_block: 'Random 3-day block (25-seed mean)',
     highest_activity_neighbor: 'Highest-activity neighbor block',
-    uncertainty_aware_spread: 'Uncertainty spread (best in benchmark)',
+    uncertainty_aware_spread: 'Uncertainty spread (highest net score)',
     ai_evidence_selector: 'AI boundary-impact selector',
   }
 
@@ -125,29 +137,29 @@ export default function RiskCoverageCard({
     <>
       {rc && (
         <section className="ms__card">
-          <h2 className="ms__title">4. Risk–Coverage Frontier: what the AI buys at the same level of caution</h2>
+          <h2 className="ms__title">4. How many claims can each method support?</h2>
           <p className="ms__sub">
-            Sweeping the caution threshold across the <strong>{rc.n_cases} open paired-eligible months</strong> (sealed 2020–2021 untouched). Lower is better: at equal numbers of issued directional claims, compare incorrect/unsupported claims for Residual AI vs. single-factor <code>a_H</code> under the identical error gate.
+            Compare methods at the same number of claims across <strong>{rc.n_cases} eligible open months</strong>. The single-factor and seasonal curves reuse the residual model’s error allowance for each month. The raw curve uses a fixed margin. The sealed years are excluded.
           </p>
 
           <div className="ms__rcwrap">
-            <svg className="ms__rcsvg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Risk-coverage chart plotting claims issued versus incorrect or unsupported claims">
+            <svg ref={chart} className="ms__rcsvg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Risk-coverage chart plotting claims issued versus incorrect or unsupported claims">
               {yTicks.map((yv) => (
                 <g key={yv}>
                   <line x1={padL} y1={sy(yv)} x2={W - padR} y2={sy(yv)} stroke="rgba(229,217,188,0.12)" />
-                  <text x={padL - 8} y={sy(yv) + 4} textAnchor="end" fill="rgba(229,217,188,0.68)" fontSize="11">{yv}</text>
+                  <text x={padL - 8} y={sy(yv) + 4} textAnchor="end" fill="rgba(229,217,188,0.68)" fontSize="13">{yv}</text>
                 </g>
               ))}
-              {[0, 10, 20, 30, 40, 48, 56].map((xv) => (
+              {(W < 320 ? [0, 14, 28, 42, 56] : [0, 10, 20, 30, 40, 48, 56]).map((xv) => (
                 <g key={xv}>
                   <line x1={sx(xv)} y1={padT} x2={sx(xv)} y2={padT + plotH} stroke="rgba(229,217,188,0.08)" />
-                  <text x={sx(xv)} y={H - 16} textAnchor="middle" fill="rgba(229,217,188,0.68)" fontSize="11">{xv}</text>
+                  <text x={sx(xv)} y={H - 26} textAnchor="middle" fill="rgba(229,217,188,0.68)" fontSize="13">{xv}</text>
                 </g>
               ))}
               <line x1={padL} y1={padT + plotH} x2={W - padR} y2={padT + plotH} stroke="rgba(229,217,188,0.45)" />
               <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="rgba(229,217,188,0.45)" />
-              <text x={padL + plotW / 2} y={H - 2} textAnchor="middle" fill="rgba(229,217,188,0.82)" fontSize="11">Directional claims issued (out of 72 months)</text>
-              <text x={14} y={padT + plotH / 2} textAnchor="middle" fill="rgba(229,217,188,0.82)" fontSize="11" transform={`rotate(-90 14 ${padT + plotH / 2})`}>Wrong / unsupported</text>
+              <text x={padL + plotW / 2} y={H - 5} textAnchor="middle" fill="rgba(229,217,188,0.82)" fontSize="13">Claims issued (of {rc.n_cases})</text>
+              <text x={14} y={padT + plotH / 2} textAnchor="middle" fill="rgba(229,217,188,0.82)" fontSize="13" transform={`rotate(-90 14 ${padT + plotH / 2})`}>Wrong / unsupported</text>
 
               {Object.entries(rc.frontiers).map(([key, pts]) => {
                 const st = SERIES_STYLE[key]
@@ -166,15 +178,14 @@ export default function RiskCoverageCard({
               })}
             </svg>
             <div className="ms__rclegend">
-              {Object.entries(SERIES_STYLE).map(([k, st]) => {
-                if (!rc.frontiers[k]) return null
-                return (
-                  <span key={k}>
-                    <i style={{ background: st.color }} />
-                    {st.short} · max 0-error claims: <strong>{rc.zero_error_max_claims[k]}</strong> (AURC {rc.aurc_10_to_48_claims[k]?.toFixed(4) ?? '—'})
-                  </span>
-                )
-              })}
+              <p>Most claims with no observed errors</p>
+              {Object.entries(SERIES_STYLE).map(([key, style]) => rc.frontiers[key] && (
+                <span key={key}>
+                  <i style={{ background: style.color }} />
+                  {style.short}
+                  <strong>{rc.zero_error_max_claims[key]}</strong>
+                </span>
+              ))}
             </div>
           </div>
 
@@ -184,7 +195,7 @@ export default function RiskCoverageCard({
                 <tr>
                   <th>Open 72-month sweep method</th>
                   <th>Max claims at 0 errors</th>
-                  <th>AURC (10–48 claims)</th>
+                  <th>AURC (10–44 claims)</th>
                   <th>Honest interpretation</th>
                 </tr>
               </thead>
@@ -192,26 +203,26 @@ export default function RiskCoverageCard({
                 <tr>
                   <td><strong>Seasonal competitor (OOF-gated)</strong></td>
                   <td className="is-good"><strong>{rc.zero_error_max_claims.seasonal_competitor_gated ?? '—'}</strong></td>
-                  <td>{rc.aurc_10_to_48_claims.seasonal_competitor_gated?.toFixed(4) ?? '—'}</td>
-                  <td>Strongest simple thresholded competitor on open-sweep zero-error count (degrades on BC continuous MAE)</td>
+                  <td>{rc.aurc_10_to_44_claims.seasonal_competitor_gated?.toFixed(4) ?? '—'}</td>
+                  <td>Ties raw VIIRS for most claims with no observed errors. Higher rate error in British Columbia.</td>
                 </tr>
                 <tr>
                   <td><strong>Raw handover (margin-gated)</strong></td>
                   <td className="is-good"><strong>{rc.zero_error_max_claims.raw_handover_gated}</strong></td>
-                  <td>{rc.aurc_10_to_48_claims.raw_handover_gated?.toFixed(4) ?? '—'}</td>
-                  <td>High threshold reaches 42 clean claims, but raw continuous rate MAE is 2.7× worse (0.02450 vs 0.00909)</td>
+                  <td>{rc.aurc_10_to_44_claims.raw_handover_gated?.toFixed(4) ?? '—'}</td>
+                  <td>Lowest AURC over the common range. Raw rate MAE is 2.7× as high as Residual AI (0.02450 vs 0.00909)</td>
                 </tr>
                 <tr className="is-hi">
                   <td><strong>Residual AI (OOF-gated)</strong></td>
                   <td><strong>{rc.zero_error_max_claims.residual_ai}</strong></td>
-                  <td>{rc.aurc_10_to_48_claims.residual_ai?.toFixed(4) ?? '—'}</td>
-                  <td>Beats exact <code>a_H</code> ablation (41 vs 40; lower AURC); earns complexity via <strong>−10.3% sealed rate MAE</strong></td>
+                  <td>{rc.aurc_10_to_44_claims.residual_ai?.toFixed(4) ?? '—'}</td>
+                  <td>One more direction than the single-factor comparison at their respective zero-error maxima.</td>
                 </tr>
                 <tr>
                   <td><strong>Single-factor a_H (identical OOF gate)</strong></td>
                   <td>{rc.zero_error_max_claims.ablation_a_h_gated}</td>
-                  <td>{rc.aurc_10_to_48_claims.ablation_a_h_gated?.toFixed(4) ?? '—'}</td>
-                  <td>Exact learned-residual ablation under the identical error gate</td>
+                  <td>{rc.aurc_10_to_44_claims.ablation_a_h_gated?.toFixed(4) ?? '—'}</td>
+                  <td>The standard evaluation recomputes the allowance after removing the residual. Both versions issue the same 36 claims at the default threshold.</td>
                 </tr>
               </tbody>
             </table>
@@ -223,7 +234,7 @@ export default function RiskCoverageCard({
             <div className="ms__banner" role="note">
               <div>
                 <strong>Transparent sealed 2020–2021 one-shot holdout ({rc.frozen_sealed_2020_2021_citation.n_eligible_months} eligible months, frozen — never tuned):</strong>{' '}
-                Full Residual AI issued <strong>{rc.frozen_sealed_2020_2021_citation.residual_ai.correct_directional}/31</strong> correct directional calls (<strong>0</strong> unsupported, <strong>0</strong> reversals) and reduced all-46 rate MAE by <strong>−{rc.frozen_sealed_2020_2021_citation.mae_improvement_vs_ablation_pct}%</strong> ({rc.frozen_sealed_2020_2021_citation.residual_ai.all_46_mae.toFixed(5)} vs. {rc.frozen_sealed_2020_2021_citation.ablation_no_residual.all_46_mae.toFixed(5)} for <code>a_H</code>). Removing the learned residual still achieved <strong>{rc.frozen_sealed_2020_2021_citation.ablation_no_residual.correct_directional}/31</strong> correct with 0 unsupported—showing that the <em>coverage + error gate</em> drives safety while the <em>learned residual</em> drives continuous rate accuracy.
+                Full Residual AI issued <strong>{rc.frozen_sealed_2020_2021_citation.residual_ai.correct_directional}/31</strong> correct directional calls (<strong>0</strong> unsupported, <strong>0</strong> reversals) and reduced all-46 rate MAE by <strong>{rc.frozen_sealed_2020_2021_citation.mae_improvement_vs_ablation_pct}%</strong> ({rc.frozen_sealed_2020_2021_citation.residual_ai.all_46_mae.toFixed(5)} vs. {rc.frozen_sealed_2020_2021_citation.ablation_no_residual.all_46_mae.toFixed(5)} for <code>a_H</code>). Removing the learned residual still achieved <strong>{rc.frozen_sealed_2020_2021_citation.ablation_no_residual.correct_directional}/31</strong> correct with zero unsupported claims. The simpler method issued one more correct claim, while the learned correction reduced average rate error.
               </div>
             </div>
           )}
@@ -234,7 +245,7 @@ export default function RiskCoverageCard({
         <section className="ms__card">
           <h2 className="ms__title">5. Equal-Budget Experiment: &ldquo;One Extra Look at the Archive&rdquo;</h2>
           <p className="ms__sub">
-            Start from complete months on <strong>previously examined 2022–2025 open years</strong> (NOT an independent sealed holdout—sealed status belongs strictly to <code>2020–2021</code>), hide 9 days using realistic outage patterns, and give every method the <strong>exact same budget (1 archived 3-day block)</strong>. The table counts <strong>both recovered and lost correct claims</strong> before vs. after the extra check.
+            We hide nine days in previously examined open months and let each method retrieve one three-day block. <strong>Six days remain missing.</strong> These simulated decisions show what changes after retrieval. The public calendar still withholds the month. For contiguous gaps the neighbor rule sees identical surrounding dates for all three blocks and picks the earliest on a tie.
           </p>
           <div className="ms__tablewrap" tabIndex={0} role="region" aria-label="Table (scrolls sideways on small screens)">
             <table className="ms__table">
@@ -278,7 +289,7 @@ export default function RiskCoverageCard({
           </div>
           <p className="ms__note">
             <strong>Best method in our 3-day archive-gap benchmark (previously examined 2022–2025 open years):</strong>{' '}
-            Counting both recovered and lost correct claims, simple <code>uncertainty_aware_spread</code> leads outright on both 2024–2025 (47→50 correct, +3/−0, net +3.0, −21.21% MAE) and pooled 2022–2025 (105→111 correct, +8/−2, errors 3→1, net +8.0, −15.32% MAE).{' '}
+            The model-assisted <code>uncertainty_aware_spread</code> rule had the highest observed net score in 2024–2025 (47→50 correct, +3/−0, net +3.0, −21.21% MAE) and pooled 2022–2025 (105→111 correct, +8/−2, errors 3→1, net +8.0, −15.32% MAE).{' '}
             <strong>Precise breakdown of 47→50:</strong> all 3 recovered 2024–2025 trials come from <strong>California, September 2025</strong> (across the 3 simulated outages), where <em>any</em> of the 3 blocks recovers the <code>decrease</code> verdict (showing the value of retrieving more observations). <strong>California, June 2025</strong> shows the value of choosing <em>which</em> observations to retrieve: revealing June 16–18 preserves the correct <code>decrease</code> verdict, whereas June 10–12 (chosen by the AI selector and highest-activity rule) causes withdrawal. Independent confirmation requires freezing this rule and testing on previously unexamined months.
           </p>
 
@@ -376,7 +387,7 @@ export default function RiskCoverageCard({
               </div>
 
               <p className="ms__sub" style={{ margin: 0 }}>
-                <strong>Step 1 — Pick 1 of the 3 hidden 3-day blocks to reveal:</strong> scores below are computed strictly from visible neighboring days before revealing hidden observations. The highlighted block is the 3-day window chosen by <code>uncertainty_aware_spread</code>.
+                <strong>Step 1 — Pick 1 of the 3 hidden 3-day blocks to reveal:</strong> scores use visible data and frozen model inputs before any hidden observations are revealed. The highlighted block is the 3-day window chosen by <code>uncertainty_aware_spread</code>.
               </p>
 
               <div className="ms__replay-blocks">

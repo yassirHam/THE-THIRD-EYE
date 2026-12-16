@@ -61,7 +61,7 @@ Licenses: code MIT ([LICENSE](LICENSE)) · benchmark and derived data CC BY 4.0 
 ## Verified Open-Data Results (`2022–2025`, California & British Columbia)
 
 **Headline finding (accuracy vs. coverage — knowing when to withhold a fire-trend claim)**:
-- Across the `72` paired-eligible `2022–2025` region-months (`48` decisive Aqua-to-Aqua trends + `24` within-margin months), **Residual AI answered `38` decisive cases with `0` wrong directions and `0` unsupported claims** (withholding `34` cases: `10` decisive + `24` within-margin). By contrast, Stage A finite-factor audit without residual AI answered `43` of 48 decisive cases, with **42 correct directions** and `1` opposite reversal (`GAUL-826:2022-11`, British Columbia · Nov 2022, where Residual AI's OOF error gate prevented a wrong publication decision) and issued `2` unsupported claims among the separate 24 within-margin cases.
+- Across the `72` paired-eligible `2022–2025` region-months (`48` decisive Aqua-to-Aqua trends + `24` within-margin months), **Residual AI answered `38` decisive cases with `0` wrong directions and `0` unsupported claims** (withholding `34` cases: `10` decisive + `24` within-margin). By contrast, Stage A finite-factor audit without residual AI answered `43` of 48 decisive cases, with **42 correct directions** and `1` opposite reversal (`GAUL-826:2022-11`, British Columbia · Nov 2022, where the residual estimate stayed inside the practical margin) and issued `2` unsupported claims among the separate 24 within-margin cases.
 - Across the `41` locally calibrated city boxes (`34` US + `7` Morocco, `global_cities_summary.json`), raw VIIRS has the lowest error in `24`, single-factor `a_H` in `11`, the seasonal ratio in `3` and Residual AI in `3`. City boxes have few fires, so calibration often adds noise: The Third Eye's strongest contribution is **calibrated abstention and missing-day gating**, not winning raw MAE on sparse boxes.
 
 **Unified eligibility rule** (identical across Lab calendars, benchmark, pilot, and video): a month is paired-comparison-eligible only when both Aqua and VIIRS have complete daily files and 100% processed footprint coverage (**72 of 96** months in 2022–2025; **46 of 48** months in the sealed `2020–2021` holdout, where `2021-09` had missing Aqua days in both CA and BC). Residual AI weights and error scale $\hat{\sigma}$ were frozen strictly on `2016–2018` LOYO out-of-fold residuals with `a_H` recomputed inside every fold (`2019` is previously inspected development data excluded from current fitting).
@@ -108,15 +108,28 @@ In California July 2024 (`Aqua 31/31d`, `VIIRS 20/31d`), restricting Aqua strict
 | ↳ British Columbia only (35 eligible months) | 0.03682 | 0.01189 | 0.02084 | **0.01145** |
 | All 96 months including 24 partial (Sensitivity) | 0.02670 | 0.01177 | 0.01520 | **0.01092** (bias `-0.00041`) |
 
-*Honest competitor finding*: per-month seasonal calibration fitted on `2016–2018` edges out Residual AI slightly in California (`0.00672` vs `0.00686`), but degrades sharply in British Columbia (`0.02084` vs `0.01145`) because sparse winter/shoulder months overfit small `2016–2018` counts. Pooled across both regions, Residual AI achieves the lowest MAE.
+Seasonal calibration had the lowest MAE in California. Residual AI had the lowest pooled MAE, yet single-factor calibration beat it in British Columbia in 2023 and 2024. Across all 72 months, adding the uncertainty check to the residual model withheld three unsupported directions and four that agreed with Aqua. See the [regional results](docs/SCIENTIFIC_APPENDIX.md#open-monthly-diagnostics) and [month-by-month sensitivity checks](docs/OPEN_BENCHMARK_ROBUSTNESS.md).
 
 ---
+
+### Does the same correction help in Morocco?
+
+[Seven of 21 Moroccan boxes](docs/MOROCCO_CITY_DIAGNOSTICS.md) supported local calibration. Across 231 eligible box-months, raw VIIRS had the lowest average error against Aqua. The residual model performed best in the Tetouan / Chefchaouen Rif box. The ranking changes when Kenitra is omitted, so these data support checking each location separately.
+
+### What can three recovered days tell us?
+
+In [144 of 216 simulated outages](docs/ARCHIVE_RECOVERY_TIE_DIAGNOSTICS.md), all three candidate blocks have the same visible neighbors. The highest-activity rule picks the earliest block in a tie. The five published replays show how that choice can matter. Six days remain missing after retrieval, so the public calendar would still withhold a directional conclusion.
 
 ## Run Locally, Reproduce & Expand Globally
 
 ```bash
 # 1. Reproduce the primary 72 paired-eligible open benchmark
 python benchmark/run_benchmark.py --split eligible_paired_2022_2025
+python benchmark/open_diagnostics.py
+python benchmark/open_robustness.py
+python benchmark/repair_tie_diagnostics.py
+python benchmark/repair_sensitivity.py
+python benchmark/morocco_city_diagnostics.py
 
 # 2. Run all evaluation, residual AI, matched-date, and Evidence Repair tests
 pytest eval/test_eval_harness.py tests/science/test_residual_ai.py tests/science/test_matched_date_experiment.py tests/science/test_evidence_repair.py -v

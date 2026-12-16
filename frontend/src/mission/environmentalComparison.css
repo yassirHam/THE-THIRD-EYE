@@ -1,0 +1,21 @@
+.env-check { color: #e8e1d2; font: 400 .94rem/1.5 var(--sans); }
+.env-check p, .env-check h3 { margin: 0; }
+.env-check .ms__kicker { color: #eeca91; margin-bottom: 6px; font-size: .8125rem; }
+.env-check .ms__title { color: #fff4de; }
+.env-check__grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.env-check article { display: flex; flex-direction: column; gap: 8px; min-width: 0; border-top: 1px solid #6e6351; padding-top: 12px; }
+.env-check h3 { font-size: 1.15rem; color: #fff4de; }
+.env-check a { color: #a9e3ed; text-underline-offset: 3px; text-decoration: underline; overflow-wrap: anywhere; scroll-margin-block: 130px; }
+.env-check a:focus-visible { outline: 2px solid #f7c476; outline-offset: 4px; }
+.env-check table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; margin-top: auto; }
+.env-check caption { color: #f7cf89; text-align: left; padding-block: 6px; }
+.env-check th, .env-check td { text-align: right; padding: 5px 3px; border-bottom: 1px solid #35444b; }
+.env-check th:first-child { text-align: left; }
+.env-check__example { background: #182126; padding: 10px 12px; border-left: 2px solid #f7c476; }
+.env-check__example strong { display: block; color: #f7cf89; }
+@media (max-width: 840px) { .env-check__grid { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 425px) {
+  .env-check table { font-size: .8125rem; }
+  .env-check th, .env-check td { padding-inline: 2px; }
+  .env-check th { overflow-wrap: anywhere; }
+}

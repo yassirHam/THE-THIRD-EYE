@@ -4,21 +4,22 @@ import { test } from 'node:test'
 import handler from '../api/pilot-submit.js'
 import { deliver, toCsv, validateSubmission } from '../server/pilotSubmission.mjs'
 
-const record = (i, extra = {}) => ({
-  trial_index: i, set_id: i <= 4 ? 'set_1' : 'set_2', case_id: `GAUL-826:2022-${String(i).padStart(2, '0')}`, slot_type: 'complete_decisive',
-  condition: i <= 4 ? 'calibrated_calendar' : 'the_third_eye', paired_comparison_eligible: true, viirs_days_with_file: 30,
-  aqua_days_with_file: 30, days_in_period: 30, chosen_direction: 'increase', approved_publish: true, confidence: 4,
-  seconds_elapsed: 12, aqua_reference_direction: 'increase', is_unsupported_claim: false, is_reversal: false,
-  is_supported_withheld: false, ...extra,
+import { cases, benchmarkHash, protocolSeed } from '../server/pilotKeys.mjs'
+
+const record = (entry, i) => ({
+  ...entry, trial_index: i + 1, condition: i < 4 ? 'calibrated_calendar' : 'the_third_eye',
+  chosen_direction: 'insufficient_evidence', approved_publish: false, confidence: 4, seconds_elapsed: 12,
+  is_unsupported_claim: false, is_reversal: false,
+  is_supported_withheld: entry.paired_comparison_eligible && entry.aqua_reference_direction !== 'within_margin',
 })
 const good = () => ({
   submission_id: '0f8fad5b-d9cb-469f-a165-70867728950e',
   session: {
     participant_id: 'P-7K2QXM', role: 'Other', years_exp: '4', order_group: 'group_a', assignment_method: 'random',
-    consent_given: true, benchmark_sha256: '9393004e3e4b3dc478d1fce2b42891b70311f6c9913a2a01a88801a442d95a27',
-    protocol_shuffle_seed: 20261203, session_shuffle_seed: 123456,
+    consent_given: true, prior_exposure: 'no', benchmark_sha256: benchmarkHash,
+    protocol_shuffle_seed: protocolSeed, session_shuffle_seed: 123456,
   },
-  records: Array.from({ length: 8 }, (_, i) => record(i + 1)),
+  records: cases.map(record),
   briefing: { case_id: 'GAUL-3218:2024-08', condition: 'the_third_eye', text: 'Two sentences.', evidence: '', allow_anonymous_quote: true },
 })
 
@@ -40,6 +41,14 @@ test('rejects missing consent, bad codes and duplicate trials', () => {
   assert.equal(validateSubmission(dup).ok, false)
   const badCase = good(); badCase.records[0].case_id = '=HYPERLINK("x")'
   assert.equal(validateSubmission(badCase).ok, false)
+})
+
+test('requires explicit no prior exposure before collecting blind trials', () => {
+  for (const priorExposure of [undefined, 'yes', 'unsure', '']) {
+    const body = good()
+    body.session.prior_exposure = priorExposure
+    assert.equal(validateSubmission(body).error, 'blind pilot requires a no prior exposure response')
+  }
 })
 
 test('CSV has one row per trial and neutralises formula-like text', () => {
@@ -68,6 +77,9 @@ test('deliver: sheet and email both receive the session', async () => {
   const sheet = calls.find((c) => c.url.startsWith('https://script.example'))
   assert.equal(sheet.body.secret, 's3cret')
   assert.equal(sheet.body.rows.length, 8)
+  assert.equal(sheet.body.session.prior_exposure, 'no')
+  assert.equal(sheet.body.columns.at(-1), 'prior_exposure')
+  assert.ok(sheet.body.rows.every(row => row.at(-1) === 'no'))
   const mail = calls.find((c) => c.url === 'https://api.resend.com/emails')
   assert.equal(mail.body.attachments.length, 1)
   assert.ok(Buffer.from(mail.body.attachments[0].content, 'base64').toString().startsWith('submission_id,'))
@@ -93,4 +105,19 @@ test('handler: 405, 415, 400 and 503 paths', async () => {
   delete process.env.PILOT_SHEET_WEBHOOK_URL; delete process.env.RESEND_API_KEY
   assert.equal((await post(JSON.stringify(good()))).status, 503)
   Object.assign(process.env, saved)
+})
+
+test('checks completeness, allocation, recorded evidence and scores against the registry', () => {
+  for (const mutate of [
+    b => b.records.pop(),
+    b => { b.records[1] = { ...b.records[0], trial_index: 2 } },
+    b => { b.session.order_group = 'group_b' },
+    b => { b.records[0].is_unsupported_claim = true },
+    b => { b.records[0].aqua_days_with_file = 0 },
+    b => { b.session.benchmark_sha256 = '' },
+  ]) {
+    const body = good()
+    mutate(body)
+    assert.equal(validateSubmission(body).ok, false)
+  }
 })

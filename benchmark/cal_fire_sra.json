@@ -1,0 +1,78 @@
+{
+  "scope": "CAL FIRE State Responsibility Area",
+  "table": "Redbook Graphic Figure 9, number of fires by month (January through December). State Responsibility annual totals on PDF page 6.",
+  "years": {
+    "2022": {
+      "source": "https://34c031f8-c9fd-4018-8c5a-4159cdff6b0d-cdn-endpoint.azureedge.net/-/media/calfire-website/misc-doc/2022-redbook---wildfire-activity-statistics.pdf?hash=77EE5093000CF6BF793B703BF951CC26&rev=1c2ac22a02b24a66b42d638024e3c0e5#page=48",
+      "annual_total": 3333,
+      "fires_by_month": [
+        96,
+        188,
+        228,
+        238,
+        423,
+        499,
+        503,
+        367,
+        309,
+        250,
+        193,
+        39
+      ]
+    },
+    "2023": {
+      "source": "https://www.fire.ca.gov/-/media/calfire-website/our-impact/fire-statistics/2023_redbook_final.pdf#page=50",
+      "annual_total": 3236,
+      "fires_by_month": [
+        35,
+        79,
+        19,
+        167,
+        285,
+        560,
+        608,
+        454,
+        328,
+        314,
+        262,
+        125
+      ]
+    },
+    "2024": {
+      "source": "https://34c031f8-c9fd-4018-8c5a-4159cdff6b0d-cdn-endpoint.azureedge.net/-/media/calfire-website/our-impact/fire-statistics/2024_redbook_final.pdf?hash=B582200D6531921DC40B3AB1976D1180&rev=d0681f53a38b40dc968658ab8852a920#page=56",
+      "annual_total": 3554,
+      "fires_by_month": [
+        49,
+        29,
+        57,
+        101,
+        413,
+        658,
+        653,
+        449,
+        378,
+        346,
+        294,
+        127
+      ]
+    },
+    "2025": {
+      "source": "https://34c031f8-c9fd-4018-8c5a-4159cdff6b0d-cdn-endpoint.azureedge.net/-/media/calfire-website/our-impact/fire-statistics/2025_redbook_final.pdf#page=53",
+      "annual_total": 3693,
+      "fires_by_month": [
+        157,
+        64,
+        53,
+        159,
+        563,
+        594,
+        630,
+        607,
+        395,
+        298,
+        111,
+        62
+      ]
+    }
+  }
+}
