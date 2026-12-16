@@ -11,6 +11,7 @@ export const evidenceLabels = {
 export interface LocationEvidence {
   id: string
   name: string
+  calibration?: 'Calibrated locally' | 'Raw observations only'
   kind: keyof typeof evidenceLabels
   eligible: number
   byYear: number[]
@@ -42,13 +43,13 @@ export function cityEvidence(c: GlobalCityRecord): LocationEvidence | null {
   const active = paired.filter(m => (m.r_aqua ?? 0) > 0).length
   const detections = `Aqua recorded detections in ${active} of ${counts.eligible} paired months.`
   if (c.status === 'raw_only' && !c.calibration) {
-    return { ...base, kind: 'raw', detail: `Only raw satellite rates are available here. ${detections}` }
+    return { ...base, kind: 'raw', calibration: 'Raw observations only', detail: `Only raw satellite rates are available here. ${detections}` }
   }
   if (c.status !== 'calibrated_local' || !c.calibration || !(c.calibration.stage_a_variants.full_training > 0)) return null
   const check = validRate(stats.residual_ai_mae)
-    ? 'This box has a local rate comparison. Trend directions were not evaluated.'
+    ? 'This box was calibrated on its own 2016–2018 data. The evaluation compared rates only. Trend directions were not tested.'
     : 'This box has a local calibration but no published AI rate score.'
-  return { ...base, kind: 'city', detail: `${check} ${detections}` }
+  return { ...base, kind: 'city', calibration: 'Calibrated locally', detail: `${check} ${detections}` }
 }
 
 export function regionalEvidence(b: SensorSwitchBenchmark, id: string): LocationEvidence | null {

@@ -214,6 +214,28 @@
   gap: 0.35rem;
   align-items: center;
 }
+.gmap__overview, .gmap__selection {
+  background: #0d1419;
+  border: 1px solid #394347;
+  border-radius: 8px;
+  color: #f0e6ce;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  font: 400 .875rem/1.45 var(--sans);
+}
+.gmap__overview p { margin: 0; color: #ded7c9; }
+.gmap__selection, .gmap__key { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.gmap__selection strong { overflow-wrap: anywhere; }
+.gmap .leaflet-tooltip { max-width: min(220px, 42vw); white-space: normal; overflow-wrap: anywhere; }
+.gmap__key span { display: inline-flex; align-items: center; gap: 6px; }
+.gmap__key span::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #38bdf8; }
+.gmap__key span + span::before { background: #f59e0b; }
+.gmap__overview summary { color: #fcd34d; cursor: pointer; padding: 6px 0; }
+.gmap__overview .gmap__btn { color: #9ee2ff; border-color: #376077; min-height: 37px; font-size: .8125rem; }
+.gmap__overview details .gmap__btn { color: #fcd34d; border-color: #775b37; }
+.gmap__layers .gmap__btn[aria-pressed=true] { color: #ffdd99; border-color: #ffcd78; }
+.gmap__overview :focus-visible { outline: 2px solid #ffcd78; outline-offset: 2px; }
 
 .gmap__quicklabel {
   font-size: 0.75rem;

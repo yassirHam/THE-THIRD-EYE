@@ -118,6 +118,7 @@ export default function GlobalMap({
   const [pendingNotice, setPendingNotice] = useState<PlacePreset | null>(null)
   const [globalCities, setGlobalCities] = useState<GlobalCitiesArtifact | null>(null)
   const [selectedCity, setSelectedCity] = useState<GlobalCityRecord | null>(null)
+  const [cityOverview, setCityOverview] = useState<'Morocco' | 'All cities' | null>(null)
   const [transferReport, setTransferReport] = useState<RegionalTransferReport | null>(null)
   const [selectedTransfer, setSelectedTransfer] = useState<RegionalTransferReport | null>(null)
   const [bench, setBench] = useState<SensorSwitchBenchmark | null>(null)
@@ -232,6 +233,14 @@ export default function GlobalMap({
     ]
   }, [globalCities, transferReport])
 
+  const overviewPlaces = useMemo(() => {
+    const places = allPlaces.filter(p => p.cityRecord && (cityOverview === 'All cities' || p.country === cityOverview))
+    return {
+      local: places.filter(p => p.status === 'calibrated_local'),
+      raw: places.filter(p => p.status === 'raw_only'),
+    }
+  }, [allPlaces, cityOverview])
+
   const filteredPlaces = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return allPlaces
@@ -301,7 +310,7 @@ export default function GlobalMap({
       const [w, s, e, n] = c.bbox
       const isSel = selectedCity?.city_id === c.city_id
       const isCal = c.status === 'calibrated_local'
-      const color = isSel ? '#facc15' : isCal ? '#38bdf8' : '#f59e0b'
+      const color = isCal ? '#38bdf8' : '#f59e0b'
 
       const rect = L.rectangle([[s, w], [n, e]], {
         color,
@@ -310,10 +319,12 @@ export default function GlobalMap({
         fillColor: color,
         fillOpacity: isSel ? 0.28 : 0.14,
       })
-      const ahTxt = isCal && c.calibration ? `a_H = ${c.calibration.stage_a_variants.full_training.toFixed(2)}×` : 'raw observations only'
+      const ahTxt = isCal && c.calibration ? `calibrated locally, a_H = ${c.calibration.stage_a_variants.full_training.toFixed(2)}×` : 'raw observations only'
       const tip = `${c.name} — NASA LP DAAC (${ahTxt}, ${c.n_fp.toLocaleString()} cells)`
       rect.bindTooltip(tip, { sticky: true })
       const onPick = () => {
+        setCityOverview(null)
+        setQuery(c.name)
         setPendingNotice(null)
         setSelectedTransfer(null)
         setSelectedCity(c)
@@ -324,8 +335,8 @@ export default function GlobalMap({
 
       const dot = L.circleMarker([c.lat, c.lon], {
         radius: isSel ? 7 : 5,
-        color: '#090d11',
-        weight: 1.2,
+        color: isSel ? '#ffffff' : '#090d11',
+        weight: isSel ? 2.5 : 1.2,
         fillColor: color,
         fillOpacity: 0.92,
       })
@@ -351,6 +362,8 @@ export default function GlobalMap({
         : `${transferReport.region.name} — Evaluated transfer pilot`
       rect.bindTooltip(tip, { sticky: true })
       const onPickTransfer = () => {
+        setCityOverview(null)
+        setQuery(transferReport.region.name)
         setPendingNotice(null)
         setSelectedCity(null)
         setSelectedTransfer(transferReport)
@@ -428,6 +441,8 @@ export default function GlobalMap({
       })
       poly.bindTooltip(`${area?.name ?? o.name} — Evaluated (NASA LP DAAC 1 km verified)`, { sticky: true })
       poly.on('click', () => {
+        setCityOverview(null)
+        setQuery('')
         setPendingNotice(null)
         setSelectedCity(null)
         setSelectedTransfer(null)
@@ -440,6 +455,7 @@ export default function GlobalMap({
 
   const jumpToPlace = (place: PlacePreset) => {
     const map = mapRef.current
+    setCityOverview(null)
     setQuery(place.name)
     setSearchOpen(false)
     if (place.status === 'evaluated' && place.regionId) {
@@ -467,41 +483,42 @@ export default function GlobalMap({
     }
   }
 
-  const fitEvaluated = () => {
-    const map = mapRef.current
+  const clearSelection = () => {
+    setQuery('')
+    setSearchOpen(false)
+    setCityOverview(null)
     setPendingNotice(null)
     setSelectedCity(null)
     setSelectedTransfer(null)
+  }
+
+  const fitEvaluated = () => {
+    const map = mapRef.current
+    clearSelection()
     if (!map) return
     map.flyTo([45.5, -122.0], 4, { duration: 0.5 })
   }
 
-  const fitUsCities = () => {
+  const fitCities = (country: 'Morocco' | 'All cities') => {
     const map = mapRef.current
-    setPendingNotice(null)
-    setSelectedTransfer(null)
-    if (!map) return
-    map.flyTo([39.5, -98.5], 4, { duration: 0.5 })
-  }
-
-  const fitMorocco = () => {
-    const map = mapRef.current
-    setPendingNotice(null)
-    setSelectedTransfer(null)
-    if (!map) return
-    map.flyTo([31.5, -7.2], 5, { duration: 0.5 })
+    clearSelection()
+    setCityOverview(country)
+    const cities = globalCities?.cities.filter(c => country === 'All cities' || c.country === country)
+    if (!map || !cities?.length) return
+    const bounds = L.latLngBounds(cities.map(c => [c.lat, c.lon] as [number, number]))
+    map.stop().fitBounds(bounds, { paddingTopLeft: [24, 30], paddingBottomRight: [24, 54], animate: false })
   }
 
   const showWorld = () => {
     const map = mapRef.current
+    clearSelection()
+    if (globalCities) setCityOverview('All cities')
     if (!map) return
     map.flyTo([24.0, 5.0], 2, { duration: 0.55 })
   }
 
   const focusArea = (id: string) => {
-    setPendingNotice(null)
-    setSelectedCity(null)
-    setSelectedTransfer(null)
+    clearSelection()
     onSelect(id)
     const map = mapRef.current
     const o = outlines.find((x) => x.id === id)
@@ -526,7 +543,11 @@ export default function GlobalMap({
             onClick={() => setSearchOpen(true)}
             onChange={(e) => { setQuery(e.target.value); setSearchOpen(true) }}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && filteredPlaces.length) { e.preventDefault(); jumpToPlace(filteredPlaces[0]) }
+              if (e.key === 'Enter' && filteredPlaces.length) {
+                e.preventDefault()
+                if (query.trim().toLowerCase() === 'morocco') fitCities('Morocco')
+                else jumpToPlace(filteredPlaces[0])
+              }
               if (e.key === 'Escape') setSearchOpen(false)
             }}
           />
@@ -569,16 +590,47 @@ export default function GlobalMap({
           <button type="button" className="gmap__btn" onClick={fitEvaluated}>California + BC</button>
           {globalCities && (
             <>
-              <button type="button" className="gmap__btn" onClick={fitUsCities}>
+              <button type="button" className="gmap__btn" onClick={() => fitCities('All cities')}>
                 All {globalCities.progress.n_cities_completed} cities
               </button>
-              <button type="button" className="gmap__btn" onClick={fitMorocco}>Morocco</button>
+              <button type="button" className="gmap__btn" aria-pressed={cityOverview === 'Morocco'} onClick={() => fitCities('Morocco')}>Morocco</button>
             </>
           )}
           <button type="button" className="gmap__btn" onClick={showWorld}>World</button>
         </div>
       </div>
 
+      {cityOverview && (
+        <section className="gmap__overview" aria-label={`${cityOverview} calibration overview`}>
+          <strong>{cityOverview} · {overviewPlaces.local.length + overviewPlaces.raw.length} study areas</strong>
+          <div className="gmap__key" role="status">
+            <span>{overviewPlaces.local.length} calibrated locally</span>
+            <span>{overviewPlaces.raw.length} raw only</span>
+          </div>
+          {cityOverview === 'Morocco' && (
+            <>
+              <div className="gmap__quickcities" role="group" aria-label="Locally calibrated Moroccan areas">
+                {overviewPlaces.local.map(p => <button key={p.id} type="button" className="gmap__btn" onClick={() => jumpToPlace(p)}>{p.name.split(',')[0]}</button>)}
+              </div>
+              <details>
+                <summary>Show {overviewPlaces.raw.length} raw-only areas</summary>
+                <div className="gmap__quickcities">
+                  {overviewPlaces.raw.map(p => <button key={p.id} type="button" className="gmap__btn" onClick={() => jumpToPlace(p)}>{p.name.split(',')[0]}</button>)}
+                </div>
+              </details>
+              <p>Each local calibration uses that area’s own 2016–2018 observations. These comparisons cover satellite rates, without a national trend verdict.</p>
+            </>
+          )}
+        </section>
+      )}
+      {selectedCity && (
+        <div className="gmap__selection" role="status">
+          <strong>{selectedCity.name}</strong>
+          <span className={`gmap__tag gmap__tag--${selectedCity.status === 'calibrated_local' ? 'city' : 'raw'}`}>
+            {selectedCity.status === 'calibrated_local' ? 'Calibrated locally' : 'Raw observations only'}
+          </span>
+        </div>
+      )}
       <div className="gmap__stage">
         <div
           ref={containerRef}
@@ -591,7 +643,7 @@ export default function GlobalMap({
         </div>
       </div>
 
-      {!compact && (
+      {!compact && !cityOverview && (
         <LocationEvidencePanel
           selected={selectedCity?.city_id ?? selectedTransfer?.region.id ?? pendingNotice?.id ?? selected}
           benchmark={bench}
@@ -600,7 +652,7 @@ export default function GlobalMap({
         />
       )}
 
-      {!compact && regionEvidenceCard && !selectedCity && !selectedTransfer && !pendingNotice && (
+      {!compact && !cityOverview && regionEvidenceCard && !selectedCity && !selectedTransfer && !pendingNotice && (
         <section className="gmap__ecard" aria-label={`${regionEvidenceCard.regionName} region evidence card`}>
           <div className="gmap__ecard-head">
             <div>
@@ -676,7 +728,7 @@ export default function GlobalMap({
                 </details>
               )}
             </div>
-            <button type="button" className="gmap__btn" onClick={() => setSelectedCity(null)}>Close</button>
+            <button type="button" className="gmap__btn" onClick={() => selectedCity.country === 'Morocco' ? fitCities('Morocco') : fitEvaluated()}>Close</button>
           </div>
 
           {selectedCity.status === 'calibrated_local' && selectedCity.calibration ? (
@@ -781,7 +833,7 @@ export default function GlobalMap({
                   {selectedTransfer.region.id} · {selectedTransfer.footprint_cells.toLocaleString()} native 1 km cells · {selectedTransfer.products.aqua} + {selectedTransfer.products.viirs} · {selectedTransfer.protocol_version}
                 </small>
               </div>
-              <button type="button" className="gmap__btn" onClick={() => setSelectedTransfer(null)}>Close</button>
+              <button type="button" className="gmap__btn" onClick={fitEvaluated}>Close</button>
             </div>
             <dl className="gmap__ecard-grid">
               <div>

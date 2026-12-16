@@ -362,6 +362,10 @@ test('map labels reflect published evidence scope, independent of the winning es
   const profiles = cities.map(cityEvidence)
   assert.equal(profiles.filter(p => p?.kind === 'city').length, 41)
   assert.equal(profiles.filter(p => p?.kind === 'raw').length, 21)
+  const morocco = cities.filter(c => c.country === 'Morocco').map(cityEvidence)
+  assert.deepEqual(morocco.filter(p => p?.calibration === 'Calibrated locally').map(p => p.id).sort(),
+    ['MA-CASABLANCA', 'MA-FES', 'MA-KENITRA', 'MA-LARACHE', 'MA-MEKNES', 'MA-TANGIER', 'MA-TETOUAN'])
+  assert.equal(morocco.filter(p => p?.calibration === 'Raw observations only').length, 14)
   for (const [i, p] of profiles.entries()) {
     assert.equal(p.eligible, cities[i].eval_2022_2025.n_paired_eligible)
     assert.equal(p.byYear.reduce((a, b) => a + b, 0), p.eligible)
