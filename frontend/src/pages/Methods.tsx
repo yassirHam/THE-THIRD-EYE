@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import SiteHeader from '../components/SiteHeader'
 import { FACTS } from '../content/facts'
+import uncertaintyValidation from '../content/uncertaintyValidation.json'
 import { NASA_BRANDING_RULE, SI_USE } from '../lib/credits'
 import './methods.css'
 import { setPageTitle } from '../content/pageTitles'
@@ -87,6 +88,89 @@ function MoroccoComparison() {
   )
 }
 
+function UncertaintyValidation() {
+  const rel = uncertaintyValidation.reliability
+  const px = (pct: number) => 56 + (pct / 100) * 290
+  const py = (pct: number) => 192 - (pct / 100) * 168
+  const absPts = rel.map((r) => `${px(r.nominal_pct).toFixed(1)},${py(r.absolute_pct).toFixed(1)}`).join(' ')
+  const sclPts = rel.map((r) => `${px(r.nominal_pct).toFixed(1)},${py(r.scaled_pct).toFixed(1)}`).join(' ')
+  const c25 = uncertaintyValidation.conservative_2025
+  const desc = rel.map((r) => `${r.nominal_pct}% nominal: absolute ${r.absolute_pct}%, scaled ${r.scaled_pct}%`).join('; ')
+
+  return (
+    <section id="uncertainty" className="doc__section">
+      <h2>8b. Statistical uncertainty &amp; reliability validation</h2>
+      <p>
+        We audited the published out-of-fold error scale for temporal leakage and tested monthly quantile calibration,
+        nested leave-one-year-out penalty selection, and a conservative yearly multiplier across the{' '}
+        {uncertaintyValidation.months} eligible 2023–2025 open months (reserving 2022 as warmup).
+      </p>
+
+      <div className="doc__rel">
+        <svg className="doc__relsvg" viewBox="0 0 380 230" role="img" aria-labelledby="rel-title rel-desc">
+          <title id="rel-title">Empirical vs. nominal coverage reliability curve (54 eligible months)</title>
+          <desc id="rel-desc">{desc}. Both monthly quantile calibrators fall below the ideal diagonal.</desc>
+          {[0, 25, 50, 75, 100].map((v) => (
+            <g key={v}>
+              <line x1={px(0)} y1={py(v)} x2={px(100)} y2={py(v)} stroke="rgba(229,217,188,0.12)" />
+              <text x={px(0) - 8} y={py(v) + 4} textAnchor="end" fill="#e5d9bc" fontSize="11">{v}%</text>
+            </g>
+          ))}
+          {[0, 25, 50, 65, 80, 100].map((v) => (
+            <text key={v} x={px(v)} y={py(0) + 16} textAnchor="middle" fill="#e5d9bc" fontSize="10.5">{v}%</text>
+          ))}
+          <text x={px(50)} y={224} textAnchor="middle" fill="#b8b09c" fontSize="11">Nominal target coverage</text>
+          <line x1={px(0)} y1={py(0)} x2={px(100)} y2={py(100)} stroke="rgba(229,217,188,0.55)" strokeDasharray="4 4" strokeWidth="1.4" />
+          <polyline fill="none" stroke="#e5a43b" strokeWidth="2.4" points={absPts} />
+          <polyline fill="none" stroke="#729c9e" strokeWidth="2.4" points={sclPts} />
+          {rel.map((r) => (
+            <g key={r.nominal_pct}>
+              <circle cx={px(r.nominal_pct)} cy={py(r.absolute_pct)} r="4" fill="#e5a43b" />
+              <circle cx={px(r.nominal_pct)} cy={py(r.scaled_pct)} r="4" fill="#729c9e" />
+            </g>
+          ))}
+        </svg>
+        <p className="doc__relleg">
+          <span><i style={{ borderTop: '2px dashed rgba(229,217,188,0.65)' }} /> Ideal calibration</span>
+          <span><i style={{ background: '#e5a43b' }} /> Prior monthly absolute errors (33.3% / 59.3% / 72.2%)</span>
+          <span><i style={{ background: '#729c9e' }} /> Prior monthly scaled errors (25.9% / 55.6% / 74.1%)</span>
+        </p>
+      </div>
+
+      <div className="doc__tablewrap" tabIndex={0} role="region" aria-label="Uncertainty validation table (scrolls sideways on small screens)">
+        <table className="doc__table">
+          <caption className="sr-only">Comparison of six uncertainty allowances across 54 eligible 2023–2025 months</caption>
+          <thead>
+            <tr>
+              <th scope="col">Allowance (2023–2025, n = {uncertaintyValidation.months})</th>
+              <th scope="col">Covered</th>
+              <th scope="col">Mean half-width</th>
+              <th scope="col">Interval score ↓</th>
+              <th scope="col">Correct / issued</th>
+            </tr>
+          </thead>
+          <tbody>
+            {uncertaintyValidation.methods.map((m) => (
+              <tr key={m.label} className={m.label.includes('Published') ? 'is-hi' : ''}>
+                <th scope="row">{m.label}</th>
+                <td>{m.covered} / {uncertaintyValidation.months} ({(100 * m.covered / uncertaintyValidation.months).toFixed(1)}%)</td>
+                <td>{m.mean_half_width.toFixed(6)}</td>
+                <td>{m.mean_interval_score.toFixed(6)}</td>
+                <td>{m.correct} / {m.issued} ({m.incorrect} wrong)</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="doc__scorecard">
+        <p><b>What did the audit find?</b> The published scale carries an indirect leave-one-year-out penalty selection dependency on training years. Removing it via nested selection narrows intervals slightly (0.016098 vs 0.016425) with zero change in directional decisions.</p>
+        <p><b>Verdict — keep the published model frozen.</b> Published coverage dipped to {c25.published_covered}/{c25.months} in 2025. A conservative yearly multiplier raised 2025 coverage to {c25.candidate_covered}/{c25.months} but worsened the 2025 interval score ({c25.candidate_score.toFixed(6)} vs {c25.published_score.toFixed(6)}) without improving directional accuracy.</p>
+      </div>
+    </section>
+  )
+}
+
 export default function Methods() {
   const { hash } = useLocation()
   const o = FACTS.open
@@ -119,7 +203,7 @@ export default function Methods() {
           {[
             ['judges', 'Judges: 3-minute tour'], ['question', 'Question and unit'], ['data', 'Data'], ['split', 'Time split'],
             ['methods', 'Methods'], ['metrics', 'Metrics'], ['results', 'Results'], ['simpler', 'Where simpler methods win'],
-            ['morocco', 'Morocco'], ['sealed', 'Sealed test'], ['limits', 'Limits'], ['prereg', 'Fixed in advance'], ['reproduce', 'Reproduce'],
+            ['morocco', 'Morocco'], ['sealed', 'Sealed test'], ['uncertainty', 'Uncertainty validation'], ['limits', 'Limits'], ['prereg', 'Fixed in advance'], ['reproduce', 'Reproduce'],
             ['cite', 'Cite and license'], ['ai', 'Use of AI'],
           ].map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
         </nav>
@@ -299,12 +383,14 @@ export default function Methods() {
           </p>
         </section>
 
+        <UncertaintyValidation />
+
         <section id="limits" className="doc__section">
           <h2>9. Limits</h2>
           <ul>
             <li>Aqua is a reference satellite, not ground truth. Agreement with Aqua shows consistency between sensors, not what burned on the ground.</li>
             <li>Clouds and missing observations can coincide with different fire conditions. Dividing by usable observations cannot remove that bias.</li>
-            <li>Checking against independent fire records, perimeters and burned area remains future work. A change in detections alone cannot establish fire severity.</li>
+            <li>Exploratory comparisons against external incident counts (CAL FIRE SRA across 45 California contrasts and BC Wildfire Service across 7,173 fires / 41 contrasts) appear in <Link to="/mission?view=results">Results</Link> and show no ordering advantage for the learned correction. Fire perimeter polygons, burned-area validation, and external coverage remain unverified.</li>
             <li>The out-of-fold error scale is estimated from three training years; it cannot cover every source of error.</li>
             <li>Aqua's orbit has drifted in recent years, and Suomi NPP data ended on November 2, 2026. NOAA-20 is a separate platform and inherits nothing.</li>
             <li>The sample is small: {o.eligible} open months and {s.months} sealed months in two regions.</li>
