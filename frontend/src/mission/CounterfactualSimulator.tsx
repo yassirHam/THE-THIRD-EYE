@@ -137,8 +137,9 @@ export default function CounterfactualSimulator({ activeCaseId }: { activeCaseId
   )
 
   const monthEval = useMemo(() => {
-    const kept = activeMonth.blocks.filter((b) => b.status === 'recorded' && !hiddenBlocks[b.block_id])
-    const hiddenList = activeMonth.blocks.filter((b) => b.status === 'recorded' && hiddenBlocks[b.block_id])
+    const isSelectable = (status: string) => status === 'recorded' || status === 'partially_recorded'
+    const kept = activeMonth.blocks.filter((b) => isSelectable(b.status) && !hiddenBlocks[b.block_id])
+    const hiddenList = activeMonth.blocks.filter((b) => isSelectable(b.status) && hiddenBlocks[b.block_id])
     const dSum = kept.reduce((s, b) => s + b.viirs_d, 0)
     const oSum = kept.reduce((s, b) => s + b.viirs_o, 0)
     const daysObs = kept.reduce((s, b) => s + b.days_with_file, 0)
@@ -174,12 +175,12 @@ export default function CounterfactualSimulator({ activeCaseId }: { activeCaseId
     const r = activeMethodReadout
     const hiddenNames = monthEval.hiddenList.map((b) => b.block_id).join(', ') || 'None (0 hidden — full recorded calendar)'
     const kLine = !m.paired_comparison_eligible
-      ? `Archive incomplete (${m.viirs_days_with_file}/${m.days_in_month} VIIRS days); withheld by production coverage rule.`
+      ? (m.ineligible_reason_plain ?? `Archive incomplete (${m.viirs_days_with_file}/${m.days_in_month} VIIRS days); withheld by production coverage rule.`)
       : m.published_ai_label === 'insufficient_evidence'
         ? 'Withheld inside frozen uncertainty margin on full calendar.'
         : m.k_star_blocks === null
           ? `Survives every non-empty in-month block subset (1-block stability ${m.stability_1_block_drop_pct}%; analytical min-days bound >= ${m.analytical_min_days_bound} days).`
-          : `k* = ${m.k_star_blocks} in-month block(s) removed collapses verdict (1-block stability ${m.stability_1_block_drop_pct}%; analytical min-days bound ${m.analytical_min_days_bound} days).`
+          : `k* = ${m.k_star_blocks} in-month block(s) / d* = ${m.d_star_days} days removed collapses verdict (1-block stability ${m.stability_1_block_drop_pct}%; analytical min-days bound ${m.analytical_min_days_bound} days).`
     const md = [
       `# THE THIRD EYE — Counterfactual Stability Certificate`,
       ``,
@@ -203,7 +204,13 @@ export default function CounterfactualSimulator({ activeCaseId }: { activeCaseId
       `| Block | Kind | Days | Status | VIIRS D | VIIRS O | Rate |`,
       `|---|---|---:|---|---:|---:|---:|`,
       ...m.blocks.map((b) => {
-        const st = b.status === 'genuinely_unavailable' ? 'Genuinely unavailable' : hiddenBlocks[b.block_id] ? 'Intentionally hidden' : 'Recorded'
+        const st = b.status === 'genuinely_unavailable'
+          ? 'Genuinely unavailable'
+          : hiddenBlocks[b.block_id]
+            ? 'Intentionally hidden'
+            : b.status === 'partially_recorded'
+              ? `Partial (${b.days_with_file}/${b.days_in_period}d; missing locked)`
+              : 'Recorded'
         return `| ${b.block_id} | ${b.kind} | ${b.days_with_file}/${b.days_in_period} | ${st} | ${b.viirs_d} | ${b.viirs_o} | ${b.viirs_rate?.toFixed(6) ?? '—'} |`
       }),
       ``,
@@ -221,10 +228,16 @@ export default function CounterfactualSimulator({ activeCaseId }: { activeCaseId
     const m = activeMonth
     const r = activeMethodReadout
     const rows = m.blocks.map((b) => {
-      const st = b.status === 'genuinely_unavailable' ? 'Genuinely unavailable' : hiddenBlocks[b.block_id] ? 'Intentionally hidden' : 'Recorded'
+      const st = b.status === 'genuinely_unavailable'
+        ? 'Genuinely unavailable'
+        : hiddenBlocks[b.block_id]
+          ? 'Intentionally hidden'
+          : b.status === 'partially_recorded'
+            ? `Partial (${b.days_with_file}/${b.days_in_period}d)`
+            : 'Recorded'
       return `<tr><td>${escHtml(b.block_id)}</td><td>${escHtml(b.kind.replace('_', ' '))}</td><td>${b.days_with_file}/${b.days_in_period}</td><td>${escHtml(st)}</td><td>${b.viirs_d}</td><td>${b.viirs_o.toLocaleString()}</td><td>${b.viirs_rate?.toFixed(6) ?? '—'}</td></tr>`
     }).join('')
-    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Stability Certificate · ${escHtml(m.region_name)} ${escHtml(m.period_label)}</title><style>body{font:15px/1.5 system-ui,sans-serif;color:#182429;background:#f2f4f4;margin:0;padding:24px}main{max-width:860px;margin:auto;background:#fff;padding:32px;border-top:5px solid #8c5a0a}h1{margin:.2em 0;font:600 1.8em Georgia,serif}table{width:100%;border-collapse:collapse;margin:14px 0;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid #d2dada;padding:6px;text-align:right}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2),th:nth-child(4),td:nth-child(4){text-align:left}thead th{background:#edf3f2}code{font-size:.88em}@media print{body{background:#fff;padding:0}main{padding:0;border:none}}</style></head><body><main><b>THE THIRD EYE · COUNTERFACTUAL STABILITY CERTIFICATE</b><h1>${escHtml(m.region_name)} · ${escHtml(m.period_label)} (${escHtml(m.case_id)})</h1><p><strong>Published verdict:</strong> ${escHtml(VERDICT_LABELS[m.published_ai_label])} · <strong>Aqua reference:</strong> ${escHtml(VERDICT_LABELS[m.aqua_reference_label])} · <strong>k* tipping point:</strong> ${m.k_star_blocks === null ? (m.paired_comparison_eligible && m.published_ai_label !== 'insufficient_evidence' ? 'Survives all non-empty in-month subsets' : 'Not issued') : `${m.k_star_blocks} block(s)`} · <strong>1-block stability:</strong> ${m.stability_1_block_drop_pct !== null ? `${m.stability_1_block_drop_pct}%` : 'n/a'} · <strong>Min-days bound:</strong> ${m.analytical_min_days_bound !== null ? `${m.analytical_min_days_bound}d` : 'n/a'}</p><p><strong>Counterfactual state (${escHtml(METHOD_LABELS[method])}):</strong> ${monthEval.daysObs}/${m.days_in_month} days active → rate ${r.rate?.toFixed(6) ?? '—'}, Δ ${r.effect !== null ? (r.effect >= 0 ? '+' : '') + r.effect.toFixed(6) : '—'}, gate ±${r.gate.toFixed(6)}, verdict <strong>${escHtml(VERDICT_LABELS[r.label])}</strong> (${monthEval.productionComplete ? 'Eligible' : 'Withheld — incomplete calendar'}).</p><table><thead><tr><th>Block</th><th>Kind</th><th>Days</th><th>Status</th><th>VIIRS D</th><th>VIIRS O</th><th>Rate</th></tr></thead><tbody>${rows}</tbody></table><p><strong>Benchmark SHA-256:</strong> <code>${escHtml(FACTS.benchmark.sha256)}</code> · Reproduce: <code>python benchmark/counterfactual_stability.py</code></p></main></body></html>`
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Stability Certificate · ${escHtml(m.region_name)} ${escHtml(m.period_label)}</title><style>body{font:15px/1.5 system-ui,sans-serif;color:#182429;background:#f2f4f4;margin:0;padding:24px}main{max-width:860px;margin:auto;background:#fff;padding:32px;border-top:5px solid #8c5a0a}h1{margin:.2em 0;font:600 1.8em Georgia,serif}table{width:100%;border-collapse:collapse;margin:14px 0;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid #d2dada;padding:6px;text-align:right}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2),th:nth-child(4),td:nth-child(4){text-align:left}thead th{background:#edf3f2}code{font-size:.88em}@media print{body{background:#fff;padding:0}main{padding:0;border:none}}</style></head><body><main><b>THE THIRD EYE · COUNTERFACTUAL STABILITY CERTIFICATE</b><h1>${escHtml(m.region_name)} · ${escHtml(m.period_label)} (${escHtml(m.case_id)})</h1><p><strong>Published verdict:</strong> ${escHtml(VERDICT_LABELS[m.published_ai_label])} · <strong>Aqua reference:</strong> ${escHtml(VERDICT_LABELS[m.aqua_reference_label])} · <strong>k* / d* tipping point:</strong> ${m.k_star_blocks === null ? (m.paired_comparison_eligible && m.published_ai_label !== 'insufficient_evidence' ? 'Survives all non-empty in-month subsets' : 'Not issued') : `${m.k_star_blocks} block(s) / ${m.d_star_days} days`} · <strong>1-block stability:</strong> ${m.stability_1_block_drop_pct !== null ? `${m.stability_1_block_drop_pct}%` : 'n/a'} · <strong>Min-days bound:</strong> ${m.analytical_min_days_bound !== null ? `${m.analytical_min_days_bound}d` : 'n/a'}</p><p><strong>Counterfactual state (${escHtml(METHOD_LABELS[method])}):</strong> ${monthEval.daysObs}/${m.days_in_month} days active → rate ${r.rate?.toFixed(6) ?? '—'}, Δ ${r.effect !== null ? (r.effect >= 0 ? '+' : '') + r.effect.toFixed(6) : '—'}, gate ±${r.gate.toFixed(6)}, verdict <strong>${escHtml(VERDICT_LABELS[r.label])}</strong> (${monthEval.productionComplete ? 'Eligible' : 'Withheld — incomplete calendar'}).</p><table><thead><tr><th>Block</th><th>Kind</th><th>Days</th><th>Status</th><th>VIIRS D</th><th>VIIRS O</th><th>Rate</th></tr></thead><tbody>${rows}</tbody></table><p><strong>Benchmark SHA-256:</strong> <code>${escHtml(FACTS.benchmark.sha256)}</code> · Reproduce: <code>python benchmark/counterfactual_stability.py</code></p></main></body></html>`
     downloadBlob(`stability-certificate-${m.case_id.replace(':', '_')}.html`, html, 'text/html')
   }
 
@@ -285,7 +298,7 @@ export default function CounterfactualSimulator({ activeCaseId }: { activeCaseId
                   <optgroup key={grp.label} label={grp.label}>
                     {grp.list.map((m) => (
                       <option key={m.case_id} value={m.case_id}>
-                        {m.region_name} · {m.period_label} ({m.paired_comparison_eligible ? (m.k_star_blocks ? `k* = ${m.k_star_blocks}` : m.published_ai_label === 'insufficient_evidence' ? 'withheld' : 'rock-solid') : `incomplete ${m.viirs_days_with_file}/${m.days_in_month}d`})
+                        {m.region_name} · {m.period_label} ({m.paired_comparison_eligible ? (m.k_star_blocks ? `k* = ${m.k_star_blocks} · d* = ${m.d_star_days}d` : m.published_ai_label === 'insufficient_evidence' ? 'withheld' : 'rock-solid') : `ineligible · VIIRS ${m.viirs_days_with_file}/${m.days_in_month}d · Aqua ${m.aqua_days_with_file}/${m.days_in_month}d`})
                       </option>
                     ))}
                   </optgroup>
@@ -314,8 +327,15 @@ export default function CounterfactualSimulator({ activeCaseId }: { activeCaseId
           <div className="cf-sim__weeks" role="group" aria-label="Exact in-month NASA observation blocks">
             {activeMonth.blocks.map((b) => {
               const isUnavail = b.status === 'genuinely_unavailable'
+              const isPartial = b.status === 'partially_recorded'
               const isHidden = !isUnavail && !!hiddenBlocks[b.block_id]
-              const stateLabel = isUnavail ? 'Genuinely unavailable' : isHidden ? 'Intentionally hidden' : 'Recorded'
+              const stateLabel = isUnavail
+                ? 'Genuinely unavailable'
+                : isHidden
+                  ? 'Intentionally hidden'
+                  : isPartial
+                    ? `Partial (${b.days_with_file}/${b.days_in_period}d · missing locked)`
+                    : 'Recorded'
               const title = b.kind === 'boundary_remainder' ? `Boundary days (${b.days_in_period}d)` : b.block_id
               const dates = b.kind === 'boundary_remainder' ? `In-month edge (${b.days_with_file}/${b.days_in_period}d)` : `${b.start_date.slice(5)} to ${b.end_date.slice(5)}`
               return (
@@ -324,7 +344,7 @@ export default function CounterfactualSimulator({ activeCaseId }: { activeCaseId
                   type="button"
                   disabled={isUnavail}
                   aria-pressed={isHidden}
-                  className={`cf-sim__wk ${isUnavail ? 'is-unavail' : isHidden ? 'is-hidden' : 'is-rec'}`}
+                  className={`cf-sim__wk ${isUnavail ? 'is-unavail' : isHidden ? 'is-hidden' : isPartial ? 'is-partial' : 'is-rec'}`}
                   onClick={() => toggleBlock(b.block_id)}
                 >
                   <span className="cf-sim__wk-id">{title}</span>
@@ -341,7 +361,7 @@ export default function CounterfactualSimulator({ activeCaseId }: { activeCaseId
           <div className="cf-sim__readout" role="status" aria-live="polite">
             <div>
               <span>Active calendar</span>
-              <strong>{monthEval.daysObs}/{activeMonth.days_in_month} days · {monthEval.keptCount}/{activeMonth.blocks.length} blocks kept · {monthEval.hiddenList.length} hidden · {activeMonth.unavailable_blocks_count} unavailable</strong>
+              <strong>{monthEval.daysObs}/{activeMonth.days_in_month} observed VIIRS days · {monthEval.keptCount}/{activeMonth.blocks.length} active blocks · {monthEval.hiddenList.length} hidden{activeMonth.partial_blocks_count > 0 ? ` · ${activeMonth.partial_blocks_count} partial` : ''}{activeMonth.unavailable_blocks_count > 0 ? ` · ${activeMonth.unavailable_blocks_count} empty` : ''}</strong>
             </div>
             <div>
               <span>{METHOD_LABELS[method]} estimate</span>
@@ -367,12 +387,12 @@ export default function CounterfactualSimulator({ activeCaseId }: { activeCaseId
             <p>
               <strong>Minimum-evidence certificate ({activeMonth.region_name}, {activeMonth.period_label}):</strong>{' '}
               {!activeMonth.paired_comparison_eligible
-                ? `Archive missing files (${activeMonth.viirs_days_with_file}/${activeMonth.days_in_month} VIIRS days); production rule withholds regardless of partial rates.`
+                ? (activeMonth.ineligible_reason_plain ?? `Archive missing files (${activeMonth.viirs_days_with_file}/${activeMonth.days_in_month} VIIRS days); production rule withholds.`)
                 : activeMonth.published_ai_label === 'insufficient_evidence'
                   ? 'Already withheld inside the frozen uncertainty margin on the complete calendar.'
                   : activeMonth.k_star_blocks === null
                     ? `Survives every non-empty in-month block subset (1-block drop stability ${activeMonth.stability_1_block_drop_pct}%; analytical daily-drop bound ≥ ${activeMonth.analytical_min_days_bound} days).`
-                    : `Tipping point k* = ${activeMonth.k_star_blocks} in-month block${activeMonth.k_star_blocks === 1 ? '' : 's'} removed collapses the verdict (1-block drop stability ${activeMonth.stability_1_block_drop_pct}%; analytical daily-drop bound ${activeMonth.analytical_min_days_bound} day${activeMonth.analytical_min_days_bound === 1 ? '' : 's'}).`}
+                    : `Tipping point k* = ${activeMonth.k_star_blocks} in-month block${activeMonth.k_star_blocks === 1 ? '' : 's'} (d* = ${activeMonth.d_star_days} days) removed collapses the verdict (1-block drop stability ${activeMonth.stability_1_block_drop_pct}%; analytical daily-drop bound ${activeMonth.analytical_min_days_bound} day${activeMonth.analytical_min_days_bound === 1 ? '' : 's'}).`}
               {activeMonth.most_influential_block && (
                 <> Most influential block: <code>{activeMonth.most_influential_block.block_id}</code> ({activeMonth.most_influential_block.days}d; removing it shifts Δ by {activeMonth.most_influential_block.effect_shift_on_removal.toFixed(4)} → {VERDICT_LABELS[activeMonth.most_influential_block.verdict_without_block]}).</>
               )}

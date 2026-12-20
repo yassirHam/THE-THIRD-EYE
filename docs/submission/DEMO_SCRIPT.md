@@ -6,7 +6,7 @@ Structure: **1-Minute California July 2024 Sentence Challenge · Supported BC Co
 ---
 
 ## [0:00 – 1:00] Unforgettable First Minute: California, July 2024 (`GAUL-3218:2024-07`)
-- **On screen**: Open `/mission?view=case` (opens directly on **California, July 2024** with draft sentence `"California fire activity decreased in July 2024."`).
+- **On screen**: Open `/mission?view=case&case=GAUL-3218:2024-07` (note: `/mission?view=case` defaults to `GAUL-826:2022-09`, British Columbia September 2022; use the case switcher or `?case=GAUL-3218:2024-07` to open directly on **California, July 2024** with draft sentence `"California fire activity decreased in July 2024."`).
 - **Narration**:
   > "You're preparing California's seasonal fire briefing. The new NASA satellite record suggests fire activity fell in July 2024. Would you publish that sentence?"
 - **Action**: Click **`Not enough proof`** (or choose a call), then step through the 3 inline clicks:
@@ -20,8 +20,8 @@ Structure: **1-Minute California July 2024 Sentence Challenge · Supported BC Co
   > "Now compare a case where publishing IS justified. In British Columbia in September 2022, both satellites captured all 30 days. The raw rate was slightly lower, inside our no-change margin. Both single-factor calibration and our model recovered the increase recorded by Aqua."
 - **Action**: Click **`Case 3 · Honest limit`** (`GAUL-826:2022-11`), show how the learned correction brought the reversed estimate inside the practical margin.
 
-## [1:45 – 2:55] Skeptical Judge Proof: Risk–Coverage, Sealed 2020–2021 Holdout & Equal-Budget Repair
-- **On screen**: Switch to **`Overall score`** (`/mission?view=results`), scroll to **Section 4 (Risk–Coverage Frontier + Sealed Holdout)** and **Section 5 (Equal-Budget 1 Extra Look)**.
+## [1:45 – 2:55] Skeptical Judge Proof: Risk–Coverage, Sealed 2020–2021 Holdout, Counterfactual Simulator & Burned-Area Check
+- **On screen**: Switch to **`Overall score`** (`/mission?view=results#counterfactual-sim`), show **Risk–Coverage + Sealed Holdout**, **Independent Burned-Area & Incident Comparisons** (California `603,692` SRA acres & British Columbia `4,997,721.79 ha`), and the interactive **Counterfactual Wildfire Evidence Simulator** ($k^*$ / $d^*$ tipping points across all 96 open months + `.md`/`.html` Stability Certificate export).
 - **Narration**:
   > "Could a simpler rule do as well? On the open data, we tried different thresholds. Two simple methods each reached 42 claims without an observed error. Our model reached 41. So where does learning help? On 46 holdout months, the correction reduced average absolute rate error by 10.3%. It answered 25 of 31 clear cases correctly and withheld six. Without the correction, the same gate answered 26 correctly. Neither issued an unsupported claim."
   > "We also ran an equal-budget archive-check comparison on previously examined 2022–2025 years: hide 9 days, give every method one 3-day block to inspect, and count both recovered and lost correct claims. Simple uncertainty spread was the best method in our archive benchmark (47 to 50 correct on 2024–2025, 105 to 111 pooled). To be completely transparent: the three recovered 2024–2025 trials all come from California September 2025—showing the value of retrieving more days—while California June 2025 shows why choosing which days matters: revealing June 16–18 preserves the correct decrease verdict, whereas June 10–12 chosen by the AI and highest-activity rules causes withdrawal. Judges can click both options live below the table, while we credit Residual AI strictly for its sealed rate-estimation gain."

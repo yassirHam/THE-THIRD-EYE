@@ -1,5 +1,5 @@
 import { coverageSummary, dateReplay } from './benchmarkLoader'
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { markScienceBriefingSeen, wantsScienceBriefing } from '../lib/firstVisit'
 import Hud from '../components/Hud'
@@ -10,7 +10,7 @@ import AreaMap from '../lab/AreaMap'
 import GuidedFireCases from './GuidedFireCases'
 import RiskCoverageCard from './RiskCoverageCard'
 import EnvironmentalComparison from './EnvironmentalComparison'
-import CounterfactualSimulator from './CounterfactualSimulator'
+const CounterfactualSimulator = lazy(() => import('./CounterfactualSimulator'))
 import type { AreaView } from '../lab/model'
 import {
   evaluateBriefingClaim,
@@ -798,6 +798,10 @@ export default function Mission() {
               onRevealBlockIdx={setRevealedBlockIdx}
               onSelectCase={selectCase}
               onOpenExpert={openInExpert}
+              onOpenSimulator={() => {
+                openInExpert('results')
+                window.setTimeout(() => document.getElementById('counterfactual-sim')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150)
+              }}
               onTestHeadline={openHeadlineChecker}
             />
           )}
@@ -1754,7 +1758,9 @@ export default function Mission() {
                 onRevealBlockIdx={setRevealedBlockIdx}
               />
 
-              <CounterfactualSimulator activeCaseId={activeCase?.case_id} />
+              <Suspense fallback={<section id="counterfactual-sim" className="ms__card"><p className="ms__sub">Loading counterfactual simulator…</p></section>}>
+                <CounterfactualSimulator activeCaseId={activeCase?.case_id} />
+              </Suspense>
             </div>
           )}
 

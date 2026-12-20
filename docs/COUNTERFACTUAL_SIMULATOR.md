@@ -13,12 +13,13 @@ Every open calendar month (`2022–2025`, all 96 California and British Columbia
 At `0` hidden blocks, every single one of the 72 complete open months has `0` unavailable blocks, exact calendar-day totals, and identical 6-decimal Residual AI verdict parity against `sensor_switch_benchmark.json`. Every block is explicitly labeled:
 
 1. **Recorded:** Present in NASA `VNP14A1.002` with complete daily files and $\ge 99\%$ processed footprint coverage.
-2. **Intentionally hidden:** A recorded block removed by an interactive counterfactual outage intervention.
-3. **Genuinely unavailable:** Missing or partial in the NASA archive (e.g., `20/31` VIIRS days in California July 2024). Genuinely unavailable blocks are locked and can never be fabricated or recovered.
+2. **Partially recorded:** Present for `1` to `days_in_period - 1` UTC days (e.g., three partial weeks in California July 2024 totaling `10` observed days alongside `10` days in complete blocks = `20/31` observed VIIRS days). Observed counts enter the partial readout while missing days remain locked and never fabricated.
+3. **Intentionally hidden:** A recorded or partial block removed by an interactive counterfactual outage intervention.
+4. **Genuinely unavailable:** `0` daily files or `0` usable land cell-days in the NASA archive. Locked and never fabricated or recovered.
 
-## 1. Exact Minimum-Evidence Tipping Point ($k^*$) Across All 38 Issued Open Claims (`2022–2025`)
+## 1. Exact Minimum-Evidence Tipping Point ($k^*$ Blocks & $d^*$ Days) Across All 38 Issued Open Claims (`2022–2025`)
 
-Evaluating all $2^B - 1$ non-empty subsets of recorded in-month blocks across all 38 AI-issued open months:
+Evaluating all $2^B - 1$ non-empty subsets of recorded in-month blocks across all 38 AI-issued open months, reporting both the smallest block count ($k^*$) and the exact minimum number of calendar days removed ($d^*$, accounting for heterogeneous interior-week vs. boundary-remainder durations):
 
 | Stability tier across 38 AI-issued open months | Count | Examples |
 |---|---:|---|

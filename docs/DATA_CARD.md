@@ -47,17 +47,17 @@ The [NASA VNP14A1.002 product description](https://data.nasa.gov/dataset/viirs-n
 | **Historical Overlap** | 2012-01-19 to 2015-12-31 | Controlled | Use must be formally registered by P1 before inspection. |
 | **Training Split** | 2016-01-01 to 2018-12-31 | Active | Transferred to P1 to compute own-support $a_H$ and diagnostic $a_C$. |
 | **Development Split** | 2019-01-01 to 2019-12-31 | Active | Transferred to P1 for method tuning and boundary verification. |
-| **SEALED Evaluation** | 2020-01-01 to 2021-12-31 | **SEALED** | **Quarantined exclusively for P5.** Quarantined from P1, P2, P3, P4. |
-| **Applicability Window** | 2022-01-01 to 2025-12-31 | Held | Out-of-sample evaluation under Aqua orbit drift dynamics. |
+| **SEALED Evaluation** | 2020-01-01 to 2021-12-31 | **COMPLETED ONE-SHOT (`2026-12-04`)** | Scored once with frozen `2016–2018` models (`eval/sealed_2020_2021/sealed_manifest.json`); raw daily parquet remains offline. |
+| **Applicability Window** | 2022-01-01 to 2025-12-31 | Open Evaluation | 72 complete paired-eligible months across CA & BC (`96` total incl. 24 partial). |
 
-*Phased Access Rule:* P1 receives only 2016–2019 until scientific methods freeze. 2020–2021 exports route strictly to P5 storage.
+*Phased Access Rule:* Training/dev fitting strictly excluded `2020–2021`. Raw `2020–2021` parquet remains offline after the one-shot evaluation.
 
 ---
 
-## 5. Proposed Geographic Evaluation Status
-- **Primary Candidate (Proposed):** `California` (`ADM0_NAME = "United States of America"`, `ADM1_NAME = "California"`)
-- **Backup Candidate (Proposed):** `British Columbia` (`ADM0_NAME = "Canada"`, exact GAUL name `ADM1_NAME = "British Columbia / Colombie-Britannique"`)
-- **Status:** **Proposed candidates, not registered.** Formal registration requires P1 (Rim) sign-off and a frozen numeric feasibility rule, recorded before any outcome is inspected.
+## 5. Geographic Evaluation Status
+- **Registered Primary Region:** `California` (`ADM0_NAME = "United States of America"`, `ADM1_NAME = "California"`, `GAUL-3218`)
+- **Registered Secondary Region:** `British Columbia` (`ADM0_NAME = "Canada"`, exact GAUL name `ADM1_NAME = "British Columbia / Colombie-Britannique"`, `GAUL-826`)
+- **Status:** **Registered and evaluated** (`2016–2018` fit, `2019` dev, `2020–2021` sealed one-shot, `2022–2025` open; Northern Australia Top End savanna transfer pilot withheld at `22/24` eligible months).
 - **All Remaining Blocks:** Designated as `raw_only` (total 64 blocks across US and Canada). Factors calibrated on California or BC must never be inherited by `raw_only` blocks without explicit separate calibration.
 
 ---
@@ -92,7 +92,7 @@ Delivered monthly export for all 64 FAO GAUL Level 1 blocks (2002-07 through 202
 
 *(Note: Sensor columns are null when that sensor has no file in the month (`aqua_days` or `viirs_days` = 0). Common-support columns are null when either sensor has no file.)*
 
-### 6.2 Daily Focus Export (California and British Columbia), pending
+### 6.2 Daily Focus Export (California and British Columbia)
 Raw daily export files are stored as `afterimage_daily_YYYY.csv` (raw export) and converted to validated `afterimage_daily_YYYY.parquet` (checked).
 
 The table schema matches the exact export columns:

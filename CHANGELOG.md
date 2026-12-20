@@ -38,3 +38,8 @@ written on 2026-12-06 as a separate pilot. It is fixed before that pilot's score
 - 2026-12-16 · Regional evidence profiles & Morocco 7-calibrated / 14-raw-only map separation (`447571f`, `94ed9b3`, `a58584c`),
   browser-local Analyze CSV + printable HTML evidence report, exploratory California & British Columbia independent fire-record comparisons,
   claim-checker scope guards, `prior_exposure` screening, isolated uncertainty diagnostics, and unseen-evaluation rehearsal.
+- 2026-12-16 / 2026-12-20 · Counterfactual Wildfire Evidence Simulator (`4b18e58`, `8f2cbe0`: exact in-month partitions across all 96 open months,
+  $k^*$ block and $d^*$ day tipping points, `partially_recorded` block fidelity, leakage-free multi-budget acquisition, and `.md`/`.html` Stability Certificates),
+  43-geography Zero-Preserving & Training-Only Regime-Adaptive Harmonizer (surfaced in `/methods#simpler` and `/lab` city cards),
+  symmetric California (`603,692` SRA burned acres) and British Columbia (`4,997,721.79 ha`) official burned-area corroboration,
+  canonical `THE-THIRD-EYE` repository URLs, `docs/README.md`, `SECURITY.md`, `.zenodo.json`, HTTP security headers, and lazy-loaded simulator chunk.

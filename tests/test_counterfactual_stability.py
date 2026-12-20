@@ -57,12 +57,29 @@ def test_exact_in_month_partition_zero_hidden_parity_and_ui_sync():
         assert st["methods"]["residual_ai"]["label"] == m["published_ai_label"], m["case_id"]
         assert abs(st["methods"]["residual_ai"]["effect"] - m["published_ai_effect"]) <= 2e-6, m["case_id"]
 
-    # California July 2024 remains strictly incomplete with genuinely unavailable blocks locked
+    # California July 2024 preserves all 20 observed VIIRS days across recorded + partially_recorded blocks
     jul24 = next(m for m in full["months"] if m["case_id"] == "GAUL-3218:2024-07")
     assert jul24["paired_comparison_eligible"] is False
-    assert jul24["unavailable_blocks_count"] >= 2
+    assert jul24["partial_blocks_count"] == 3
+    assert jul24["unavailable_blocks_count"] == 0
     assert sum(b["days_in_period"] for b in jul24["blocks"]) == 31
-    assert sum(b["days_with_file"] for b in jul24["blocks"]) == 20
+    assert sum(b["days_with_file"] for b in jul24["blocks"] if b["status"] in ("recorded", "partially_recorded")) == 20
+    assert "VIIRS missing daily files" in (jul24["ineligible_reason_plain"] or "")
+
+    # Verify non-VIIRS exclusions cite Aqua missing files or footprint processing accurately
+    apr22 = next(m for m in full["months"] if m["case_id"] == "GAUL-3218:2022-04")
+    assert "Aqua missing daily files" in (apr22["ineligible_reason_plain"] or "")
+    may25_bc = next(m for m in full["months"] if m["case_id"] == "GAUL-826:2025-05")
+    assert "processed footprint coverage" in (may25_bc["ineligible_reason_plain"] or "")
+
+    # Every single one of all 96 open months preserves exact observed VIIRS day count across active blocks
+    for m in full["months"]:
+        active_days = sum(b["days_with_file"] for b in m["blocks"] if b["status"] in ("recorded", "partially_recorded"))
+        assert active_days == m["viirs_days_with_file"], m["case_id"]
+        if m["k_star_blocks"] is not None:
+            assert isinstance(m["d_star_days"], int) and m["d_star_days"] >= 2, m["case_id"]
+        else:
+            assert m["d_star_days"] is None, m["case_id"]
 
 
 def test_pre_retrieval_selectors_have_zero_hidden_block_leakage():

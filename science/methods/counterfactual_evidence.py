@@ -280,6 +280,28 @@ def analyze_three_day_replay(
     }
 
 
+def _ineligible_reason_plain(cov: Mapping[str, Any], paired_eligible: bool) -> str | None:
+    if paired_eligible:
+        return None
+    days = int(cov["days_in_period"])
+    v_days = int(cov["viirs_days_with_file"])
+    a_days = int(cov["aqua_days_with_file"])
+    v_cov = float(cov.get("viirs_processed_coverage", 1.0))
+    a_cov = float(cov.get("aqua_processed_coverage", 1.0))
+    if v_days < days and a_days < days:
+        return f"Both sensors missing daily files (VIIRS {v_days}/{days} days, Aqua {a_days}/{days} days); production rule withholds."
+    if v_days < days:
+        return f"VIIRS missing daily files ({v_days}/{days} VIIRS days, Aqua {a_days}/{days} days); production rule withholds."
+    if a_days < days:
+        return f"Aqua missing daily files (Aqua {a_days}/{days} days, VIIRS {v_days}/{days} days); production rule withholds."
+    if v_cov < 1.0 or a_cov < 1.0:
+        return (
+            f"Incomplete processed footprint coverage (VIIRS {100.0 * v_cov:.4f}%, Aqua {100.0 * a_cov:.4f}% "
+            f"despite {days}/{days} daily files); production rule requires 100% processed area."
+        )
+    return "Failed paired completeness check; production rule withholds."
+
+
 def analyze_month_partition_counterfactuals(
     *,
     case: Mapping[str, Any],
@@ -288,7 +310,7 @@ def analyze_month_partition_counterfactuals(
     p95_weekly_viirs_rate: float,
 ) -> dict[str, Any]:
     """Partition an exact calendar month into strictly interior NASA ISO weeks plus the
-    exact in-month boundary remainder block, then solve exact k* tipping points.
+    exact in-month boundary remainder block, then solve exact k* (blocks) and d* (days).
     """
     rid = case["region_id"]
     fp = FOOTPRINT_CELLS[rid]
@@ -317,12 +339,12 @@ def analyze_month_partition_counterfactuals(
         files_p = int(w["days_with_file"])
         d_val = float(w["detected_fire_cell_days"] or 0.0)
         o_val = float(w["usable_land_cell_days"] or 0.0)
-        recorded = (
-            w["availability"] == "available"
-            and files_p == days_p
-            and float(w["processed_coverage"]) >= 0.99
-            and o_val > 0
-        )
+        if w["availability"] == "available" and files_p == days_p and float(w["processed_coverage"]) >= 0.99 and o_val > 0:
+            status = "recorded"
+        elif files_p > 0 and o_val > 0:
+            status = "partially_recorded"
+        else:
+            status = "genuinely_unavailable"
         int_days_total += days_p
         int_files_total += files_p
         int_d_total += d_val
@@ -334,7 +356,7 @@ def analyze_month_partition_counterfactuals(
             "end_date": w["end_date"],
             "days_in_period": days_p,
             "days_with_file": files_p,
-            "status": "recorded" if recorded else "genuinely_unavailable",
+            "status": status,
             "viirs_d": round(d_val, 3),
             "viirs_o": round(o_val, 3),
             "viirs_rate": round(1000.0 * d_val / o_val, 6) if o_val > 0 else None,
@@ -356,9 +378,12 @@ def analyze_month_partition_counterfactuals(
                 )
         rem_d = max(0.0, rem_d)
         rem_o = max(0.0, rem_o)
-        rem_recorded = (rem_files == rem_days and rem_o > 0) if not paired_eligible else True
-        if paired_eligible and float(cov.get("viirs_processed_coverage", 1.0)) < 0.99:
-            rem_recorded = False
+        if rem_files == rem_days and rem_o > 0 and (not paired_eligible or float(cov.get("viirs_processed_coverage", 1.0)) >= 0.99):
+            rem_status = "recorded"
+        elif rem_files > 0 and rem_o > 0:
+            rem_status = "partially_recorded"
+        else:
+            rem_status = "genuinely_unavailable"
         blocks.append({
             "block_id": f"{year}-{month:02d}-edge",
             "kind": "boundary_remainder",
@@ -366,13 +391,16 @@ def analyze_month_partition_counterfactuals(
             "end_date": f"{year}-{month:02d}-{days_in_month:02d}",
             "days_in_period": rem_days,
             "days_with_file": rem_files,
-            "status": "recorded" if rem_recorded else "genuinely_unavailable",
+            "status": rem_status,
             "viirs_d": round(rem_d, 3),
             "viirs_o": round(rem_o, 3),
             "viirs_rate": round(1000.0 * rem_d / rem_o, 6) if rem_o > 0 else None,
         })
 
+    active_indices = [i for i, b in enumerate(blocks) if b["status"] in ("recorded", "partially_recorded")]
     recorded_indices = [i for i, b in enumerate(blocks) if b["status"] == "recorded"]
+    partial_indices = [i for i, b in enumerate(blocks) if b["status"] == "partially_recorded"]
+    unavailable_indices = [i for i, b in enumerate(blocks) if b["status"] == "genuinely_unavailable"]
     n_rec = len(recorded_indices)
 
     def _eval_subset(idxs: Sequence[int]) -> dict[str, Any]:
@@ -393,7 +421,7 @@ def analyze_month_partition_counterfactuals(
             aqua_full_target_rate=aqua_target,
         )
 
-    full_state = _eval_subset(recorded_indices) if n_rec > 0 else None
+    full_state = _eval_subset(active_indices) if active_indices else None
     published_label = case["predictions"]["residual_ai"]["label"]
     published_is_directional = bool(paired_eligible and published_label in ("increase", "decrease"))
 
@@ -408,18 +436,19 @@ def analyze_month_partition_counterfactuals(
             )
 
     k_star_blocks: int | None = None
+    d_star_days: int | None = None
     stability_1b: float | None = None
     stability_2b: float | None = None
     influential_block: dict[str, Any] | None = None
 
-    if n_rec >= 2 and full_state is not None:
+    if len(active_indices) >= 2 and full_state is not None:
         anchor_label = published_label if published_is_directional else full_state["methods"]["residual_ai"]["label"]
         anchor_effect = float(full_state["methods"]["residual_ai"]["effect"])
 
         best_shift = -1.0
         drop1_preserved = 0
-        for drop_i in recorded_indices:
-            kept = [i for i in recorded_indices if i != drop_i]
+        for drop_i in active_indices:
+            kept = [i for i in active_indices if i != drop_i]
             st = _eval_subset(kept)
             lbl = st["methods"]["residual_ai"]["label"]
             eff = float(st["methods"]["residual_ai"]["effect"])
@@ -431,7 +460,7 @@ def analyze_month_partition_counterfactuals(
                 influential_block = {
                     "block_id": blocks[drop_i]["block_id"],
                     "kind": blocks[drop_i]["kind"],
-                    "days": blocks[drop_i]["days_in_period"],
+                    "days": blocks[drop_i]["days_with_file"],
                     "start_date": blocks[drop_i]["start_date"],
                     "end_date": blocks[drop_i]["end_date"],
                     "effect_shift_on_removal": round(shift, 6),
@@ -447,6 +476,10 @@ def analyze_month_partition_counterfactuals(
                     kept = [i for i in recorded_indices if i not in dropped]
                     if _eval_subset(kept)["methods"]["residual_ai"]["label"] == anchor_label:
                         preserved += 1
+                    else:
+                        dropped_days = sum(blocks[i]["days_in_period"] for i in dropped)
+                        if d_star_days is None or dropped_days < d_star_days:
+                            d_star_days = dropped_days
                 if k == 2:
                     stability_2b = round(100.0 * preserved / len(combos), 1)
                 if preserved < len(combos) and k_star_blocks is None:
@@ -477,6 +510,7 @@ def analyze_month_partition_counterfactuals(
         "viirs_days_with_file": viirs_days_month,
         "aqua_days_with_file": int(cov["aqua_days_with_file"]),
         "paired_comparison_eligible": paired_eligible,
+        "ineligible_reason_plain": _ineligible_reason_plain(cov, paired_eligible),
         "aqua_baseline_rate": round(baseline, 6),
         "aqua_target_rate": round(float(aqua_target), 6) if aqua_target is not None else None,
         "aqua_reference_label": case["reference_aqua_to_aqua"]["label"],
@@ -488,8 +522,10 @@ def analyze_month_partition_counterfactuals(
         "seasonal_factor": round(seasonal_factor, 6),
         "practical_margin_tau": tau,
         "recorded_blocks_count": n_rec,
-        "unavailable_blocks_count": len(blocks) - n_rec,
+        "partial_blocks_count": len(partial_indices),
+        "unavailable_blocks_count": len(unavailable_indices),
         "k_star_blocks": k_star_blocks,
+        "d_star_days": d_star_days,
         "stability_1_block_drop_pct": stability_1b,
         "stability_2_block_drop_pct": stability_2b,
         "analytical_min_days_bound": min_days_bound,

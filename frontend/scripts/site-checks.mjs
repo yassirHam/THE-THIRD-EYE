@@ -78,6 +78,25 @@ await calibrated.getByRole('button', { name: 'Casablanca' }).press('Enter')
 await map.locator('.gmap__selection .gmap__tag--city').waitFor()
 if (!(await map.locator('.gmap__profile').first().innerText()).includes('Calibrated locally')) fail('Calibration missing on Casablanca profile')
 else pass('Casablanca has local calibration with limited evaluation scope')
+if (!(await map.locator('.gmap__regime').first().innerText()).includes('2016–2018 LOYO fold spread')) fail('Lab regime fold-spread note missing on Casablanca profile')
+else pass('Casablanca shows 2016–2018 LOYO fold-spread regime check')
+
+// 1b. Counterfactual Simulator & Symmetric Burned-Area Comparison (Expert Results)
+await page.goto(BASE + '/mission?view=results&mode=expert#counterfactual-sim', { waitUntil: 'domcontentloaded' })
+await page.locator('#counterfactual-sim').waitFor({ timeout: 20000 })
+const envText = await page.locator('.env-check').innerText()
+if (!/603,692 acres/.test(envText) || !/4,997,722 ha/.test(envText)) fail('EnvironmentalComparison missing CA or BC burned-area figures')
+else pass('EnvironmentalComparison shows CA 603,692 acres and BC 4,997,722 ha')
+await page.locator('#cf-month-select').selectOption('GAUL-3218:2024-07')
+const julReadout = await page.locator('.cf-sim__readout').innerText()
+if (!/20\/31 observed VIIRS days/.test(julReadout)) fail(`CounterfactualSimulator CA Jul 2024 lost partial days: ${julReadout}`)
+else pass('CounterfactualSimulator preserves all 20/31 observed VIIRS days on CA Jul 2024')
+await page.locator('#cf-month-select').selectOption('GAUL-826:2022-09')
+const bcBefore = await page.locator('.cf-sim__readout').innerText()
+await page.locator('.cf-sim__wk').first().click()
+const bcAfter = await page.locator('.cf-sim__readout').innerText()
+if (!/Increase/.test(bcBefore) || !/1 hidden/.test(bcAfter)) fail('CounterfactualSimulator BC Sep 2022 0-hidden parity or block toggle failed')
+else pass('CounterfactualSimulator BC Sep 2022 0-hidden Increase parity and live block toggle work')
 
 // 2. Claim checker always answers
 const CLAIMS = [
@@ -175,6 +194,7 @@ for (const r of A11Y_ROUTES) {
   await page.waitForTimeout(3500)
   // Slow runners may still be opening the loading screen at 3.5 seconds.
   await page.locator('.loader').waitFor({ state: 'hidden', timeout: 30000 })
+  await page.waitForTimeout(1000)
   const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).exclude('.leaflet-container').analyze()
   const bad = res.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
   if (bad.length) fail(`axe ${r}: ${bad.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`).join('; ')}`)

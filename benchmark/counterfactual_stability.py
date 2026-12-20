@@ -125,6 +125,7 @@ def report() -> dict:
     k3_plus = sum(1 for m in issued if m["k_star_blocks"] is not None and m["k_star_blocks"] >= 3)
     rock_solid = sum(1 for m in issued if m["k_star_blocks"] is None)
 
+    d_stars = sorted(m["d_star_days"] for m in issued if m["d_star_days"] is not None)
     return {
         "scope": "Exact in-month counterfactual partitions (strictly interior NASA ISO weeks + in-month boundary remainder) across all 96 open 2022–2025 California & British Columbia months, plus 5 real 3-day-block outage replays. Zero adjacent-month spill; frozen models unchanged.",
         "issued_stability_summary": {
@@ -135,6 +136,7 @@ def report() -> dict:
             "survives_all_nonempty_block_subsets": rock_solid,
             "mean_1_block_drop_stability_pct": round(mean(m["stability_1_block_drop_pct"] for m in issued if m["stability_1_block_drop_pct"] is not None), 1),
             "mean_2_block_drop_stability_pct": round(mean(m["stability_2_block_drop_pct"] for m in issued if m["stability_2_block_drop_pct"] is not None), 1),
+            "median_d_star_days_when_collapsible": d_stars[len(d_stars) // 2] if d_stars else None,
             "median_analytical_min_days_bound": sorted(m["analytical_min_days_bound"] for m in issued if m["analytical_min_days_bound"] is not None)[len(issued) // 2],
         },
         "pooled_three_day_budgets": pooled_budgets,

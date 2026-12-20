@@ -99,6 +99,8 @@ export interface GuidedFireCasesProps {
   onRevealBlockIdx: (idx: number | null) => void
   onSelectCase: (caseId: string) => void
   onOpenExpert: (targetTab?: 'case' | 'results') => void
+  /** Opens Expert Results scrolled directly to the Counterfactual Simulator. */
+  onOpenSimulator?: () => void
   /** Opens Expert mode with the headline checker visible. */
   onTestHeadline?: () => void
 }
@@ -118,6 +120,7 @@ export default function GuidedFireCases({
   onRevealBlockIdx,
   onSelectCase,
   onOpenExpert,
+  onOpenSimulator,
   onTestHeadline,
 }: GuidedFireCasesProps) {
   const [showCaseSwitcher, setShowCaseSwitcher] = useState(false)
@@ -379,6 +382,9 @@ export default function GuidedFireCases({
             },
         secondaryActions: [
           { label: 'Choose another month', onClick: () => onStepChange(1) },
+          ...(onOpenSimulator && activeCase.split === 'open_applicability_2022_2025'
+            ? [{ label: 'Simulate outages & k* →', onClick: onOpenSimulator }]
+            : []),
           { label: 'Open in Expert', onClick: () => onOpenExpert('case') },
         ],
       }
@@ -446,6 +452,7 @@ export default function GuidedFireCases({
             },
           },
           secondaryActions: [
+            ...(onOpenSimulator ? [{ label: 'Simulate outages & k* →', onClick: onOpenSimulator }] : []),
             { label: 'Open Expert', onClick: () => onOpenExpert('case') },
             { label: 'Test a headline', onClick: () => onTestHeadline?.() },
           ],

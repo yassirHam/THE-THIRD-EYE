@@ -1,6 +1,7 @@
 {
   "title": "THE THIRD EYE: Sensor-Switch-Aware Wildfire Trend Auditing (MODIS Aqua to VIIRS)",
-  "description": "Interpretable sensor-switch calibration, calibrated abstention, matched-date missing-day auditing, counterfactual stability diagnostics, and open benchmark for MODIS Aqua (MYD14A1.061) to Suomi NPP VIIRS (VNP14A1.002) wildfire trend analysis.",
+  "description": "Interpretable sensor-switch calibration, calibrated abstention, matched-date missing-day auditing, counterfactual stability diagnostics, and open benchmark for MODIS Aqua (MYD14A1.061) to Suomi NPP VIIRS (VNP14A1.002) wildfire trend analysis. Dual-licensed: software under MIT (LICENSE) and derived benchmark artifacts under CC BY 4.0 (LICENSE-DATA).",
+  "notes": "Code: MIT License (LICENSE). Benchmark and derived data under frontend/public/artifacts/, benchmark/*.json, and eval/sealed_2020_2021/*.json: CC BY 4.0 (LICENSE-DATA). NASA LP DAAC source products follow NASA's open data policy.",
   "upload_type": "software",
   "license": "MIT",
   "access_right": "open",
