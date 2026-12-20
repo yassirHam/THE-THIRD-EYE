@@ -112,15 +112,18 @@ def test_unified_colab_notebook_syntax_and_guardrails():
     assert nb_path.is_file()
     nb = json.loads(nb_path.read_text(encoding="utf-8"))
     code_cells = ["".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code"]
-    assert len(code_cells) == 4
+    assert len(code_cells) == 5
     for src in code_cells:
         ast.parse(src)
     joined = "\n".join(code_cells)
-    assert "RUN_SELECTIVE_REPAIR = False" in joined
-    assert "RUN_NEW_REGION_PILOT = False" in joined
+    assert "AUTO_REPAIR_LEGACY_V1_JAN = True" in joined
+    assert "AUTO_RUN_NEW_REGION_PILOT = True" in joined
+    assert "ensure_earthdata_login" in joined
     assert "export_open_only_checkpoints" in joined
     assert "diagnose_raw_only_folds" in joined
     assert "OPEN_YEARS = [2016, 2017, 2018, 2019, 2022, 2023, 2024, 2025]" in joined
+    assert 'pilot_qual.get("status") == "qualified"' in joined
+    assert "the_third_eye_colab_audit_bundle.zip" in joined
     assert (REPO_ROOT / "docs" / "CITY_COVERAGE_REVIEW.md").is_file()
     assert (REPO_ROOT / "docs" / "CITY_CHECKPOINT_COLAB.md").is_file()
     assert (REPO_ROOT / "docs" / "CITY_DIRECTION_AUDIT.md").is_file()
