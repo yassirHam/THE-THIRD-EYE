@@ -172,8 +172,23 @@ export default function Lab() {
 
   const effectiveMode = labTab !== 'calendar' ? 'expert' : mode
 
+  const labTourKey = labTab === 'calendar' ? (effectiveMode === 'guided' ? 'lab' : 'lab-expert') : 'lab-' + labTab
   const labTourSteps: TourStep[] = useMemo(() => {
-    if (labTab !== 'calendar') return []
+    if (labTab === 'history') return [
+      { id: 'years', selector: '.wb__orientation', title: 'Read the long record', body: 'Follow California from July 2002 through December 2025. Watch for changes in the available satellites.' },
+      { id: 'filter', selector: '.wb__eras', title: 'Choose an era', body: 'Filter the calendar to a period of interest. Check which instrument supplied the observations before comparing months.' },
+    ]
+    if (labTab === 'csv') return [
+      { id: 'daily', selector: '.csv-audit__head', title: 'Explore daily observations', body: 'Start with the synthetic sample to see how daily observations become monthly comparisons.' },
+      { id: 'sample', selector: '.csv-audit__actions', title: 'Use your own data', body: 'Download the template for the expected columns. Keep missing observations separate from observed days with zero detections.' },
+    ]
+    if (labTab === 'evidence') return [
+      { id: 'proof', selector: '.wb__orientation', title: 'Check the calibration', body: 'The multiplier comes from overlapping observations in 2016–2018. Check how it performs on 2019, a different year.' },
+      { id: 'sources', selector: '[data-tour="lab-tabs"]', title: 'Follow the evidence', body: 'Read the regional checks below, then open Limits to see which conclusions the data can support.' },
+    ]
+    if (labTab === 'limits') return [
+      { id: 'limits', selector: '.wb__limits .wb__orientation', title: 'Before using a result', body: 'Read the limits on coverage, geography and interpretation. A detected fire signal does not measure the area burned.' },
+    ]
     if (effectiveMode === 'guided') {
       return [
         {
@@ -276,7 +291,6 @@ export default function Lab() {
             <button type="button" className="chip" aria-pressed={labTab === 'history'} onClick={() => { setHistoryEra('all'); switchLabTab('history') }}>California 2002–2025</button>
             <button type="button" className="chip" aria-pressed={labTab === 'evidence'} onClick={() => switchLabTab('evidence')}>Calibration proof</button>
             <button type="button" className="chip" aria-pressed={labTab === 'csv'}
-              onFocus={e => e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest' })}
               onClick={e => { switchLabTab('csv'); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest' }) }}>
               Analyze CSV
             </button>
@@ -306,7 +320,8 @@ export default function Lab() {
       bottom={<SiteNav active="lab" />}
     >
       <SpotlightTour
-        tourKey="lab"
+        key={labTourKey}
+        tourKey={labTourKey}
         steps={labTourSteps}
         ready={loaded && liveView.areas.length > 0}
         replayNonce={tourNonce}

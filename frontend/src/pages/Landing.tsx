@@ -19,9 +19,7 @@ import { prefetchRoutes } from '../routes'
 import { blink } from '../lib/pointer'
 import { LabPreview, MissionPreview, StoryPreview } from '../components/ModePreviews'
 import { Animated } from '../components/Keep'
-import { FACTS } from '../content/facts'
 import { NAV } from '../content/nav'
-import { DATA_CREDITS, NASA_BRANDING_RULE, SI_USE } from '../lib/credits'
 import './landing.css'
 import { setPageTitle } from '../content/pageTitles'
 
@@ -36,47 +34,33 @@ interface Mode {
   what: string
   action: string
   state?: string
+  secondary: { to: string; label: string }
 }
 
 /** The three ways in, ordered from easiest starting point to deepest data view. */
 const MODES: Mode[] = [
   {
     key: 'story', to: '/?mode=story', hotkey: '1', name: 'Start the Story',
-    what: 'New here? Meet Professor Orez and learn in 3 minutes why switching satellites can fake a fire trend.', action: 'Start here', state: 'Best first step',
+    what: 'Meet Professor Orez and see in 3 minutes how a satellite switch can fake a fire trend.',
+    action: 'Start here', state: 'Best first step',
+    secondary: { to: '/methods#judges', label: 'Judges: 3-min tour' },
   },
   {
     key: 'mission', to: '/mission?view=case', hotkey: '2', name: 'Try a Fire Case',
-    what: 'Look at a real California or British Columbia (Canada) fire month, make your call, then flip satellites to check it.', action: 'Try a case', state: 'Interactive',
+    what: 'Audit real California & BC fire months, flip satellites, and stress-test claims in 3D orbit.',
+    action: 'Try a case', state: 'Interactive',
+    secondary: { to: '/mission?view=case&check=1', label: 'Test a headline' },
   },
   {
     key: 'lab', to: '/lab', hotkey: '3', name: 'Research Lab',
-    what: 'Explore fire calendars, search 62 cities in the US and Morocco, and compare both satellites side by side.', action: 'Open the Lab', state: 'Data',
+    what: 'Inspect 23-year calendars, 62 US & Morocco cities, and verify your own CSV records.',
+    action: 'Open the Lab', state: 'Data',
+    secondary: { to: '/methods', label: 'Methods' },
   },
 ]
 
 const PREVIEW = { story: StoryPreview, lab: LabPreview, mission: MissionPreview }
 
-/** Honest scorecard: what we claim, what it costs, and what we do not claim. Numbers come from FACTS. */
-function HeadlineStatus({ className }: { className: string }) {
-  const o = FACTS.open
-  const s = FACTS.sealed
-  return (
-    <div className={className}>
-      <p>
-        <b>What we claim:</b> {o.wrong} wrong directions and {o.unsupported} unsupported claims across {o.eligible} open months
-        ({o.period}) and {s.months} sealed months ({s.period}).
-      </p>
-      <p>
-        <b>What it costs:</b> we stay silent on {o.withheld} of {o.eligible} open months, including {o.withheldRealTrends} Aqua reference changes.
-      </p>
-      <p>
-        <b>What we don&apos;t claim:</b> Residual AI is not always the most accurate number. Raw VIIRS has the lowest error in{' '}
-        {FACTS.cities.lowestMaeWinners.raw} of {FACTS.cities.calibrated} small city boxes, and a seasonal baseline is competitive.
-        The value is the uncertainty gate, not the regression. <Link to="/methods#results">How we measured this →</Link>
-      </p>
-    </div>
-  )
-}
 export default function Landing() {
   const root = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
@@ -199,6 +183,7 @@ export default function Landing() {
   useEffect(() => {
     if (!ready || chosen) return
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('.stour')) return
       if (e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === '1') chooseStory()
       else if (e.key === '2') { playSfx('mode'); navigate('/mission?view=case') }
@@ -291,17 +276,7 @@ export default function Landing() {
           <div className="gate__head">
             <h1 className="gate__title notranslate" id="gate-title" translate="no">The Third Eye</h1>
             <p className="gate__sub">
-              When NASA switches fire satellites, charts can jump up or down even when fires didn&apos;t. The Third Eye tells you
-              which trends survive the switch, and stays silent when the data can&apos;t prove it.
-            </p>
-            <p className="gate__fact">
-              In July 2024, California&apos;s raw chart showed a drop while the reference satellite showed a rise:{' '}
-              {FACTS.julyCalifornia2024.gapShareFromMissingDatesPct}% of that gap came from {FACTS.julyCalifornia2024.missingDays} missing satellite days.
-              <span className="gate__links">
-                <Link to="/mission?view=case&check=1" onClick={() => playSfx('mode')}>Test a headline →</Link>
-                <Link to="/methods#judges" onClick={() => playSfx('mode')}>Judges: 3-minute tour →</Link>
-                <Link to="/methods" onClick={() => playSfx('mode')}>Methods →</Link>
-              </span>
+              Satellite switches can fake a wildfire trend. See which headlines survive — and when the data stays silent.
             </p>
           </div>
 
@@ -317,27 +292,46 @@ export default function Landing() {
             <ul className="modes">
               {MODES.map((m) => {
                 const Preview = PREVIEW[m.key]
-                const body = (
+                const cardTop = (
                   <>
                     <Preview />
-                    <span className="mode__body">
+                    <span className="mode__copy">
                       <span className="mode__head">
                         <kbd className="mode__key" aria-hidden="true">{m.hotkey}</kbd>
                         <span className="mode__name">{m.name}</span>
                         {m.state && <span className="mode__state">{m.state}</span>}
                       </span>
                       <span className="mode__what">{m.what}</span>
-                      <span className="mode__go">{m.action} <span aria-hidden="true">→</span></span>
                     </span>
                   </>
                 )
                 return (
                   <li key={m.key}>
-                    {m.key === 'story' ? (
-                      <button type="button" className="mode mode--story" onClick={chooseStory} data-cursor="Choose" {...hover(m.key)}>{body}</button>
-                    ) : (
-                      <Link to={m.to} className="mode mode--soon" data-cursor="Preview" onClick={() => playSfx('mode')} {...hover(m.key)}>{body}</Link>
-                    )}
+                    <div className={`mode ${m.key === 'story' ? 'mode--story' : 'mode--soon'}`} {...hover(m.key)}>
+                      {m.key === 'story' ? (
+                        <button type="button" className="mode__primary" onClick={chooseStory} data-cursor="Choose">
+                          {cardTop}
+                        </button>
+                      ) : (
+                        <Link to={m.to} className="mode__primary" data-cursor="Preview" onClick={() => playSfx('mode')}>
+                          {cardTop}
+                        </Link>
+                      )}
+                      <div className="mode__foot">
+                        {m.key === 'story' ? (
+                          <button type="button" className="mode__go" onClick={chooseStory} data-cursor="Choose">
+                            {m.action} <span aria-hidden="true">→</span>
+                          </button>
+                        ) : (
+                          <Link to={m.to} className="mode__go" data-cursor="Preview" onClick={() => playSfx('mode')}>
+                            {m.action} <span aria-hidden="true">→</span>
+                          </Link>
+                        )}
+                        <Link to={m.secondary.to} className="mode__sublink" data-cursor={m.secondary.label} onClick={() => playSfx('mode')}>
+                          {m.secondary.label} <span aria-hidden="true">→</span>
+                        </Link>
+                      </div>
+                    </div>
                   </li>
                 )
               })}
@@ -406,28 +400,14 @@ export default function Landing() {
                   <span className="dock__tri" aria-hidden="true" />
                   Meet Professor Orez
                 </Link>
-                <Link to="/story" className="finale__skip" data-cursor="Watch">Watch intro film</Link>
-                <Link to="/mission?view=case" className="finale__skip" data-cursor="Fire Cases" onClick={() => playSfx('mode')}>Try a Fire Case</Link>
-                <Link to="/lab" className="finale__skip" data-cursor="Research Lab" onClick={() => playSfx('mode')}>Open the Research Lab</Link>
-                <Link to="/pilot" className="finale__skip" data-cursor="Blind Pilot" onClick={() => playSfx('mode')}>Blind Pilot</Link>
+                <Link to="/story" className="finale__film" data-cursor="Watch" onClick={() => playSfx('mode')}>
+                  <span className="dock__tri" aria-hidden="true" />
+                  Watch intro film
+                </Link>
               </div>
-              <p className="finale__summary">
-                Across {FACTS.open.eligible} open months, The Third Eye made {FACTS.open.issued} trend calls with {FACTS.open.wrong} wrong
-                directions, and stayed silent on {FACTS.open.withheld} uncertain months. <Link to="/methods#results">How we measured this →</Link>
-              </p>
               <p className="finale__others">
                 <button type="button" onClick={backToModes}>← Back to Home</button>
               </p>
-              <aside className="headline">
-                <span className="headline__mark" aria-hidden="true" />
-                <HeadlineStatus className="headline__text" />
-              </aside>
-              <p className="credits">{DATA_CREDITS}</p>
-              <section className="credits credits--si" aria-labelledby="si-title">
-                <h3 id="si-title">Use of Super Intelligence (SI)</h3>
-                <ul>{SI_USE.map((u) => <li key={u.what}><b>{u.what}:</b> {u.how}</li>)}</ul>
-                <p>{NASA_BRANDING_RULE}</p>
-              </section>
             </section>
           </main>
         </>

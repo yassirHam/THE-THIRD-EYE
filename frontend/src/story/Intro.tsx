@@ -70,7 +70,7 @@ export default function Intro() {
   useEffect(() => {
     setPageTitle('/story')
     Object.assign(intro, INITIAL)
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') skip() }
+    const onKey = (e: KeyboardEvent) => { if (!document.querySelector('.stour') && e.key === 'Escape') skip() }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -244,7 +244,7 @@ export default function Intro() {
   // control has focus, so the shortcut takes it over, except on "Begin the story" at the end.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
+      if (document.querySelector('.stour') || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
       const el = e.target as HTMLElement | null
       if (el?.closest('input, textarea, select, [contenteditable="true"]')) return
       if (e.code === 'Space' || e.key === ' ') {

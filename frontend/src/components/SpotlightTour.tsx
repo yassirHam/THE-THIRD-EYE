@@ -64,7 +64,9 @@ export default function SpotlightTour({
   const [open, setOpen] = useState(false)
   const [stepIdx, setStepIdx] = useState(0)
   const [rect, setRect] = useState<BoxRect | null>(null)
-  const lastReplay = useRef(0)
+  const lastReplay = useRef(replayNonce)
+  const card = useRef<HTMLDivElement>(null)
+  const [height, setHeight] = useState(280)
 
   // A deep link may start on a tab without a tour. Wait for the first eligible view.
   useEffect(() => {
@@ -134,6 +136,10 @@ export default function SpotlightTour({
   // Scroll highlighted element smoothly into view when step changes
   useLayoutEffect(() => {
     if (!open) return
+    if (card.current) {
+      setHeight(card.current.offsetHeight)
+      card.current.scrollTop = 0
+    }
     if (currentStep?.selector) {
       const el = document.querySelector<HTMLElement>(currentStep.selector)
       if (el) {
@@ -141,16 +147,34 @@ export default function SpotlightTour({
         const isTall = r.height > window.innerHeight * 0.65
         const outOfView = r.top < 76 || (!isTall && r.bottom > window.innerHeight - 80)
         if (outOfView) {
-          el.scrollIntoView({ behavior: 'smooth', block: isTall ? 'start' : 'center', inline: 'nearest' })
+          el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: isTall ? 'start' : 'center', inline: 'nearest' })
         }
       }
     }
     measure()
+    const resize = new ResizeObserver(() => {
+      if (card.current) setHeight(card.current.offsetHeight)
+      measure()
+    })
+    if (card.current) resize.observe(card.current)
+    // Lazy chapters can finish loading after the tour mounts.
+    const pending = currentStep?.selector && !document.querySelector(currentStep.selector)
+      ? new MutationObserver(() => {
+          const target = document.querySelector(currentStep.selector!)
+          if (target) {
+            pending?.disconnect()
+            resize.observe(target)
+            measure()
+          }
+        }) : null
+    pending?.observe(document.body, { subtree: true, childList: true })
     const raf = window.requestAnimationFrame(measure)
     const timer = window.setTimeout(measure, 280)
     window.addEventListener('resize', measure)
     window.addEventListener('scroll', measure, true)
     return () => {
+      pending?.disconnect()
+      resize.disconnect()
       window.cancelAnimationFrame(raf)
       window.clearTimeout(timer)
       window.removeEventListener('resize', measure)
@@ -174,6 +198,7 @@ export default function SpotlightTour({
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLElement && e.target.matches('input, textarea, select, [contenteditable=true]') && e.key !== 'Escape') return
       if (e.key === 'Escape') {
         e.preventDefault()
         closeTour()
@@ -195,7 +220,7 @@ export default function SpotlightTour({
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800
   const pad = 8
   const cardW = Math.min(468, vw - 24)
-  const estCardH = 350
+  const estCardH = Math.min(height, vh - 24)
 
   // Compute smart non-overlapping placement for the coachmark card
   let cardTop = Math.max(16, (vh - estCardH) / 2)
@@ -225,8 +250,8 @@ export default function SpotlightTour({
       cardLeft = Math.max(12, rect.left - pad - cardW - 14)
       cardTop = Math.max(12, Math.min(vh - estCardH - 12, rect.top + rect.height / 2 - estCardH / 2))
     } else {
-      placement = 'bottom'
-      cardTop = Math.max(12, Math.min(vh - estCardH - 12, rect.top + rect.height + 12))
+      placement = spaceAbove > spaceBelow ? 'top' : 'bottom'
+      cardTop = placement === 'top' ? 12 : vh - estCardH - 12
       cardLeft = Math.max(12, Math.min(vw - cardW - 12, rect.left))
     }
   }
@@ -261,10 +286,11 @@ export default function SpotlightTour({
 
       {/* Coachmark card positioned beside/above/below the spotlight */}
       <div
+        ref={card}
         className={`stour__card stour__card--${placement}`}
         style={{
-          top: cardTop,
-          left: cardLeft,
+          top: Math.max(12, Math.min(cardTop, vh - estCardH - 12)),
+          left: Math.max(12, Math.min(cardLeft, vw - cardW - 12)),
           width: cardW,
         }}
       >

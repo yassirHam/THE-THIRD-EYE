@@ -193,11 +193,7 @@ body.is-scroll .hud { display: none; }
   text-transform: uppercase;
   text-shadow: 0 0 50px rgba(0, 0, 0, 0.85), 0 0 60px rgba(229, 164, 59, 0.22);
 }
-.gate__sub { margin: 6px 0 0; max-width: 62ch; font-family: var(--sans); font-weight: 400; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.45; color: var(--ivory); text-shadow: 0 2px 18px #000; }
-.gate__fact { margin: 6px auto 0; max-width: 78ch; font-family: var(--sans); font-size: clamp(13px, 0.95vw, 14.5px); line-height: 1.45; color: var(--ivory); text-shadow: 0 1px 10px #000, 0 0 2px #000; }
-.gate__links { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-left: 10px; }
-.gate__links a { color: var(--amber); text-decoration: underline; text-underline-offset: 3px; padding: 2px 6px; background: rgba(8, 11, 13, 0.72); }
-.gate__links a:hover { color: var(--ivory); }
+.gate__sub { margin: 8px 0 0; max-width: 52ch; font-family: var(--sans); font-weight: 400; font-size: clamp(16px, 1.35vw, 20px); line-height: 1.45; color: var(--ivory); text-shadow: 0 2px 18px #000; text-wrap: balance; }
 .finale__summary { margin: 0; max-width: 60ch; font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--ivory); }
 .finale__summary a, .headline__text a { color: var(--amber); }
 .headline__text p { margin: 0 0 6px; }
@@ -275,15 +271,61 @@ body.is-scroll .hud { display: none; }
 }
 .mode::before { top: -1px; left: -1px; clip-path: polygon(0 0, 100% 0, 0 100%); }
 .mode::after { bottom: -1px; right: -1px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
-.mode:hover, .mode:focus-visible { border-color: var(--ivory); translate: 0 -6px; outline: none; }
-.mode:focus-visible { box-shadow: 0 0 0 2px var(--amber); }
-.mode:hover::before, .mode:hover::after, .mode:focus-visible::before, .mode:focus-visible::after { background: var(--amber); width: 20px; height: 20px; }
+.mode:hover, .mode:focus-within { border-color: var(--ivory); translate: 0 -6px; outline: none; }
+.mode:focus-within { box-shadow: 0 0 0 2px var(--amber); }
+.mode:hover::before, .mode:hover::after, .mode:focus-within::before, .mode:focus-within::after { background: var(--amber); width: 20px; height: 20px; }
 .mode--story { border-color: var(--rule); }
 /* the cards not being pointed at step back, so the one in hand reads as selected. The dim sits on
    the card's children: GSAP fades .mode itself in, and a CSS opacity transition on the same element
    makes it read a half-faded value as the end state. */
 .mode > * { transition: opacity 300ms var(--ease-out), filter 300ms var(--ease-out); }
 .modes:has(.mode:hover) .mode:not(:hover) > * { opacity: 0.55; filter: saturate(0.5); }
+
+.mode__primary {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mode__primary:focus-visible { outline: none; }
+.mode__copy {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 18px var(--pad) 12px;
+}
+.mode__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 4px var(--pad) var(--pad);
+}
+.mode__sublink {
+  font: 500 12px var(--ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f3c474;
+  text-decoration: none;
+  padding: 6px 2px;
+  border-bottom: 1px solid rgba(229, 164, 59, 0.42);
+  transition: color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+}
+.mode__sublink:hover, .mode__sublink:focus-visible {
+  color: var(--ivory);
+  border-bottom-color: var(--ivory);
+  outline: none;
+}
+.mode__sublink span { display: inline-block; transition: translate 280ms var(--ease-out); }
+.mode__sublink:hover span { translate: 3px 0; }
 
 /* previews */
 .preview {
@@ -380,15 +422,19 @@ body.is-scroll .hud { display: none; }
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
+  text-decoration: none;
+  background: transparent;
+  cursor: pointer;
   color: var(--ivory);
   border: 1px solid var(--ivory-dim);
   transition: background 200ms var(--ease-out), color 200ms var(--ease-out), border-color 200ms var(--ease-out);
 }
+.mode__go:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .mode__go span { display: inline-block; transition: translate 400ms var(--ease-out); }
-.mode:hover .mode__go span, .mode:focus-visible .mode__go span { translate: 5px 0; }
-.mode--soon:hover .mode__go, .mode--soon:focus-visible .mode__go { border-color: var(--ivory); }
+.mode:hover .mode__go span, .mode__go:focus-visible span { translate: 5px 0; }
+.mode--soon:hover .mode__go, .mode--soon .mode__go:focus-visible { border-color: var(--ivory); }
 .mode--story .mode__go { color: var(--void); background: var(--amber); border-color: var(--amber); }
-.mode--story:hover .mode__go, .mode--story:focus-visible .mode__go { background: var(--ivory); border-color: var(--ivory); }
+.mode--story:hover .mode__go, .mode--story .mode__go:focus-visible { background: var(--ivory); border-color: var(--ivory); }
 
 /* ---------- Story Mode: fixed controls ---------- */
 .dock {
@@ -402,7 +448,7 @@ body.is-scroll .hud { display: none; }
   transition: opacity 300ms var(--ease-out), translate 400ms var(--ease-out);
 }
 .dock.is-hidden { opacity: 0; translate: 0 16px; pointer-events: none; visibility: hidden; transition: opacity 300ms var(--ease-out), translate 400ms var(--ease-out), visibility 0s 300ms; }
-.dock__back, .dock__play, .finale__play, .finale__skip {
+.dock__back, .dock__play, .finale__play, .finale__film, .finale__skip {
   display: inline-flex;
   align-items: center;
   gap: 12px;
@@ -426,6 +472,41 @@ body.is-scroll .hud { display: none; }
 .finale__head { margin: 0; font-family: var(--display); font-weight: 500; font-size: clamp(44px, 6vw, 110px); line-height: 0.92; max-width: 12ch; text-shadow: 0 0 40px rgba(0, 0, 0, 0.9); }
 .finale__actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .finale__play { padding: 16px 24px; font-size: 14px; }
+.finale__film {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 24px;
+  font-size: 14px;
+  color: var(--ivory);
+  background: linear-gradient(135deg, rgba(229, 164, 59, 0.2), rgba(6, 8, 10, 0.92));
+  border: 1px solid rgba(229, 164, 59, 0.78);
+  box-shadow: 0 0 24px rgba(229, 164, 59, 0.22), inset 0 0 18px rgba(229, 164, 59, 0.1);
+  animation: finale-film-glow 3.2s ease-in-out infinite;
+}
+.finale__film .dock__tri { border-left-color: var(--amber); }
+.finale__film::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(244, 198, 120, 0.34) 50%, transparent 80%);
+  transform: translateX(-120%);
+  transition: transform 650ms var(--ease-out);
+  pointer-events: none;
+}
+.finale__film:hover {
+  background: linear-gradient(135deg, rgba(229, 164, 59, 0.34), rgba(14, 18, 22, 0.96));
+  border-color: var(--ivory);
+  box-shadow: 0 0 32px rgba(229, 164, 59, 0.38), inset 0 0 22px rgba(229, 164, 59, 0.16);
+}
+.finale__film:hover::after { transform: translateX(120%); }
+@keyframes finale-film-glow {
+  0%, 100% { box-shadow: 0 0 18px rgba(229, 164, 59, 0.18), inset 0 0 14px rgba(229, 164, 59, 0.08); }
+  50% { box-shadow: 0 0 30px rgba(229, 164, 59, 0.36), inset 0 0 20px rgba(229, 164, 59, 0.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .finale__film { animation: none; }
+  .finale__film::after { display: none; }
+}
 .finale__skip { color: var(--ivory); border: 1px solid var(--ivory-dim); background: rgba(6, 8, 10, 0.86); }
 .finale__skip:hover { background: var(--ivory); color: var(--void); }
 .finale__others { margin: 0; font-size: 14px; color: var(--ivory-dim); }
@@ -462,12 +543,12 @@ body.is-scroll .hud { display: none; }
   .chrome__bar { display: none; }
 }
 @media (max-height: 820px) and (min-width: 861px) {
-  .gate { padding-top: 80px; padding-bottom: 26px; gap: 14px; }
+  .gate { padding-top: 84px; padding-bottom: 24px; gap: 14px; }
   .gate__title { font-size: clamp(44px, 5.4vw, 88px); }
-  .gate__sub { font-size: 20px; }
+  .gate__sub { font-size: 18px; }
   .gate__modes { gap: 14px; }
   .mode { --pad: 18px; }
-  .mode__body { gap: 10px; padding-top: 14px; }
+  .mode__copy { gap: 8px; padding-top: 14px; padding-bottom: 10px; }
   .mode__name { font-size: clamp(28px, 2.4vw, 38px); }
   .mode__go { padding: 9px 13px; }
 }

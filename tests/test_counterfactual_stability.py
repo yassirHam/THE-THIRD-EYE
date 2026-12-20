@@ -149,6 +149,32 @@ def test_minimum_days_and_blocks_via_independent_bitmask_search():
     assert data["issued_stability_summary"]["median_d_star_days_when_collapsible"] == 7
 
 
+def test_boundary_blocks_expose_exact_non_contiguous_date_segments():
+    data = json.loads(cs.FRONTEND_OUT.read_text(encoding="utf8"))
+    by_id = {m["case_id"]: m for m in data["months"]}
+    ca_jan25 = next(b for b in by_id["GAUL-3218:2025-01"]["blocks"] if b["kind"] == "boundary_remainder")
+    assert ca_jan25["days_in_period"] == 10
+    assert ca_jan25["is_contiguous"] is False
+    assert ca_jan25["date_segments"] == [
+        {"start_date": "2025-01-01", "end_date": "2025-01-05"},
+        {"start_date": "2025-01-27", "end_date": "2025-01-31"},
+    ]
+    assert "non-contiguous" in ca_jan25["date_label"]
+    assert "2025-01-01 to 2025-01-31" not in ca_jan25["date_label"]
+
+    bc_may23 = next(b for b in by_id["GAUL-826:2023-05"]["blocks"] if b["kind"] == "boundary_remainder")
+    assert bc_may23["days_in_period"] == 3
+    assert bc_may23["is_contiguous"] is True
+    assert bc_may23["date_segments"] == [{"start_date": "2023-05-29", "end_date": "2023-05-31"}]
+    assert bc_may23["date_label"] == "2023-05-29 to 2023-05-31 (3d)"
+
+    bc_nov23 = next(b for b in by_id["GAUL-826:2023-11"]["blocks"] if b["kind"] == "boundary_remainder")
+    assert bc_nov23["days_in_period"] == 9
+    assert bc_nov23["is_contiguous"] is False
+    assert len(bc_nov23["date_segments"]) == 2
+    assert "2023-11-01 to 2023-11-30" not in bc_nov23["date_label"]
+
+
 def test_hindsight_minimum_sigma_for_every_budget():
     data = json.loads(cs.FRONTEND_OUT.read_text(encoding="utf8"))
     for replay in data["three_day_replays"]:

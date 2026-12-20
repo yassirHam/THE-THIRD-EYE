@@ -347,6 +347,9 @@ def analyze_month_partition_counterfactuals(
             "kind": "interior_week",
             "start_date": w["start_date"],
             "end_date": w["end_date"],
+            "date_segments": [{"start_date": w["start_date"], "end_date": w["end_date"]}],
+            "is_contiguous": True,
+            "date_label": f"{w['start_date']} to {w['end_date']}",
             "days_in_period": days_p,
             "days_with_file": files_p,
             "status": status,
@@ -360,6 +363,42 @@ def analyze_month_partition_counterfactuals(
         raise ValueError(f"Interior weeks exceed month length for {case['case_id']}")
 
     if rem_days > 0:
+        covered_days: set[int] = set()
+        for w in interior_weeks:
+            d0 = int(str(w["start_date"]).split("-")[2])
+            d1 = int(str(w["end_date"]).split("-")[2])
+            covered_days.update(range(d0, d1 + 1))
+        rem_day_nums = [d for d in range(1, days_in_month + 1) if d not in covered_days]
+        if len(rem_day_nums) != rem_days:
+            raise ValueError(
+                f"Boundary day segmentation mismatch for {case['case_id']}: "
+                f"{len(rem_day_nums)} != {rem_days}"
+            )
+        seg_ranges: list[tuple[int, int]] = []
+        for d_num in rem_day_nums:
+            if not seg_ranges or d_num != seg_ranges[-1][1] + 1:
+                seg_ranges.append((d_num, d_num))
+            else:
+                seg_ranges[-1] = (seg_ranges[-1][0], d_num)
+        date_segments = [
+            {
+                "start_date": f"{year}-{month:02d}-{s:02d}",
+                "end_date": f"{year}-{month:02d}-{e:02d}",
+            }
+            for s, e in seg_ranges
+        ]
+        is_contiguous = len(date_segments) == 1
+        seg_parts = [
+            seg["start_date"] if seg["start_date"] == seg["end_date"]
+            else f"{seg['start_date']} to {seg['end_date']}"
+            for seg in date_segments
+        ]
+        date_label = (
+            f"{seg_parts[0]} ({rem_days}d)"
+            if is_contiguous
+            else f"{' & '.join(seg_parts)} ({rem_days} non-contiguous days)"
+        )
+
         rem_files = max(0, min(rem_days, viirs_days_month - int_files_total))
         rem_d = viirs_d_month - int_d_total
         rem_o = viirs_o_month - int_o_total
@@ -380,8 +419,11 @@ def analyze_month_partition_counterfactuals(
         blocks.append({
             "block_id": f"{year}-{month:02d}-edge",
             "kind": "boundary_remainder",
-            "start_date": f"{year}-{month:02d}-01",
-            "end_date": f"{year}-{month:02d}-{days_in_month:02d}",
+            "start_date": date_segments[0]["start_date"],
+            "end_date": date_segments[-1]["end_date"],
+            "date_segments": date_segments,
+            "is_contiguous": is_contiguous,
+            "date_label": date_label,
             "days_in_period": rem_days,
             "days_with_file": rem_files,
             "status": rem_status,
@@ -457,6 +499,8 @@ def analyze_month_partition_counterfactuals(
                     "days": blocks[drop_i]["days_with_file"],
                     "start_date": blocks[drop_i]["start_date"],
                     "end_date": blocks[drop_i]["end_date"],
+                    "date_label": blocks[drop_i]["date_label"],
+                    "is_contiguous": blocks[drop_i]["is_contiguous"],
                     "effect_shift_on_removal": round(shift, 6),
                     "verdict_without_block": lbl,
                 }

@@ -1,3 +1,5 @@
+import { hasSeenTour } from '../components/SpotlightTour'
+import PageTour from '../components/PageTour'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import gsap from 'gsap'
@@ -74,7 +76,9 @@ export default function ScienceBriefing() {
   const [params] = useSearchParams()
   const reduced = useMemo(prefersReducedMotion, [])
   const [ready, setReady] = useState(false)
-  const [playing, setPlaying] = useState(true)
+  const [startPaused] = useState(() => !hasSeenTour('briefing'))
+  const resumeAfterTour = useRef(startPaused)
+  const [playing, setPlaying] = useState(!startPaused)
   const [done, setDone] = useState(false)
   const [activeChap, setActiveChap] = useState(0)
   const [sound, setSound] = useState({ muted: scienceNarrator.muted, blocked: false })
@@ -109,7 +113,7 @@ export default function ScienceBriefing() {
     setPageTitle('/briefing')
     Object.assign(scienceFilm, INITIAL)
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') skipToNext()
+      if (!document.querySelector('.stour') && e.key === 'Escape') skipToNext()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -120,6 +124,7 @@ export default function ScienceBriefing() {
       if (!ready) return
       const setChap = contextSafe!((idx: number) => setActiveChap(idx))
       const t = gsap.timeline({
+        paused: startPaused,
         defaults: { ease: 'power3.inOut' },
         onComplete: contextSafe!(() => {
           setDone(true)
@@ -280,7 +285,7 @@ export default function ScienceBriefing() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
+      if (document.querySelector('.stour') || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
       const el = e.target as HTMLElement | null
       if (el?.closest('input, textarea, select')) return
       if (e.code === 'Space' || e.key === ' ') {
@@ -300,6 +305,25 @@ export default function ScienceBriefing() {
       <ScienceBriefingScene />
       <Loader onDone={() => setReady(true)} />
       <Cursor />
+      <PageTour
+        tourKey="briefing"
+        ready={ready}
+        onReplay={() => {
+          if (!done && tl.current && !tl.current.paused()) {
+            resumeAfterTour.current = true
+            togglePlay()
+          }
+        }}
+        onFinish={() => {
+          if (resumeAfterTour.current && !done && tl.current?.paused()) togglePlay()
+          resumeAfterTour.current = false
+        }}
+        steps={[
+          { id: 'chapters', selector: '.sfilm__chapters', title: 'Choose a chapter', body: 'Jump to any part of the science film using the chapter controls.' },
+          { id: 'play', selector: '.sfilm__controls', title: 'Watch at your own pace', body: 'Use Previous and Next to move between scenes. Press Space to pause or resume, or choose Skip to move on.' },
+          { id: 'sound', selector: '.sfilm__controls [aria-keyshortcuts="M"]', title: 'Listen or read', body: 'Choose sound for narration and music, or follow the text on screen. Press M to switch sound on or off.' },
+        ]}
+      />
 
       {/* Persistent interactive 3D Third Eye observatory crest in top-left corner */}
       <div className="sfilm__brand">

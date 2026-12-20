@@ -1,6 +1,8 @@
+import MonthPicker from './MonthPicker'
+import { benchmarkMonth } from './monthOptions'
 import { coverageSummary, dateReplay } from './benchmarkLoader'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom'
 import { markScienceBriefingSeen, wantsScienceBriefing } from '../lib/firstVisit'
 import Hud from '../components/Hud'
 import SiteNav from '../components/SiteNav'
@@ -10,6 +12,7 @@ import AreaMap from '../lab/AreaMap'
 import GuidedFireCases from './GuidedFireCases'
 import RiskCoverageCard from './RiskCoverageCard'
 import EnvironmentalComparison from './EnvironmentalComparison'
+import AIContributionPanel from './AIContributionPanel'
 const CounterfactualSimulator = lazy(() => import('./CounterfactualSimulator'))
 import type { AreaView } from '../lab/model'
 import {
@@ -342,6 +345,16 @@ function ReversalScale({ c }: { c: BenchmarkCase }) {
 
 export default function Mission() {
   const location = useLocation()
+  const navigate = useNavigate()
+  const chapter = location.hash === '#replay-3day-gap' ? '#res-risk' :
+    ['#res-ground', '#counterfactual-sim', '#res-risk'].includes(location.hash) ? location.hash : '#res-scores'
+  const resultLink = (hash: string) => {
+    const p = new URLSearchParams(params)
+    p.delete('check')
+    p.set('view', 'results')
+    p.set('mode', 'expert')
+    return { search: '?' + p.toString(), hash }
+  }
   const [params, setParams] = useSearchParams()
 
   // The Science Film is optional: a dismissible banner invites first-time visitors instead of a forced redirect.
@@ -388,7 +401,7 @@ export default function Mission() {
 
   // Results tab state
   const [resultsScope, setResultsScope] = useState<'eligible72' | 'all96'>('eligible72')
-  const [resultsLens, setResultsLens] = useState<'mae' | 'stress' | 'decisions'>('mae')
+  const [resultsLens, setResultsLens] = useState<'mae' | 'stress' | 'decisions' | 'ai_vs_cal'>('mae')
   const [showExtraTables, setShowExtraTables] = useState(false)
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null)
 
@@ -428,12 +441,19 @@ export default function Mission() {
       const claim = params.get('claim')
       if (claim) handleCheckClaim(claim)
     }
-    if (location.hash === '#counterfactual-sim') {
+    if (['#counterfactual-sim', '#res-risk', '#res-ground', '#res-scores', '#replay-3day-gap'].includes(location.hash)) {
       setMode('expert')
       setTab('results')
-      window.setTimeout(() => document.getElementById('counterfactual-sim')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
+
     }
   }, [params, bench, location.hash])
+
+  useEffect(() => {
+    if (tab !== 'results') return
+    const scroller = document.querySelector('.mission .ms__scroll')
+    if (scroller) scroller.scrollTop = 0
+    if (location.hash === '#replay-3day-gap') document.getElementById('replay-3day-gap')?.scrollIntoView()
+  }, [tab, location.hash, bench])
 
   const markReviewed = (id: string) => {
     setReviewedCases((prev) => (prev.includes(id) ? prev : [...prev, id]))
@@ -495,17 +515,14 @@ export default function Mission() {
 
   const openInExpert = (targetTab: 'case' | 'results' = 'case') => {
     setMode('expert')
+    if (targetTab === 'results') return navigate(resultLink('#replay-3day-gap'))
     setTab(targetTab)
     setParams((prev) => {
       const p = new URLSearchParams(prev)
       p.set('view', targetTab)
       return p
     })
-    if (targetTab === 'results') {
-      window.setTimeout(() => {
-        document.getElementById('replay-3day-gap')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }, 120)
-    }
+
   }
 
   // Respect direct links to ?view=results / ?view=failures / ?view=reproduce as Expert views
@@ -514,10 +531,6 @@ export default function Mission() {
   const activeCase = useMemo(
     () => bench?.cases.find((c) => c.case_id === caseId) ?? bench?.cases[0],
     [bench, caseId],
-  )
-  const regionCases = useMemo(
-    () => bench?.cases.filter((c) => c.region_id === regionFilter) ?? [],
-    [bench, regionFilter],
   )
   const mapAreas: AreaView[] = useMemo(() => {
     if (!bench) return []
@@ -630,10 +643,52 @@ export default function Mission() {
   const recommendedDeep: DeepTab = activeCase?.matched_date_diagnostic ? 'matched' : 'reversal'
 
   const primaryAiSummary = bench?.scores_eligible_paired_2022_2025?.methods?.baseline_e_residual_ai
+  const [rateScope, setRateScope] = useState('eligible')
+  const regionScores = bench?.regional_competitor_comparison?.by_method
+  const rates = (rateScope === 'all' ? bench?.scores_open_applicability_2022_2025 : bench?.scores_eligible_paired_2022_2025)?.all_predictions_mae_table
+  const region = rateScope === 'GAUL-3218' || rateScope === 'GAUL-826' ? rateScope : null
+  const rateRows = [
+    { name: 'Raw VIIRS', value: region ? regionScores?.raw_handover[region] : rates?.baseline_a_raw_handover?.mae },
+    { name: 'Single factor', value: region ? regionScores?.stage_a_point[region] : rates?.baseline_b_point_a_h?.mae },
+    { name: 'Seasonal ratio', value: region ? regionScores?.seasonal_ratio[region] : rates?.baseline_seasonal_ratio?.mae },
+    { name: 'Residual AI', value: region ? regionScores?.residual_ai[region] : rates?.baseline_e_residual_ai?.mae },
+  ]
+  const rateValues = rateRows.flatMap(({ value }) => typeof value === 'number' ? [value] : [])
   const primaryConf = primaryAiSummary?.confusion_breakdown
 
+  const missionTourKey = tab === 'case' ? (effectiveMode === 'guided' ? 'mission' : 'mission-expert')
+    : tab === 'results' ? chapter.slice(1) : 'mission-' + tab
   const missionTourSteps: TourStep[] = useMemo(() => {
-    if (tab !== 'case') return []
+    if (tab === 'failures') return [
+      { id: 'failure', selector: '.ms__stack .ms__title', title: 'Where the methods disagree', body: 'Start with the featured month. Compare each method with Aqua to see which reversed the direction and which withheld a call.' },
+      { id: 'inspect', selector: '.ms__stack .ms__btnrow', title: 'Trace a decision', body: 'Open the case to inspect the observation calendar. The table below lists other months worth checking.' },
+    ]
+    if (tab === 'reproduce') return [
+      { id: 'version', selector: '.ms__kv', title: 'Check the benchmark version', body: 'Compare this fingerprint with the file you downloaded before comparing results.' },
+      { id: 'commands', selector: '.ms__cmd', title: 'Run the open benchmark first', body: 'Copy the commands in order. The separate sealed evaluation requires access to the offline data.' },
+    ]
+    if (tab === 'results') {
+      if (chapter === '#counterfactual-sim') return [
+        { id: 'levels', selector: '.cf-missions', title: 'Choose a case', body: 'Each checkpoint asks a different question about one month. A check mark saves your progress on this device.' },
+        { id: 'goal', selector: '.cf-commander__top', title: 'Read your objective', body: 'Read the question and compare the evidence. Open a hint if you get stuck.' },
+        { id: 'move', selector: '.cf-sim__weeks', title: 'Inspect the evidence', body: 'Choose a block here or tap its arc around Earth. Compare the requested blocks before running the experiment. In free play, tapping changes the observations directly.' },
+        { id: 'result', selector: '.cf-stage__top-right', title: 'Watch the decision change', body: 'The model can still suggest a direction when observations are missing. “Withheld” means the result cannot be published. Choose the explanation that fits the evidence to solve the case.' },
+        { id: 'settings', selector: '.cf-settings', title: 'Try another month', body: 'Changing the mode, month or lens starts free play. Return to a checkpoint to continue the investigation.' },
+      ]
+      if (chapter === '#res-ground') return [
+        { id: 'reference', selector: '#environment-title', title: 'Compare with local records', body: 'Fire reports and burned area measure different things from satellite detections. Use these records to check whether they tell a similar story.' },
+        { id: 'region', selector: '.env-check__colhead', title: 'Check each region separately', body: 'Read the dates and units first. Compare methods within one region before moving to the next.' },
+      ]
+      if (chapter === '#res-risk') return [
+        { id: 'risk', selector: '#res-risk-title', title: 'How many calls can we trust?', body: 'Coverage counts how often a method answers. Risk measures how often those answers disagree with the reference.' },
+        { id: 'archive', selector: '#replay-3day-gap', title: 'Try a limited recovery budget', body: 'Choose which missing dates to retrieve and compare the outcome with other choices. These are constructed outages.' },
+      ]
+      return [
+        { id: 'summary', selector: '.res-outcomes', title: 'What happened in 72 months?', body: 'Each mark represents one eligible month. Green shows agreement with Aqua. Amber marks a clear change the model missed. Grey marks changes too small to call.' },
+        { id: 'metric', selector: '#res-scores .res-seg', title: 'Choose your question', body: 'Start with rate error to compare estimates. Try Missing days to see what incomplete records change, or AI contribution to see where simpler methods win.' },
+        { id: 'explore', selector: '.res-chapternav', title: 'Test a conclusion yourself', body: 'Open Orbital game to remove a week of observations. Ground records compares the results with local reports. Risk & archive explores the cost of making more calls.' },
+      ]
+    }
     if (effectiveMode === 'guided') {
       return [
         {
@@ -700,17 +755,17 @@ export default function Mission() {
         body: 'Use this bottom bar anytime to jump between Home, Story Intro, Prof. Orez, Fire Cases, Research Lab & Maps, and Blind Pilot — and click "? Tour" in the top bar to replay.',
       },
     ]
-  }, [effectiveMode, tab])
+  }, [effectiveMode, tab, chapter])
 
   return (
     <Hud
       className="mission"
       objective={{
-        title: tab === 'results' && effectiveMode === 'expert' ? 'Benchmark & Orbital Arena' : 'Fire Cases',
+        title: tab === 'results' && effectiveMode === 'expert' ? 'Overall score' : 'Fire Cases',
         hint: effectiveMode === 'guided'
           ? 'Step through one real NASA fire month with Professor Orez.'
           : tab === 'results'
-            ? '72 paired-eligible open months (2022–2025) · 38 directional calls · 0 false directions.'
+            ? 'California and British Columbia · 2022–2025 · Satellite benchmark'
             : tab === 'failures'
               ? 'Where harmonization breaks — and the coverage cost of holding back.'
               : tab === 'reproduce'
@@ -758,7 +813,7 @@ export default function Mission() {
               if (activeCase) p.set('case', activeCase.case_id)
               p.set('view', tab)
               p.set('mode', effectiveMode)
-              navigator.clipboard?.writeText(`${window.location.origin}/mission?${p.toString()}`).catch(() => {})
+              navigator.clipboard?.writeText(`${window.location.origin}/mission?${p.toString()}${tab === 'results' ? location.hash : ''}`).catch(() => {})
               setCopiedCmd('__link__')
               window.setTimeout(() => setCopiedCmd(null), 1500)
             }}
@@ -771,7 +826,8 @@ export default function Mission() {
       bottom={<SiteNav active="mission" />}
     >
       <SpotlightTour
-        tourKey="mission"
+        key={missionTourKey}
+        tourKey={missionTourKey}
         steps={missionTourSteps}
         ready={!loading && Boolean(bench && activeCase)}
         replayNonce={tourNonce}
@@ -780,7 +836,7 @@ export default function Mission() {
         <div className={`ms__container ${tab === 'case' || tab === 'results' ? 'ms__container--wide' : ''}`}>
           {loading && <section className="ms__card"><p className="ms__sub">Loading real satellite fire cases…</p></section>}
           {!loading && !bench && <section className="ms__card"><p className="ms__sub">Benchmark bundle not found.</p></section>}
-          {showFilmBanner && (
+          {showFilmBanner && tab !== 'results' && (
             <aside className="ms__filmbanner" aria-label="Science Film suggestion">
               <p>New here? The 2-minute Science Film explains the satellite switch first.</p>
               <Link className="chip" to="/briefing?next=mission" onClick={() => markScienceBriefingSeen()}>▶ Watch</Link>
@@ -806,8 +862,7 @@ export default function Mission() {
               onSelectCase={selectCase}
               onOpenExpert={openInExpert}
               onOpenSimulator={() => {
-                openInExpert('results')
-                window.setTimeout(() => document.getElementById('counterfactual-sim')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150)
+                navigate(resultLink('#counterfactual-sim'))
               }}
               onTestHeadline={openHeadlineChecker}
             />
@@ -902,33 +957,8 @@ export default function Mission() {
                     <div className="ms__drawer-col">
                       <h3 className="ms__drawer-title">Jump to any evaluated month</h3>
                       <p className="ms__note">{bench.cases.length} months in total: {bench.cases.filter((c) => c.region_id === 'GAUL-3218').length} California + {bench.cases.filter((c) => c.region_id === 'GAUL-826').length} British Columbia (2019 development and 2022–2025 open). 2020–2021 is sealed.</p>
-                      <div className="ms__presets" role="group" aria-label="Region for the month list">
-                        {(['GAUL-3218', 'GAUL-826'] as const).map((rid) => (
-                          <button
-                            key={rid}
-                            type="button"
-                            className={`chip ${regionFilter === rid ? '' : 'chip--quiet'}`}
-                            aria-pressed={regionFilter === rid}
-                            onClick={() => setRegionFilter(rid)}
-                          >
-                            {rid === 'GAUL-3218' ? 'California' : 'British Columbia'} ({bench.cases.filter((c) => c.region_id === rid).length})
-                          </button>
-                        ))}
-                      </div>
-                      <select
-                        className="ms__select"
-                        value={regionCases.some((c) => c.case_id === activeCase.case_id) ? activeCase.case_id : ''}
-                        onChange={(e) => { if (e.target.value) selectCase(e.target.value) }}
-                        aria-label="Select scored month"
-                      >
-                        {!regionCases.some((c) => c.case_id === activeCase.case_id) && <option value="">Choose a month…</option>}
-                        {regionCases.map((c) => (
-                          <option key={c.case_id} value={c.case_id}>
-                            {c.period_label} · {c.paired_comparison_eligible ? 'Complete' : `Partial (${c.coverage_check.viirs_days_with_file}/${c.coverage_check.days_in_period}d)`}
-                            {c.flags.raw_wrong_direction ? ' · Raw mismatch' : ''}
-                          </option>
-                        ))}
-                      </select>
+                      <MonthPicker id="expert-month" label="Choose a month" options={bench.cases.map(c => benchmarkMonth(c, 'expert'))}
+                        value={activeCase.case_id} onChange={selectCase} />
 
                       <h3 className="ms__drawer-title" style={{ marginTop: 12 }}>Test a briefing sentence</h3>
                       <p className="ms__note">Name California or British Columbia, a month and a year. We check whether the satellite fire detection rate rose or fell against the same calendar month in the 2016–2018 Aqua baseline. This cannot verify wildfire counts or month-to-month changes.</p>
@@ -1476,8 +1506,7 @@ export default function Mission() {
                         type="button"
                         className="chip chip--quiet"
                         onClick={() => {
-                          switchTab('results')
-                          window.setTimeout(() => document.getElementById('counterfactual-sim')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
+                          navigate(resultLink('#counterfactual-sim'))
                         }}
                       >
                         Simulate outages &amp; k* stability →
@@ -1506,90 +1535,117 @@ export default function Mission() {
           {/* ===================== TAB 2: RESULTS ===================== */}
           {bench && tab === 'results' && scoreBlock && (
             <div className="res-deck">
-              {/* BORDERLESS EDITORIAL HEADLINE STRIP */}
-              {primaryAiSummary && primaryConf && (
-                <section className="res-hero-stats" aria-label="Headline benchmark summary">
-                  <div className="res-hero-stat">
-                    <span className="res-hero-stat__label">Trend calls issued</span>
-                    <strong className="res-hero-stat__val">{primaryAiSummary.n_answered_directional}<em> / {primaryAiSummary.wrong_direction_count} wrong</em></strong>
-                    <p>{primaryAiSummary.abstention_count} of {primaryAiSummary.n_total_cases} open months withheld. All three numbers belong together.</p>
-                  </div>
-                  <div className="res-hero-stat">
-                    <span className="res-hero-stat__label">Cost of staying silent</span>
-                    <strong className="res-hero-stat__val">{primaryConf.abstentions_on_decisive_ref}<em> withheld</em></strong>
-                    <p>Decisive Aqua shifts held back; the other {primaryConf.abstentions_on_within_margin_ref} withheld months were genuinely flat (within ±0.01).</p>
-                  </div>
-                  <div className="res-hero-stat">
-                    <span className="res-hero-stat__label">Honest boundary</span>
-                    <strong className="res-hero-stat__val res-hero-stat__val--text">Not always the lowest MAE</strong>
-                    <p>
-                      Raw VIIRS wins {FACTS.cities.lowestMaeWinners.raw}/{FACTS.cities.calibrated} calibrated city boxes; seasonal ratios are competitive.{' '}
-                      <Link to="/methods#simpler">Where simpler methods win →</Link>
-                    </p>
-                  </div>
-                </section>
-              )}
-
-              {/* FLOATING ARCHITECTURAL CHAPTER INDEX */}
               <nav className="res-chapternav" aria-label="Results chapters">
-                <a href="#counterfactual-sim"><span>01</span> Orbital Arena</a>
-                <a href="#res-scores"><span>02</span> Scores &amp; Stress</a>
-                <a href="#res-ground"><span>03</span> Ground Records</a>
-                <a href="#res-risk"><span>04</span> Risk &amp; Archive</a>
+                {[
+                  ['#res-scores', 'Benchmark'],
+                  ['#counterfactual-sim', 'Orbital game'],
+                  ['#res-ground', 'Ground records'],
+                  ['#res-risk', 'Risk & archive'],
+                ].map(([id, text]) => (
+                  <Link key={id} to={resultLink(id)} aria-current={chapter === id ? 'page' : undefined}>
+                    {id === '#counterfactual-sim' && <span aria-hidden="true">◎</span>}{text}
+                  </Link>
+                ))}
               </nav>
 
-              {/* CHAPTER 01: HERO 3D COUNTERFACTUAL ORBITAL ARENA */}
+              {chapter === '#counterfactual-sim' && (
               <Suspense fallback={<section id="counterfactual-sim" className="res-chapter"><p className="ms__sub">Initializing 3D orbital arena…</p></section>}>
-                <CounterfactualSimulator activeCaseId={activeCase?.case_id} />
+                <CounterfactualSimulator key={activeCase?.case_id} activeCaseId={activeCase?.case_id} />
               </Suspense>
+              )}
 
               {/* CHAPTER 02: CONSOLIDATED BENCHMARK LEDGER (1 FOCUSED TABLE AT A TIME) */}
+              {chapter === '#res-scores' && (
               <section id="res-scores" className="res-chapter" aria-labelledby="res-scores-title">
-                <div className="res-chapter__head">
-                  <div>
-                    <h2 id="res-scores-title" className="res-chapter__title">Benchmark accuracy, stress tests &amp; issued decisions</h2>
-                    <p className="res-chapter__lead">
-                      Switch lenses below to inspect continuous rate error (MAE), frozen missing-day flips, or exact confusion counts across the 2022–2025 open evaluation.
-                    </p>
+                {primaryAiSummary && primaryConf && (
+                  <div className="res-outcomes">
+                    <div>
+                      <h2 id="res-scores-title" className="res-chapter__title">
+                        {primaryAiSummary.n_answered_directional} calls agreed with Aqua
+                      </h2>
+                      <p className="res-chapter__lead">Across {primaryAiSummary.n_total_cases} eligible months, the model withheld {primaryAiSummary.abstention_count} calls. Aqua is a satellite reference, not ground truth.</p>
+                      <Link to={resultLink('#counterfactual-sim')}>Try removing a week of observations →</Link>
+                    </div>
+                    <div className="res-strip" aria-label="Eligible months grouped by decision">
+                      {[
+                        { count: primaryAiSummary.n_answered_directional, label: 'Agreed with Aqua' },
+                        { count: primaryConf.abstentions_on_decisive_ref, label: 'Missed change' },
+                        { count: primaryConf.abstentions_on_within_margin_ref, label: 'Within ±0.01, withheld' },
+                      ].map(({ count, label }) => (
+                        <div key={label} style={{ flexGrow: count }}>
+                          <div aria-hidden="true">{Array.from({ length: count }, (_, i) => <i key={i} />)}</div>
+                          <strong>{count}</strong> {label}
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  <div className="res-seg" role="tablist" aria-label="Benchmark table lens">
+                )}
+                <div className="res-chapter__head">
+                  <div className="res-seg" role="group" aria-label="Benchmark table lens">
                     <button
                       type="button"
-                      role="tab"
-                      aria-selected={resultsLens === 'mae'}
+                      aria-pressed={resultsLens === 'mae'}
                       className={`res-seg__btn ${resultsLens === 'mae' ? 'is-active' : ''}`}
                       onClick={() => setResultsLens('mae')}
                     >
-                      Continuous MAE
+                      Rate error
                     </button>
                     {bench.matched_date_experiment && (
                       <button
                         type="button"
-                        role="tab"
-                        aria-selected={resultsLens === 'stress'}
+                        aria-pressed={resultsLens === 'stress'}
                         className={`res-seg__btn ${resultsLens === 'stress' ? 'is-active' : ''}`}
                         onClick={() => setResultsLens('stress')}
                       >
-                        Missing-Day Stress
+                        Missing days
                       </button>
                     )}
                     <button
                       type="button"
-                      role="tab"
-                      aria-selected={resultsLens === 'decisions'}
+                      aria-pressed={resultsLens === 'decisions'}
                       className={`res-seg__btn ${resultsLens === 'decisions' ? 'is-active' : ''}`}
                       onClick={() => setResultsLens('decisions')}
                     >
-                      Issued Decisions
+                      Decisions
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={resultsLens === 'ai_vs_cal'}
+                      className={`res-seg__btn ${resultsLens === 'ai_vs_cal' ? 'is-active' : ''}`}
+                      onClick={() => setResultsLens('ai_vs_cal')}
+                    >
+                      AI contribution
                     </button>
                   </div>
                 </div>
 
                 {resultsLens === 'mae' && (
                   <div className="res-panel">
-                    <p className="ms__sub">
-                      Mean absolute error (MAE) across all region-months, including withheld ones. Single-factor Stage A delivers most of the gain over raw VIIRS, while Residual AI adds a consistent secondary reduction and avoids the per-month seasonal blow-up in British Columbia.
-                    </p>
+                    <div className="res-rates">
+                      <div>
+                        <h3 className="res-subblock__title">Mean absolute error</h3>
+                        <p>Shorter bars mean closer agreement with Aqua. Rates count fire cell-days per 1,000 usable land cell-days, including months with no issued call.</p>
+                        <select aria-label="Rate comparison scope" value={rateScope} onChange={(e) => setRateScope(e.target.value)}>
+                          <option value="eligible">Both regions · 72 eligible months</option>
+                          {regionScores && <>
+                            <option value="GAUL-3218">California · {bench.regional_competitor_comparison?.n_ca} months</option>
+                            <option value="GAUL-826">British Columbia · {bench.regional_competitor_comparison?.n_bc} months</option>
+                          </>}
+                          <option value="all">Sensitivity · all 96 months</option>
+                        </select>
+                      </div>
+                      <div aria-live="polite">
+                        {rateRows.map(({ name, value }) => (
+                          <div className="res-rate" key={name} data-best={value === Math.min(...rateValues)}>
+                            <span>{name}</span>
+                            <i aria-hidden="true"><b style={{ width: `${100 * (value ?? 0) / (Math.max(...rateValues) || 1)}%` }} /></i>
+                            <strong>{fmtRate(value, 5)}</strong>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <details className="res-drawer">
+                      <summary>Compare all regions and sample sizes</summary>
                     <div className="ms__tablewrap" tabIndex={0} role="region" aria-label="Continuous numeric accuracy table">
                       <table className="ms__table">
                         <thead>
@@ -1640,6 +1696,7 @@ export default function Mission() {
                     {bench.regional_competitor_comparison && (
                       <p className="ms__note">{bench.regional_competitor_comparison.honest_finding}</p>
                     )}
+                    </details>
                   </div>
                 )}
 
@@ -1807,20 +1864,38 @@ export default function Mission() {
                     )}
                   </div>
                 )}
+
+                {resultsLens === 'ai_vs_cal' && (
+                  <AIContributionPanel
+                    cases={bench.cases}
+                    onInspectCase={(cid) => {
+                      const p = new URLSearchParams(params)
+                      p.set('case', cid)
+                      p.set('view', 'case')
+                      p.delete('check')
+                      p.delete('claim')
+                      setMode('expert')
+                      setParams(p)
+                      document.querySelector('.mission .ms__scroll')?.scrollTo(0, 0)
+                    }}
+                  />
+                )}
+                <p className="ms__note">In a separate city evaluation, raw VIIRS had the lowest error in {FACTS.cities.lowestMaeWinners.raw}/{FACTS.cities.calibrated} calibrated areas. <Link to="/methods#simpler">Where simpler methods win →</Link></p>
               </section>
+              )}
 
               {/* CHAPTER 03: INDEPENDENT GROUND FIRE RECORDS */}
-              <EnvironmentalComparison />
+              {chapter === '#res-ground' && <EnvironmentalComparison />}
 
               {/* CHAPTER 04: RISK–COVERAGE & 3-DAY ARCHIVE RETRIEVAL */}
-              <RiskCoverageCard
+              {chapter === '#res-risk' && <RiskCoverageCard key={location.hash}
                 rc={riskCov}
                 eq={eqRepair}
                 selectedReplayId={selectedReplayId}
                 onSelectReplayId={setSelectedReplayId}
                 revealedBlockIdx={revealedBlockIdx}
                 onRevealBlockIdx={setRevealedBlockIdx}
-              />
+              />}
             </div>
           )}
 

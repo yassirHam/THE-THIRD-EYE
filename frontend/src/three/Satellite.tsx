@@ -43,22 +43,23 @@ let cache: ReturnType<typeof makeTextures> | null = null
 interface SatelliteProps {
   tone: 'modis' | 'viirs'
   scale?: number
+  fillLight?: boolean
 }
 
 /** A generic Earth-observing satellite: foil-wrapped bus, one solar wing, sensor and antenna.
  *  Not a model of Aqua or Suomi NPP. */
-const Satellite = forwardRef<THREE.Group, SatelliteProps>(function Satellite({ tone, scale = 1 }, ref) {
+const Satellite = forwardRef<THREE.Group, SatelliteProps>(function Satellite({ tone, scale = 1, fillLight = false }, ref) {
   const { foilTex, cellTex } = useMemo(() => (cache ??= makeTextures()), [])
   const accent = tone === 'modis' ? '#e5a43b' : '#4ea8ff'
   const mats = useMemo(
     () => ({
-      foil: new THREE.MeshStandardMaterial({ color: tone === 'modis' ? '#d39a43' : '#7db8e8', metalness: 1, roughness: 0.28, bumpMap: foilTex, bumpScale: 0.6 }),
+      foil: new THREE.MeshStandardMaterial({ color: tone === 'modis' ? '#d39a43' : '#7db8e8', metalness: fillLight ? 0.38 : 1, emissive: fillLight ? accent : 0, emissiveIntensity: fillLight ? 0.3 : 0, roughness: 0.28, bumpMap: foilTex, bumpScale: 0.6 }),
       frame: new THREE.MeshStandardMaterial({ color: '#2a2622', metalness: 0.7, roughness: 0.5 }),
       panel: new THREE.MeshStandardMaterial({ map: cellTex, metalness: 0.6, roughness: 0.25, emissive: new THREE.Color('#0e2a33'), emissiveIntensity: 0.4 }),
       lens: new THREE.MeshStandardMaterial({ color: '#050505', emissive: new THREE.Color(accent), emissiveIntensity: 3 }),
       dish: new THREE.MeshStandardMaterial({ color: '#e5d9bc', metalness: 0.3, roughness: 0.4, side: THREE.DoubleSide }),
     }),
-    [tone, foilTex, cellTex, accent],
+    [tone, foilTex, cellTex, accent, fillLight],
   )
   return (
     <group ref={ref} scale={scale}>

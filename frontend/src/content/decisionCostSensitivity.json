@@ -1,0 +1,634 @@
+{
+  "scope": "Dimensionless decision-cost sensitivity across relative error weights \u03bb = cost(false/unsupported directional claim) / cost(withheld or missed real Aqua trend). No invented monetary or societal weights.",
+  "formula": "L(m; \u03bb) = \u03bb * (reversals + unsupported_claims) + 1 * (missed_changes + withheld_decisive_trends)",
+  "reporting_regimes": [
+    {
+      "regime": "Exploratory screening (\u03bb \u2264 1)",
+      "priority": "Maximize directional recall; tolerate occasional unsupported flags for manual triage.",
+      "favored_open": "Single-factor a_H / Raw VIIRS",
+      "favored_sealed": "Single-factor a_H / Raw VIIRS"
+    },
+    {
+      "regime": "Balanced technical review (\u03bb \u2248 2\u20133)",
+      "priority": "Penalize false directional claims 2\u20133\u00d7 more than withholding an uncertain month.",
+      "favored_open": "Residual AI + OOF gate (crossover \u03bb* = 1.67 vs a_H/Raw, 2.00 vs Seasonal)",
+      "favored_sealed": "a_H + OOF gate (L = 5) ahead of Residual AI + OOF gate (L = 6); both beat unguarded Stage A for \u03bb > 1.25"
+    },
+    {
+      "regime": "Public environmental bulletin (\u03bb \u2265 5)",
+      "priority": "Zero tolerance for publishing an unsupported or reversed satellite trend headline.",
+      "favored_open": "Residual AI + OOF gate (0 false claims; L = 10 flat across all \u03bb)",
+      "favored_sealed": "Gated reporting (0 false claims: a_H + gate L = 5, Residual AI + gate L = 6; unguarded Stage A reaches L = 21 at \u03bb = 5)"
+    }
+  ],
+  "open_72": {
+    "split": "open_2022_2025_eligible_72",
+    "n_eligible_months": 72,
+    "methods": [
+      {
+        "method": "raw_handover",
+        "label": "Raw VIIRS (A)",
+        "correct_directional": 43,
+        "opposite_direction_reversals": 0,
+        "unsupported_directional_claims": 3,
+        "false_or_unsupported": 3,
+        "missed_changes": 5,
+        "abstentions_on_decisive_ref": 0,
+        "withheld_or_missed_real": 5
+      },
+      {
+        "method": "stage_a_point",
+        "label": "Single-factor a_H (B)",
+        "correct_directional": 42,
+        "opposite_direction_reversals": 1,
+        "unsupported_directional_claims": 2,
+        "false_or_unsupported": 3,
+        "missed_changes": 5,
+        "abstentions_on_decisive_ref": 0,
+        "withheld_or_missed_real": 5
+      },
+      {
+        "method": "seasonal_ratio",
+        "label": "Seasonal ratio",
+        "correct_directional": 42,
+        "opposite_direction_reversals": 0,
+        "unsupported_directional_claims": 2,
+        "false_or_unsupported": 2,
+        "missed_changes": 6,
+        "abstentions_on_decisive_ref": 0,
+        "withheld_or_missed_real": 6
+      },
+      {
+        "method": "residual_ablation_gated",
+        "label": "a_H + OOF gate (ablation)",
+        "correct_directional": 36,
+        "opposite_direction_reversals": 0,
+        "unsupported_directional_claims": 0,
+        "false_or_unsupported": 0,
+        "missed_changes": 0,
+        "abstentions_on_decisive_ref": 12,
+        "withheld_or_missed_real": 12
+      },
+      {
+        "method": "residual_ai_gated",
+        "label": "Residual AI + OOF gate (E)",
+        "correct_directional": 38,
+        "opposite_direction_reversals": 0,
+        "unsupported_directional_claims": 0,
+        "false_or_unsupported": 0,
+        "missed_changes": 0,
+        "abstentions_on_decisive_ref": 10,
+        "withheld_or_missed_real": 10
+      }
+    ],
+    "crossover_lambda_for_residual_ai_gated": {
+      "raw_handover": 1.6667,
+      "stage_a_point": 1.6667,
+      "seasonal_ratio": 2.0,
+      "residual_ablation_gated": null
+    },
+    "sweep": [
+      {
+        "lambda_false_to_withheld": 0.5,
+        "losses": {
+          "raw_handover": {
+            "loss": 6.5,
+            "loss_2x_reversal": 6.5
+          },
+          "stage_a_point": {
+            "loss": 6.5,
+            "loss_2x_reversal": 7.0
+          },
+          "seasonal_ratio": {
+            "loss": 7.0,
+            "loss_2x_reversal": 7.0
+          },
+          "residual_ablation_gated": {
+            "loss": 12.0,
+            "loss_2x_reversal": 12.0
+          },
+          "residual_ai_gated": {
+            "loss": 10.0,
+            "loss_2x_reversal": 10.0
+          }
+        },
+        "lowest_loss": 6.5,
+        "winning_methods": [
+          "raw_handover",
+          "stage_a_point"
+        ]
+      },
+      {
+        "lambda_false_to_withheld": 1.0,
+        "losses": {
+          "raw_handover": {
+            "loss": 8.0,
+            "loss_2x_reversal": 8.0
+          },
+          "stage_a_point": {
+            "loss": 8.0,
+            "loss_2x_reversal": 9.0
+          },
+          "seasonal_ratio": {
+            "loss": 8.0,
+            "loss_2x_reversal": 8.0
+          },
+          "residual_ablation_gated": {
+            "loss": 12.0,
+            "loss_2x_reversal": 12.0
+          },
+          "residual_ai_gated": {
+            "loss": 10.0,
+            "loss_2x_reversal": 10.0
+          }
+        },
+        "lowest_loss": 8.0,
+        "winning_methods": [
+          "raw_handover",
+          "stage_a_point",
+          "seasonal_ratio"
+        ]
+      },
+      {
+        "lambda_false_to_withheld": 1.5,
+        "losses": {
+          "raw_handover": {
+            "loss": 9.5,
+            "loss_2x_reversal": 9.5
+          },
+          "stage_a_point": {
+            "loss": 9.5,
+            "loss_2x_reversal": 11.0
+          },
+          "seasonal_ratio": {
+            "loss": 9.0,
+            "loss_2x_reversal": 9.0
+          },
+          "residual_ablation_gated": {
+            "loss": 12.0,
+            "loss_2x_reversal": 12.0
+          },
+          "residual_ai_gated": {
+            "loss": 10.0,
+            "loss_2x_reversal": 10.0
+          }
+        },
+        "lowest_loss": 9.0,
+        "winning_methods": [
+          "seasonal_ratio"
+        ]
+      },
+      {
+        "lambda_false_to_withheld": 2.0,
+        "losses": {
+          "raw_handover": {
+            "loss": 11.0,
+            "loss_2x_reversal": 11.0
+          },
+          "stage_a_point": {
+            "loss": 11.0,
+            "loss_2x_reversal": 13.0
+          },
+          "seasonal_ratio": {
+            "loss": 10.0,
+            "loss_2x_reversal": 10.0
+          },
+          "residual_ablation_gated": {
+            "loss": 12.0,
+            "loss_2x_reversal": 12.0
+          },
+          "residual_ai_gated": {
+            "loss": 10.0,
+            "loss_2x_reversal": 10.0
+          }
+        },
+        "lowest_loss": 10.0,
+        "winning_methods": [
+          "seasonal_ratio",
+          "residual_ai_gated"
+        ]
+      },
+      {
+        "lambda_false_to_withheld": 3.0,
+        "losses": {
+          "raw_handover": {
+            "loss": 14.0,
+            "loss_2x_reversal": 14.0
+          },
+          "stage_a_point": {
+            "loss": 14.0,
+            "loss_2x_reversal": 17.0
+          },
+          "seasonal_ratio": {
+            "loss": 12.0,
+            "loss_2x_reversal": 12.0
+          },
+          "residual_ablation_gated": {
+            "loss": 12.0,
+            "loss_2x_reversal": 12.0
+          },
+          "residual_ai_gated": {
+            "loss": 10.0,
+            "loss_2x_reversal": 10.0
+          }
+        },
+        "lowest_loss": 10.0,
+        "winning_methods": [
+          "residual_ai_gated"
+        ]
+      },
+      {
+        "lambda_false_to_withheld": 5.0,
+        "losses": {
+          "raw_handover": {
+            "loss": 20.0,
+            "loss_2x_reversal": 20.0
+          },
+          "stage_a_point": {
+            "loss": 20.0,
+            "loss_2x_reversal": 25.0
+          },
+          "seasonal_ratio": {
+            "loss": 16.0,
+            "loss_2x_reversal": 16.0
+          },
+          "residual_ablation_gated": {
+            "loss": 12.0,
+            "loss_2x_reversal": 12.0
+          },
+          "residual_ai_gated": {
+            "loss": 10.0,
+            "loss_2x_reversal": 10.0
+          }
+        },
+        "lowest_loss": 10.0,
+        "winning_methods": [
+          "residual_ai_gated"
+        ]
+      },
+      {
+        "lambda_false_to_withheld": 10.0,
+        "losses": {
+          "raw_handover": {
+            "loss": 35.0,
+            "loss_2x_reversal": 35.0
+          },
+          "stage_a_point": {
+            "loss": 35.0,
+            "loss_2x_reversal": 45.0
+          },
+          "seasonal_ratio": {
+            "loss": 26.0,
+            "loss_2x_reversal": 26.0
+          },
+          "residual_ablation_gated": {
+            "loss": 12.0,
+            "loss_2x_reversal": 12.0
+          },
+          "residual_ai_gated": {
+            "loss": 10.0,
+            "loss_2x_reversal": 10.0
+          }
+        },
+        "lowest_loss": 10.0,
+        "winning_methods": [
+          "residual_ai_gated"
+        ]
+      },
+      {
+        "lambda_false_to_withheld": 20.0,
+        "losses": {
+          "raw_handover": {
+            "loss": 65.0,
+            "loss_2x_reversal": 65.0
+          },
+          "stage_a_point": {
+            "loss": 65.0,
+            "loss_2x_reversal": 85.0
+          },
+          "seasonal_ratio": {
+            "loss": 46.0,
+            "loss_2x_reversal": 46.0
+          },
+          "residual_ablation_gated": {
+            "loss": 12.0,
+            "loss_2x_reversal": 12.0
+          },
+          "residual_ai_gated": {
+            "loss": 10.0,
+            "loss_2x_reversal": 10.0
+          }
+        },
+        "lowest_loss": 10.0,
+        "winning_methods": [
+          "residual_ai_gated"
+        ]
+      }
+    ]
+  },
+  "sealed_46": {
+    "split": "sealed_2020_2021_eligible_46",
+    "n_eligible_months": 46,
+    "methods": [
+      {
+        "method": "raw_handover",
+        "label": "Raw VIIRS (A)",
+        "correct_directional": 27,
+        "opposite_direction_reversals": 0,
+        "unsupported_directional_claims": 1,
+        "false_or_unsupported": 1,
+        "missed_changes": 4,
+        "abstentions_on_decisive_ref": 0,
+        "withheld_or_missed_real": 4
+      },
+      {
+        "method": "stage_a_point",
+        "label": "Single-factor a_H (B)",
+        "correct_directional": 30,
+        "opposite_direction_reversals": 0,
+        "unsupported_directional_claims": 4,
+        "false_or_unsupported": 4,
+        "missed_changes": 1,
+        "abstentions_on_decisive_ref": 0,
+        "withheld_or_missed_real": 1
+      },
+      {
+        "method": "stage_a_audit",
+        "label": "Stage A finite audit (D)",
+        "correct_directional": 30,
+        "opposite_direction_reversals": 0,
+        "unsupported_directional_claims": 4,
+        "false_or_unsupported": 4,
+        "missed_changes": 0,
+        "abstentions_on_decisive_ref": 1,
+        "withheld_or_missed_real": 1
+      },
+      {
+        "method": "residual_ablation_gated",
+        "label": "a_H + OOF gate (ablation)",
+        "correct_directional": 26,
+        "opposite_direction_reversals": 0,
+        "unsupported_directional_claims": 0,
+        "false_or_unsupported": 0,
+        "missed_changes": 0,
+        "abstentions_on_decisive_ref": 5,
+        "withheld_or_missed_real": 5
+      },
+      {
+        "method": "residual_ai_gated",
+        "label": "Residual AI + OOF gate (E)",
+        "correct_directional": 25,
+        "opposite_direction_reversals": 0,
+        "unsupported_directional_claims": 0,
+        "false_or_unsupported": 0,
+        "missed_changes": 0,
+        "abstentions_on_decisive_ref": 6,
+        "withheld_or_missed_real": 6
+      }
+    ],
+    "crossover_lambda_for_residual_ai_gated": {
+      "raw_handover": 2.0,
+      "stage_a_point": 1.25,
+      "stage_a_audit": 1.25,
+      "residual_ablation_gated": null
+    },
+    "sweep": [
+      {
+        "lambda_false_to_withheld": 0.5,
+        "losses": {
+          "raw_handover": {
+            "loss": 4.5,
+            "loss_2x_reversal": 4.5
+          },
+          "stage_a_point": {
+            "loss": 3.0,
+            "loss_2x_reversal": 3.0
+          },
+          "stage_a_audit": {
+            "loss": 3.0,
+            "loss_2x_reversal": 3.0
+          },
+          "residual_ablation_gated": {
+            "loss": 5.0,
+            "loss_2x_reversal": 5.0
+          },
+          "residual_ai_gated": {
+            "loss": 6.0,
+            "loss_2x_reversal": 6.0
+          }
+        },
+        "lowest_loss": 3.0,
+        "winning_methods": [
+          "stage_a_point",
+          "stage_a_audit"
+        ]
+      },
+      {
+        "lambda_false_to_withheld": 1.0,
+        "losses": {
+          "raw_handover": {
+            "loss": 5.0,
+            "loss_2x_reversal": 5.0
+          },
+          "stage_a_point": {
+            "loss": 5.0,
+            "loss_2x_reversal": 5.0
+          },
+          "stage_a_audit": {
+            "loss": 5.0,
+            "loss_2x_reversal": 5.0
+          },
+          "residual_ablation_gated": {
+            "loss": 5.0,
+            "loss_2x_reversal": 5.0
+          },
+          "residual_ai_gated": {
+            "loss": 6.0,
+            "loss_2x_reversal": 6.0
+          }
+        },
+        "lowest_loss": 5.0,
+        "winning_methods": [
+          "raw_handover",
+          "stage_a_point",
+          "stage_a_audit",
+          "residual_ablation_gated"
+        ]
+      },
+      {
+        "lambda_false_to_withheld": 1.5,
+        "losses": {
+          "raw_handover": {
+            "loss": 5.5,
+            "loss_2x_reversal": 5.5
+          },
+          "stage_a_point": {
+            "loss": 7.0,
+            "loss_2x_reversal": 7.0
+          },
+          "stage_a_audit": {
+            "loss": 7.0,
+            "loss_2x_reversal": 7.0
+          },
+          "residual_ablation_gated": {
+            "loss": 5.0,
+            "loss_2x_reversal": 5.0
+          },
+          "residual_ai_gated": {
+            "loss": 6.0,
+            "loss_2x_reversal": 6.0
+          }
+        },
+        "lowest_loss": 5.0,
+        "winning_methods": [
+          "residual_ablation_gated"
+        ]
+      },
+      {
+        "lambda_false_to_withheld": 2.0,
+        "losses": {
+          "raw_handover": {
+            "loss": 6.0,
+            "loss_2x_reversal": 6.0
+          },
+          "stage_a_point": {
+            "loss": 9.0,
+            "loss_2x_reversal": 9.0
+          },
+          "stage_a_audit": {
+            "loss": 9.0,
+            "loss_2x_reversal": 9.0
+          },
+          "residual_ablation_gated": {
+            "loss": 5.0,
+            "loss_2x_reversal": 5.0
+          },
+          "residual_ai_gated": {
+            "loss": 6.0,
+            "loss_2x_reversal": 6.0
+          }
+        },
+        "lowest_loss": 5.0,
+        "winning_methods": [
+          "residual_ablation_gated"
+        ]
+      },
+      {
+        "lambda_false_to_withheld": 3.0,
+        "losses": {
+          "raw_handover": {
+            "loss": 7.0,
+            "loss_2x_reversal": 7.0
+          },
+          "stage_a_point": {
+            "loss": 13.0,
+            "loss_2x_reversal": 13.0
+          },
+          "stage_a_audit": {
+            "loss": 13.0,
+            "loss_2x_reversal": 13.0
+          },
+          "residual_ablation_gated": {
+            "loss": 5.0,
+            "loss_2x_reversal": 5.0
+          },
+          "residual_ai_gated": {
+            "loss": 6.0,
+            "loss_2x_reversal": 6.0
+          }
+        },
+        "lowest_loss": 5.0,
+        "winning_methods": [
+          "residual_ablation_gated"
+        ]
+      },
+      {
+        "lambda_false_to_withheld": 5.0,
+        "losses": {
+          "raw_handover": {
+            "loss": 9.0,
+            "loss_2x_reversal": 9.0
+          },
+          "stage_a_point": {
+            "loss": 21.0,
+            "loss_2x_reversal": 21.0
+          },
+          "stage_a_audit": {
+            "loss": 21.0,
+            "loss_2x_reversal": 21.0
+          },
+          "residual_ablation_gated": {
+            "loss": 5.0,
+            "loss_2x_reversal": 5.0
+          },
+          "residual_ai_gated": {
+            "loss": 6.0,
+            "loss_2x_reversal": 6.0
+          }
+        },
+        "lowest_loss": 5.0,
+        "winning_methods": [
+          "residual_ablation_gated"
+        ]
+      },
+      {
+        "lambda_false_to_withheld": 10.0,
+        "losses": {
+          "raw_handover": {
+            "loss": 14.0,
+            "loss_2x_reversal": 14.0
+          },
+          "stage_a_point": {
+            "loss": 41.0,
+            "loss_2x_reversal": 41.0
+          },
+          "stage_a_audit": {
+            "loss": 41.0,
+            "loss_2x_reversal": 41.0
+          },
+          "residual_ablation_gated": {
+            "loss": 5.0,
+            "loss_2x_reversal": 5.0
+          },
+          "residual_ai_gated": {
+            "loss": 6.0,
+            "loss_2x_reversal": 6.0
+          }
+        },
+        "lowest_loss": 5.0,
+        "winning_methods": [
+          "residual_ablation_gated"
+        ]
+      },
+      {
+        "lambda_false_to_withheld": 20.0,
+        "losses": {
+          "raw_handover": {
+            "loss": 24.0,
+            "loss_2x_reversal": 24.0
+          },
+          "stage_a_point": {
+            "loss": 81.0,
+            "loss_2x_reversal": 81.0
+          },
+          "stage_a_audit": {
+            "loss": 81.0,
+            "loss_2x_reversal": 81.0
+          },
+          "residual_ablation_gated": {
+            "loss": 5.0,
+            "loss_2x_reversal": 5.0
+          },
+          "residual_ai_gated": {
+            "loss": 6.0,
+            "loss_2x_reversal": 6.0
+          }
+        },
+        "lowest_loss": 5.0,
+        "winning_methods": [
+          "residual_ablation_gated"
+        ]
+      }
+    ]
+  }
+}

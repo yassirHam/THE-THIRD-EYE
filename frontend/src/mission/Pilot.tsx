@@ -1,3 +1,4 @@
+import PageTour from '../components/PageTour'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Hud from '../components/Hud'
 import SiteNav from '../components/SiteNav'
@@ -509,7 +510,13 @@ export default function Pilot() {
     <Hud
       className="mission"
       objective={{ title: 'Blind Pilot', hint: 'Judge 8 real fire months before seeing the answer.' }}
-      top={<span className="ms__kicker">BLIND CHALLENGE · 8 REAL FIRE MONTHS</span>}
+      top={<>
+        <span className="ms__kicker">BLIND CHALLENGE · 8 REAL FIRE MONTHS</span>
+        {phase === 'setup' && <PageTour tourKey="pilot" ready={!loading && !!bench} steps={[
+          { id: 'screening', selector: '#pilot-exposure', title: 'Check eligibility first', body: 'Answer the prior exposure question before starting. The pilot asks for your own independent judgments.' },
+          { id: 'consent', selector: '.ms__title', title: 'Decide whether to participate', body: 'Read the study information and consent terms before you begin. Participation is optional. The tour ends before any trial starts.' },
+        ]} />}
+      </>}
       bottom={<SiteNav active="pilot" />}
     >
       <div className="ms__scroll" ref={scrollRef}>

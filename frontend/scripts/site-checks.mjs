@@ -25,6 +25,8 @@ await ctx.addInitScript(() => {
   } catch { /* ignore */ }
 })
 const page = await ctx.newPage()
+// Exercise first-visit tours separately. Dismiss them when checking controls underneath.
+await page.addLocatorHandler(page.locator('.stour__close'), async button => button.click())
 const consoleErrors = []
 page.on('pageerror', (e) => consoleErrors.push(`${page.url()}: ${e.message}`))
 
@@ -85,9 +87,13 @@ else pass('Casablanca shows 2016–2018 LOYO fold-spread regime check')
 // 1b. Counterfactual Simulator & Symmetric Burned-Area Comparison (Expert Results)
 await page.goto(BASE + '/mission?view=results&mode=expert#counterfactual-sim', { waitUntil: 'domcontentloaded' })
 await page.locator('#counterfactual-sim').waitFor({ timeout: 20000 })
+await page.locator('.res-chapternav a[href$="#res-ground"]').click()
+await page.locator('.env-check').waitFor()
+if (await page.locator('#counterfactual-sim').count()) fail('Game still running outside the orbital chapter')
 const envText = await page.locator('.env-check').innerText()
 if (!/603,692 acres/.test(envText) || !/4,997,722 ha/.test(envText)) fail('EnvironmentalComparison missing CA or BC burned-area figures')
 else pass('EnvironmentalComparison shows CA 603,692 acres and BC 4,997,722 ha')
+await page.goBack()
 await checkSimulator(page)
 pass('Simulator mission state, coverage, whole-block witness, certificates and three-day replay')
 
@@ -106,6 +112,39 @@ const CLAIMS = [
   ['Colombie-Britannique hausse des feux en septembre 2022', /supported/i],
   ['California fire activity decreased in 07/2024', /not enough evidence/i],
 ]
+// Compare the two month finders without revealing the answer in guided mode.
+for (const mode of ['expert', 'guided']) {
+  const width = mode === 'guided' ? 320 : 1440
+  await page.setViewportSize({ width, height: width === 320 ? 568 : 900 })
+  await page.goto(`${BASE}/mission?view=case&mode=${mode}&case=GAUL-3218%3A2025-06`, { waitUntil: 'domcontentloaded' })
+  if (mode === 'expert') await page.getByText('months · Test a headline').click()
+  const trigger = page.locator('#' + mode + '-month')
+  const picker = page.locator('.month-dialog[open]')
+  await trigger.click()
+  await picker.waitFor()
+  if (await picker.evaluate(el => el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight)) fail(mode + ' month picker overflow')
+  if (await picker.locator('[data-month-id]').count() !== 12 || await picker.locator('[data-month-year]').count() !== 5) fail(mode + ' calendar incomplete')
+  await page.keyboard.press('ArrowRight')
+  if (await picker.locator('button:focus').textContent() !== 'July') fail(mode + ' month arrow key')
+  if (!/VIIRS 28/.test(await picker.locator('.month-dialog__detail').innerText())) fail(mode + ' missing coverage detail')
+  await page.keyboard.press('Escape')
+  await picker.waitFor({ state: 'hidden' })
+  if (!await trigger.evaluate(el => document.activeElement === el)) fail(mode + ' focus lost')
+  await trigger.click()
+  await page.mouse.click(4, 4)
+  await picker.waitFor({ state: 'hidden', timeout: 3000 })
+  await trigger.click()
+  await picker.locator('[data-month-region="British Columbia"]').click()
+  await picker.locator('[data-month-year="2022"]').click()
+  const target = picker.locator('[data-month-id="GAUL-826:2022-09"]')
+  await target.focus()
+  if (/Raw mismatch/.test(await picker.innerText()) !== (mode === 'expert')) fail(mode + ' raw mismatch visibility')
+  await target.click()
+  if (!/British Columbia · Sep 2022/.test(await trigger.textContent())) fail(mode + ' wrong month selected')
+  else pass(mode + ' month finder')
+}
+await page.setViewportSize({ width: 1440, height: 900 })
+
 await page.goto(`${BASE}/mission?view=case&check=1`, { waitUntil: 'domcontentloaded' })
 await page.waitForSelector('#claim-input', { timeout: 20000 })
 for (const [claim, expected] of CLAIMS) {
@@ -203,10 +242,12 @@ for (const name of ['iPhone SE', 'iPhone 13', 'Pixel 7']) {
   const mob = await browser.newContext({ ...dev, defaultBrowserType: undefined })
   await mob.addInitScript(() => { try { localStorage.setItem('the-third-eye.arrival.seen', '1'); localStorage.setItem('the-third-eye.science-briefing.seen', '1') } catch { /* ignore */ } })
   const mp = await mob.newPage()
+  await mp.addLocatorHandler(mp.locator('.stour__close'), async button => button.click())
   for (const r of MOBILE_ROUTES) {
     await mp.goto(BASE + r, { waitUntil: 'domcontentloaded' })
     await mp.waitForTimeout(2500)
     if (r === '/mission?view=results&mode=expert') {
+      await mp.locator('.res-chapternav a[href$="#res-risk"]').click()
       const svg = mp.locator('.ms__rcsvg')
       await svg.waitFor({ timeout: 20000 })
       const size = await svg.evaluate(el => {

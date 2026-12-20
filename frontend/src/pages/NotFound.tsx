@@ -1,3 +1,4 @@
+import PageTour from '../components/PageTour'
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import SiteHeader from '../components/SiteHeader'
@@ -32,6 +33,9 @@ export default function NotFound() {
             {window.history.length > 1 && (
               <button type="button" className="chip" onClick={() => window.history.back()}>← Back</button>
             )}
+            <PageTour tourKey="not-found" steps={[
+              { id: 'links', selector: '.notfound__links', title: 'Find your way back', body: 'This address is unavailable. Choose Home to start again or jump directly to a section below.' },
+            ]} />
             <Link className="chip" to="/">Home</Link>
             <Link className="chip chip--quiet" to="/story/third-eye">Professor Orez</Link>
             <Link className="chip chip--quiet" to="/mission?view=case">Fire Cases</Link>

@@ -1,3 +1,5 @@
+import MonthPicker from './MonthPicker'
+import { benchmarkMonth } from './monthOptions'
 import { coverageSummary, dateReplay } from './benchmarkLoader'
 import { useEffect, useMemo, useState } from 'react'
 import OrezGuide, { WhyThisResult, type WhyDetailItem } from '../components/OrezGuide'
@@ -803,7 +805,7 @@ export default function GuidedFireCases({
         </section>
       )}
 
-      {/* STEP 1: PICK A MONTH. One title, one row of suggested months, everything else in a dropdown. */}
+      {/* STEP 1: PICK A MONTH. One title, one row of suggested months, calendar for the full record. */}
       {placeScope === 'statewide' && (clampedStep === 1 || showCaseSwitcher) && (
         <section className="ms__card" aria-label="Choose a fire case" data-tour="mission-case">
           <h2 className="ms__title" style={{ margin: 0 }}>
@@ -832,20 +834,11 @@ export default function GuidedFireCases({
                 </button>
               ))}
             </div>
-            <label className="gfc-pick__all">
-              <span>Or any of the {bench.cases.length} months:</span>
-              <select
-                className="ms__select"
-                value={activeCase.case_id}
-                onChange={(e) => pickCase(e.target.value)}
-              >
-                {bench.cases.map((c) => (
-                  <option key={c.case_id} value={c.case_id}>
-                    {c.region_name} · {c.period_label} ({c.paired_comparison_eligible ? 'complete' : 'partial coverage'})
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="gfc-pick__all">
+              <span>Explore all {bench.cases.length} months</span>
+              <MonthPicker id="guided-month" label="Choose a month" options={bench.cases.map(c => benchmarkMonth(c, 'guided'))}
+                value={activeCase.case_id} onChange={pickCase} />
+            </div>
           </div>
 
           {clampedStep === 1 && (

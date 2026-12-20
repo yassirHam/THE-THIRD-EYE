@@ -45,8 +45,6 @@ function ChapterView({ idx }: { idx: number }) {
   const [activeWhy, setActiveWhy] = useState<WhyCard | null>(null)
   const [fieldOverride, setFieldOverride] = useState<FieldView | null>(null)
   const [menu, setMenu] = useState(false)
-  // first visit to Story Mode: open the menu briefly so the reader learns where the controls are
-  const [preview, setPreview] = useState(() => localStorage.getItem('the-third-eye-menu-seen') !== 'yes')
   const [paused, setPaused] = useState(false)
   const [sound, setSound] = useState(() => localStorage.getItem('the-third-eye-sound') !== 'off')
   const [eyeReaction, setEyeReaction] = useState(false)
@@ -116,13 +114,6 @@ function ChapterView({ idx }: { idx: number }) {
     return () => window.removeEventListener('third-eye-blink', onEye)
   }, [])
   useEffect(() => {
-    if (!preview) return
-    localStorage.setItem('the-third-eye-menu-seen', 'yes')
-    const open = window.setTimeout(() => setMenu(true), 1100)
-    const close = window.setTimeout(() => { setMenu(false); setPreview(false) }, 4300)
-    return () => { window.clearTimeout(open); window.clearTimeout(close) }
-  }, [preview])
-  useEffect(() => {
     if (!menu) return
     const close = (event: PointerEvent) => { if (!menuRef.current?.contains(event.target as Node)) setMenu(false) }
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.stopPropagation(); setMenu(false) } }
@@ -133,6 +124,7 @@ function ChapterView({ idx }: { idx: number }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('.stour')) return
       if (e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === 'Escape') navigate('/')
       if (e.key === 's' || e.key === 'S') skip()
@@ -184,14 +176,13 @@ function ChapterView({ idx }: { idx: number }) {
         top={<>
           <button className="story__back" onClick={back} aria-label="Previous story step">←</button>
           <ChapterBar idx={idx} />
-          <div className={`story__menu ${preview ? 'is-preview' : ''}`} ref={menuRef}>
-            <button className="story__menu-trigger" aria-expanded={menu} aria-controls="story-options" onClick={() => { setPreview(false); setMenu(!menu) }}>
+          <div className="story__menu" ref={menuRef}>
+            <button className="story__menu-trigger" aria-expanded={menu} aria-controls="story-options" onClick={() => { setMenu(!menu) }}>
               <span className="story__menu-label">Menu</span>
               <span className="story__menu-dots" aria-hidden="true">⋯</span>
             </button>
             {menu && (
               <div id="story-options" className="story__menu-panel">
-                {preview && <p className="story__menu-hint">Story controls live here.</p>}
                 <button onClick={() => { back(); setMenu(false) }}>Previous step</button>
                 <button onClick={() => { skip(); setMenu(false) }} disabled={!!current.question} title={current.question ? 'Answer the question to go on' : undefined}>Next step <kbd>S</kbd></button>
                 <button aria-pressed={paused} onClick={() => setPaused(!paused)}>{paused ? 'Resume animation' : 'Pause animation'}</button>

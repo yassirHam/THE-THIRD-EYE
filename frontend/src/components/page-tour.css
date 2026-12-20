@@ -1,0 +1,30 @@
+.intro > .stour__replaybtn, .sfilm > .stour__replaybtn {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: 16px;
+  z-index: 40;
+}
+.doc__main > .stour__replaybtn { float: right; }
+.topbar__nav .stour__replaybtn, .story__menu .stour__replaybtn { white-space: nowrap; }
+.story__menu { display: flex; align-items: center; gap: 6px; }
+@media (max-width: 580px) {
+  .hud__top > .ms__kicker { min-width: 0; font-size: 11px; }
+  .hud__top > .stour__replaybtn { flex-shrink: 0; }
+  .story__menu .stour__replaybtn { padding-inline: 4px; }
+}
+
+@media (max-width: 960px) {
+  .sfilm .sfilm__chapters { left: 12px; transform: none; max-width: calc(100vw - 104px); }
+}
+
+@media (max-width: 820px) {
+  .hud__top .story__menu { right: 10px; gap: 2px; flex-direction: column-reverse; }
+  .hud__top .story__menu-trigger { height: 30px; width: 48px; }
+  .hud__top .story__menu-trigger .story__menu-dots { display: none; }
+  .hud__top .story__menu .stour__replaybtn { padding: 2px 3px; min-height: 22px; font-size: 10px; }
+  .hud__top .story__back { left: 10px; width: 42px; }
+  .hud__top .chapterbar { grid-template-columns: auto; }
+  .hud__top .chapterbar__progress { grid-column: 1; }
+  .hud__top .chapterbar__label { display: none; }
+  .hud__top .chapterbar__slot { width: min(36px, calc((100vw - 144px) / 5)); }
+}

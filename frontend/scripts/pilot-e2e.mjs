@@ -62,6 +62,7 @@ try {
   const page = await browser.newPage()
   await page.goto(`http://localhost:${PORT}/pilot`)
   await page.waitForSelector('#pilot-exposure', { timeout: 20000 })
+  await page.locator('.stour__close').click({ timeout: 20000 })
   await page.selectOption('#pilot-exposure', 'yes')
   if (await page.locator('#pilot-role').count()) throw new Error('exposed reviewer can enter the blind trial')
   await page.getByLabel('Optional expert feedback.').fill('The uncertainty explanation was clear.')

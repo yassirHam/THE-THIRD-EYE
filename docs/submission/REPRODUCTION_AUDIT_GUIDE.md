@@ -52,11 +52,10 @@ Step 3 recomputes the improvement from published summary MAEs and compares all t
 - `eval/sealed_2020_2021/sealed_manifest.json` (`n_cases_scored: 46`, `cases_sha256: 775d4f32682ece33...`, `daily_parquet_sha256: e1847dedac7af3ef...`)
 - `eval/sealed_2020_2021/eval_summary_sealed_2020_2021_primary.json` (`baseline_e_residual_ai` all-46 MAE `0.01910` vs. `0.02128` for `a_H` and ablation = `-10.3%`; `25/31` vs `26/31` decisive correct, `0` unsupported for both)
 
-Optional checks of the simulator and geographic comparison use published inputs.
+Optional one-command verification package (checks open benchmark, risk–coverage, counterfactual stability, fragility validation, decision-cost sensitivity, regime comparison, core unit tests, and SHA-256 fingerprints, and writes `reproduction_report.json` + `.md`):
 
 ```bash
-python -m pytest -q tests/test_counterfactual_stability.py tests/test_regime_adaptive_harmonizer.py
-python benchmark/repair_sensitivity.py
+python scripts/verify_reproduction.py --out-dir ./repro-report --reviewer "<your-name>"
 ```
 
 Check the September 2025 British Columbia case with Residual AI. Removing September 1–7 makes the experimental increase inconclusive. Restoring it recovers the increase. The minimum is seven days among the available whole blocks. It says nothing about smaller arbitrary sets of dates. The recovery command checks the selected public examples. The optional `--daily-parquet <PATH>` mode checks all 216 trials using the open daily archive without replacing any published results.

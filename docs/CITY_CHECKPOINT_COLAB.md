@@ -1,0 +1,40 @@
+# City Checkpoint Reuse & Unified Colab Workflow
+
+This workflow audits the existing 62-city Google Drive tile checkpoints **before** downloading any new NASA granules, runs the exploratory city direction audit on sanitized open-only copies, supports minimal January-only `v2` boundary repairs on priority tiles, and provides a preregistration-first template for new international regional pilots.
+
+- **Unified Notebook:** [`notebooks/THE_THIRD_EYE_City_Checkpoint_Audit_Colab.ipynb`](../notebooks/THE_THIRD_EYE_City_Checkpoint_Audit_Colab.ipynb)
+- **Coverage Audit:** [`docs/CITY_COVERAGE_REVIEW.md`](CITY_COVERAGE_REVIEW.md)
+- **Direction Audit Spec:** [`docs/CITY_DIRECTION_AUDIT.md`](CITY_DIRECTION_AUDIT.md)
+- **CLI Utilities:** [`benchmark/city_checkpoint_prep.py`](../benchmark/city_checkpoint_prep.py) and [`benchmark/city_direction_audit.py`](../benchmark/city_direction_audit.py)
+
+## Scientific guardrails
+
+1. **Zero sealed `2020–2021` exposure:** Original Drive checkpoints under `MyDrive/the_third_eye_export/_tile_checkpoints/` may contain `2020–2021` dates from the initial extraction run. Always run `export-open` first so `2020–2021` keys are stripped into a separate `_open_tile_checkpoints/` directory without modifying original Drive files. `city_direction_audit.py` fails closed if any `2020–2021` key is present.
+2. **Never count missing files as zero:** Of 905 withheld city box-months in the published summary, 744 occur in 12 months with zero paired coverage across all 62 boxes. Withheld dates remain excluded.
+3. **Never force a green Research Lab badge:** Completing an exploratory city direction check or enlarging a study box does not automatically promote a location to `Locally evaluated` in [`frontend/src/lab/locationEvidence.ts`](../frontend/src/lab/locationEvidence.ts). Any public status update requires independent review and a validated direction/uncertainty protocol.
+
+## Three-phase execution order
+
+### Phase 1 — Zero-download audit of existing Drive checkpoints (41 calibrated + 21 raw-only boxes)
+
+Run Cells 1–3 of [`THE_THIRD_EYE_City_Checkpoint_Audit_Colab.ipynb`](../notebooks/THE_THIRD_EYE_City_Checkpoint_Audit_Colab.ipynb) (or locally if you downloaded `_tile_checkpoints/`):
+
+```bash
+python -m benchmark.city_checkpoint_prep inspect --ckpt-dir /path/to/_tile_checkpoints
+python -m benchmark.city_checkpoint_prep export-open --src /path/to/_tile_checkpoints --dst /path/to/_open_tile_checkpoints
+python -m benchmark.city_direction_audit --ckpt-dir /path/to/_open_tile_checkpoints > city_direction_audit_report.json
+python -m benchmark.city_checkpoint_prep diagnose-raw-only --ckpt-dir /path/to/_open_tile_checkpoints > raw_only_fold_diagnostics.json
+```
+
+This yields, with **zero new NASA Earthdata downloads**:
+- Tile inventory (`v1` legacy vs `v2` deduplicated, missing tiles, priority queue starting with `h17v05` for 18 Morocco boxes and `h08v05` for 10 calibrated US boxes).
+- Pooled 2016–2018 monthly Aqua baselines and matched-month direction metrics (`Raw VIIRS`, `Stage A`, `Residual AI`) across every city whose contributing tiles exist on Drive.
+- Exact `2016–2018` LOYO fold diagnostics explaining why each of the 21 `raw_only` boxes failed local calibration (`no_detections_either_sensor`, `single_sensor_detections_only`, or `loyo_fold_zero_detection` with the exact failing holdout year).
+
+### Phase 2 — Minimal January-only `v2` refresh on priority tiles (opt-in)
+
+Legacy `v1` checkpoints withhold ambiguous MYD14A1 8-day year-boundary overlap dates (`Jan 1–2`, and `Jan 3` after non-leap years), making January months ineligible. Rather than re-downloading 10 full years, Cell 4 (`RUN_SELECTIVE_REPAIR = False` by default) fetches **only `YYYY-01-01` to `YYYY-01-10`** granules across open years `[2016, 2017, 2018, 2019, 2022, 2023, 2024, 2025]` for selected priority tiles (`h17v05` first, then `h08v05`, `h16v06`, `h17v06`), deduplicates `(tile_tag, date_iso)`, merges those verified January dates into `_open_tile_checkpoints_v2/hXXvYY.json`, and re-runs `city_direction_audit.py`.
+
+### Phase 3 — New international regional transfer pilot (opt-in)
+
+For low-detection city boxes where the bounding box itself is too small (e.g., 8 of the 21 `raw_only` boxes with zero or single-sensor detections), or for new international wildfire ecosystems, Cell 5 (`RUN_NEW_REGION_PILOT = False` by default) defines a **new, separately identified study region** with registered bounds and the same `>= 24` eligible evaluation months gate used in [`docs/submission/REGIONAL_TRANSFER_PROTOCOL.md`](submission/REGIONAL_TRANSFER_PROTOCOL.md). Exports write open-years daily CSVs compatible with `python -m benchmark.run_regional_transfer --qualification-only` before any scoring.

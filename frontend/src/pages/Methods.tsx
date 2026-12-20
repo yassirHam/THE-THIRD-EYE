@@ -1,3 +1,4 @@
+import PageTour from '../components/PageTour'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import SiteHeader from '../components/SiteHeader'
@@ -204,6 +205,10 @@ export default function Methods() {
     <div className="doc">
       <SiteHeader active="methods" />
       <main className="doc__main" id="top">
+        <PageTour tourKey="methods" steps={[
+          { id: 'contents', selector: '.doc__toc', title: 'Follow the evidence', body: 'Use these links to jump to a method, benchmark or limitation. Start with the judges’ guide for the short route.' },
+          { id: 'comparison', selector: '#morocco-title', title: 'Check a regional result', body: 'Compare the errors for Morocco. A shorter bar means closer agreement with Aqua, which is itself a satellite reference.' },
+        ]} onFinish={() => document.getElementById(hash.slice(1) || 'top')?.scrollIntoView()} />
         <p className="doc__kicker">Methods</p>
         <h1 className="doc__title">How The Third Eye checks a fire trend</h1>
         <p className="doc__lead">
