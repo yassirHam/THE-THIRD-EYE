@@ -33,13 +33,15 @@ export default function MonthPicker({ id, label, options, value, onChange }: Pro
   function open() {
     const start = current ?? options[0]
     browse(start)
+    const el = dialog.current
+    if (!el) return
+    if (!el.open) el.showModal()
     // Focus after the region and year reset, including after a cancelled visit.
     requestAnimationFrame(() => {
-      const el = dialog.current
-      if (!el) return
-      el.showModal()
-      const selected = el.querySelector<HTMLButtonElement>('[data-month-id][aria-pressed="true"]')
-      const first = el.querySelector<HTMLButtonElement>('[data-month-id]')
+      const node = dialog.current
+      if (!node || !node.open) return
+      const selected = node.querySelector<HTMLButtonElement>('[data-month-id][aria-pressed="true"]')
+      const first = node.querySelector<HTMLButtonElement>('[data-month-id]')
       const target = selected ?? first
       target?.focus()
     })

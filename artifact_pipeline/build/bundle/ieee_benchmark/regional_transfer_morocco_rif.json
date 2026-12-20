@@ -1,0 +1,4753 @@
+{
+  "region": {
+    "id": "MA-RIF-MIDDLE-ATLAS-V1",
+    "name": "Northern Morocco Rif & Middle Atlas",
+    "bbox_wsen": [
+      -6.2,
+      33.2,
+      -3.5,
+      35.8
+    ],
+    "description": "Preregistered regional transfer pilot: Northern Morocco Rif & Middle Atlas"
+  },
+  "products": {
+    "aqua": "MODIS/061/MYD14A1",
+    "viirs": "NASA/VIIRS/002/VNP14A1"
+  },
+  "training_years": [
+    2016,
+    2017,
+    2018
+  ],
+  "evaluation_years": [
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "footprint_cells": 83303,
+  "eligible_evaluation_months": 28,
+  "eligible_evaluation_years": [
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "complete_training_weeks_by_year": {
+    "2016": 52,
+    "2017": 52,
+    "2018": 52
+  },
+  "baseline_months_by_calendar_month": {
+    "1": 3,
+    "2": 3,
+    "3": 3,
+    "4": 3,
+    "5": 3,
+    "6": 3,
+    "7": 3,
+    "8": 3,
+    "9": 3,
+    "10": 3,
+    "11": 3,
+    "12": 3
+  },
+  "excluded_months": {
+    "2022-04": [
+      "aqua_missing_file"
+    ],
+    "2022-07": [
+      "viirs_missing_file"
+    ],
+    "2022-08": [
+      "viirs_missing_file"
+    ],
+    "2023-05": [
+      "aqua_incomplete_footprint"
+    ],
+    "2023-07": [
+      "aqua_incomplete_footprint",
+      "viirs_missing_file"
+    ],
+    "2023-11": [
+      "viirs_missing_file"
+    ],
+    "2023-12": [
+      "aqua_incomplete_footprint"
+    ],
+    "2024-01": [
+      "viirs_missing_file"
+    ],
+    "2024-02": [
+      "aqua_incomplete_footprint"
+    ],
+    "2024-03": [
+      "aqua_incomplete_footprint"
+    ],
+    "2024-05": [
+      "viirs_missing_file"
+    ],
+    "2024-06": [
+      "viirs_missing_file"
+    ],
+    "2024-07": [
+      "viirs_missing_file"
+    ],
+    "2024-09": [
+      "aqua_incomplete_footprint",
+      "viirs_missing_file"
+    ],
+    "2024-10": [
+      "aqua_incomplete_footprint"
+    ],
+    "2024-11": [
+      "viirs_missing_file"
+    ],
+    "2025-01": [
+      "aqua_incomplete_footprint"
+    ],
+    "2025-07": [
+      "viirs_incomplete_footprint"
+    ],
+    "2025-11": [
+      "viirs_missing_file"
+    ],
+    "2025-12": [
+      "aqua_incomplete_footprint"
+    ]
+  },
+  "feasibility_reasons": [],
+  "evidence_card": {
+    "region_name": "Northern Morocco Rif & Middle Atlas",
+    "years": [
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "sensors": [
+      "MODIS Aqua",
+      "Suomi NPP VIIRS"
+    ],
+    "method": "shared_residual",
+    "evaluated_months": 28,
+    "correct": 2,
+    "wrong": 0,
+    "withheld": 26,
+    "limitation": "20 months lacked complete paired evidence or an Aqua baseline.",
+    "case_month": "2022-05"
+  },
+  "status": "evaluated",
+  "local_calibration_unavailable": null,
+  "fixed_factor": 1.51412265,
+  "local_model": {
+    "model_family": "ridge_residual_over_stage_a_v1",
+    "region_id": "MA-RIF-MIDDLE-ATLAS-V1",
+    "region_name": "Northern Morocco Rif & Middle Atlas",
+    "training_years": [
+      2016,
+      2017,
+      2018
+    ],
+    "dev_years": [],
+    "dev_2019_provenance": "previously_inspected_development_data_excluded_from_current_fit",
+    "a_h": 1.2192885,
+    "loyo_fold_a_h": {
+      "ex_2016": 1.04832544,
+      "ex_2017": 1.21779606,
+      "ex_2018": 1.38806471
+    },
+    "ridge_lambda": 250.0,
+    "loyo_cv_mae_by_lambda": {
+      "0.5": 0.006715,
+      "2.0": 0.00665925,
+      "5.0": 0.00657874,
+      "10.0": 0.00648749,
+      "25.0": 0.00636099,
+      "50.0": 0.00623519,
+      "100.0": 0.00610905,
+      "250.0": 0.00598792
+    },
+    "usable_mean": 0.79513044,
+    "intercept": -0.00017695,
+    "weights": {
+      "viirs_r": -0.00026338,
+      "viirs_r_sin1": -0.00026454,
+      "viirs_r_cos1": 0.0002566,
+      "viirs_r_sin2": 0.00012575,
+      "viirs_r_cos2": -0.00069478,
+      "viirs_r_usable_centered": 0.00024924,
+      "sin1": -0.00037608,
+      "cos1": -8.1e-05,
+      "usable_centered": 0.00017228
+    },
+    "feature_means": {
+      "viirs_r": 0.00685477,
+      "viirs_r_sin1": -0.00278105,
+      "viirs_r_cos1": -0.00304082,
+      "viirs_r_sin2": 0.00208142,
+      "viirs_r_cos2": 7.038e-05,
+      "viirs_r_usable_centered": 0.00019997,
+      "sin1": -0.0,
+      "cos1": -0.0,
+      "usable_centered": 0.0
+    },
+    "feature_scales": {
+      "viirs_r": 0.01161014,
+      "viirs_r_sin1": 0.00854958,
+      "viirs_r_cos1": 0.00957638,
+      "viirs_r_sin2": 0.01043472,
+      "viirs_r_cos2": 0.00828025,
+      "viirs_r_usable_centered": 0.00059571,
+      "sin1": 0.70710678,
+      "cos1": 0.70710678,
+      "usable_centered": 0.06176086
+    },
+    "abstention_z": 1.0,
+    "error_model": {
+      "base_sigma": 0.00463348,
+      "rate_slope": 0.32953155,
+      "coverage_gap_slope": 0.0,
+      "min_sigma": 0.00170651,
+      "dev_mae": 0.00598792,
+      "dev_rmse": 0.01182989,
+      "oof_mae": 0.00598792,
+      "oof_rmse": 0.01182989,
+      "fold_a_h_recomputed": true,
+      "loyo_fold_a_h": {
+        "ex_2016": 1.04832544,
+        "ex_2017": 1.21779606,
+        "ex_2018": 1.38806471
+      },
+      "calibration_source": "2016-2018_loyo_out_of_fold_recomputed_a_h"
+    },
+    "top_learned_effects": [
+      {
+        "feature": "viirs_r_cos2",
+        "standardized_weight": -0.000695,
+        "description": "Semi-annual seasonal slope (cosine, peak-season sharpness)"
+      },
+      {
+        "feature": "sin1",
+        "standardized_weight": -0.000376,
+        "description": "Additive annual seasonal offset (sine)"
+      },
+      {
+        "feature": "viirs_r_sin1",
+        "standardized_weight": -0.000265,
+        "description": "Annual seasonal slope (sine) modulating VIIRS-to-Aqua ratio"
+      },
+      {
+        "feature": "viirs_r",
+        "standardized_weight": -0.000263,
+        "description": "VIIRS fire intensity scaling (nonlinear ratio shift during high-fire periods)"
+      },
+      {
+        "feature": "viirs_r_cos1",
+        "standardized_weight": 0.000257,
+        "description": "Annual seasonal slope (cosine, winter vs summer ratio shift)"
+      }
+    ],
+    "seasonal_effective_factor_profile": [
+      {
+        "month": 1,
+        "effective_factor": 1.1179,
+        "residual_shift": -0.001276
+      },
+      {
+        "month": 2,
+        "effective_factor": 1.1592,
+        "residual_shift": -0.000757
+      },
+      {
+        "month": 3,
+        "effective_factor": 1.1989,
+        "residual_shift": -0.000256
+      },
+      {
+        "month": 4,
+        "effective_factor": 1.1777,
+        "residual_shift": -0.000523
+      },
+      {
+        "month": 5,
+        "effective_factor": 1.11,
+        "residual_shift": -0.001375
+      },
+      {
+        "month": 6,
+        "effective_factor": 1.0716,
+        "residual_shift": -0.001858
+      },
+      {
+        "month": 7,
+        "effective_factor": 1.1216,
+        "residual_shift": -0.00123
+      },
+      {
+        "month": 8,
+        "effective_factor": 1.2377,
+        "residual_shift": 0.000231
+      },
+      {
+        "month": 9,
+        "effective_factor": 1.3312,
+        "residual_shift": 0.001408
+      },
+      {
+        "month": 10,
+        "effective_factor": 1.3283,
+        "residual_shift": 0.001372
+      },
+      {
+        "month": 11,
+        "effective_factor": 1.2386,
+        "residual_shift": 0.000243
+      },
+      {
+        "month": 12,
+        "effective_factor": 1.1437,
+        "residual_shift": -0.000951
+      }
+    ],
+    "train_diagnostics": {
+      "n": 156,
+      "raw_mae": 0.00554172,
+      "stage_a_mae": 0.00548089,
+      "residual_ai_mae": 0.00531083,
+      "stage_a_bias": 0.00017695,
+      "residual_ai_bias": 0.00015792
+    },
+    "dev_diagnostics": {
+      "n": 0,
+      "raw_mae": null,
+      "stage_a_mae": null,
+      "residual_ai_mae": null
+    }
+  },
+  "methods": {
+    "direct_viirs": {
+      "evaluated_months": 28,
+      "evaluated_years": 4,
+      "mae": 0.005257883423977284,
+      "correct": 22,
+      "wrong": 6,
+      "withheld": 0,
+      "outcomes": {
+        "correct_directional": 5,
+        "correct_within_margin": 17,
+        "missed_change": 5,
+        "unsupported_direction": 1
+      },
+      "intervals_95": {
+        "mae": [
+          0.0031826053773443426,
+          0.00658182197995784
+        ],
+        "correct": [
+          0.7,
+          0.9411764705882353
+        ],
+        "wrong": [
+          0.058823529411764705,
+          0.3
+        ],
+        "withheld": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "fixed_conversion": {
+      "evaluated_months": 28,
+      "evaluated_years": 4,
+      "mae": 0.004106178762810703,
+      "correct": 24,
+      "wrong": 4,
+      "withheld": 0,
+      "outcomes": {
+        "correct_directional": 7,
+        "correct_within_margin": 17,
+        "missed_change": 3,
+        "unsupported_direction": 1
+      },
+      "intervals_95": {
+        "mae": [
+          0.0021647100376833784,
+          0.005052942210523758
+        ],
+        "correct": [
+          0.8,
+          0.9411764705882353
+        ],
+        "wrong": [
+          0.058823529411764705,
+          0.2
+        ],
+        "withheld": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "shared_residual": {
+      "evaluated_months": 28,
+      "evaluated_years": 4,
+      "mae": 0.004523112473493837,
+      "correct": 2,
+      "wrong": 0,
+      "withheld": 26,
+      "outcomes": {
+        "correct_directional": 2,
+        "withheld": 26
+      },
+      "intervals_95": {
+        "mae": [
+          0.0024965460571223213,
+          0.0056845613531977665
+        ],
+        "correct": [
+          0.0,
+          0.125
+        ],
+        "wrong": [
+          0.0,
+          0.0
+        ],
+        "withheld": [
+          0.875,
+          1.0
+        ]
+      }
+    },
+    "local_residual": {
+      "evaluated_months": 28,
+      "evaluated_years": 4,
+      "mae": 0.004376411046343092,
+      "correct": 3,
+      "wrong": 0,
+      "withheld": 25,
+      "outcomes": {
+        "correct_directional": 3,
+        "withheld": 25
+      },
+      "intervals_95": {
+        "mae": [
+          0.0025877232294467113,
+          0.005158767388883159
+        ],
+        "correct": [
+          0.02857142857142857,
+          0.23529411764705882
+        ],
+        "wrong": [
+          0.0,
+          0.0
+        ],
+        "withheld": [
+          0.7647058823529411,
+          0.9714285714285714
+        ]
+      }
+    }
+  },
+  "cases": [
+    {
+      "month": "2022-01",
+      "year": 2022,
+      "counts": {
+        "aqua": [
+          4,
+          2066580
+        ],
+        "viirs": [
+          8,
+          2097456
+        ]
+      },
+      "baseline_rate": 0.0006988311873683468,
+      "aqua_rate": 0.0019355650398242507,
+      "reference_direction": 0,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.0038141443729928066,
+          "absolute_error": 0.001878579333168556,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "fixed_conversion": {
+          "rate": 0.0057750823855184565,
+          "absolute_error": 0.0038395173456942057,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "shared_residual": {
+          "rate": 0.005221353050871298,
+          "absolute_error": 0.0032857880110470474,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.004075762723216281,
+          "absolute_error": 0.0021401976833920304,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2022-02",
+      "year": 2022,
+      "counts": {
+        "aqua": [
+          6,
+          1830111
+        ],
+        "viirs": [
+          6,
+          1868189
+        ]
+      },
+      "baseline_rate": 0.000974128510539973,
+      "aqua_rate": 0.0032784896653809525,
+      "reference_direction": 0,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.003211666485564362,
+          "absolute_error": 6.682317981659058e-05,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "fixed_conversion": {
+          "rate": 0.004862856970038899,
+          "absolute_error": 0.0015843673046579462,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "shared_residual": {
+          "rate": 0.004880547399898972,
+          "absolute_error": 0.0016020577345180198,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.0033104628750607115,
+          "absolute_error": 3.197320967975904e-05,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2022-03",
+      "year": 2022,
+      "counts": {
+        "aqua": [
+          0,
+          1654335
+        ],
+        "viirs": [
+          0,
+          1758070
+        ]
+      },
+      "baseline_rate": 0.0022090588746476337,
+      "aqua_rate": 0.0,
+      "reference_direction": 0,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.0,
+          "absolute_error": 0.0,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "fixed_conversion": {
+          "rate": 0.0,
+          "absolute_error": 0.0,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "shared_residual": {
+          "rate": 0.00010578649381969441,
+          "absolute_error": 0.00010578649381969441,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.0,
+          "absolute_error": 0.0,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2022-05",
+      "year": 2022,
+      "counts": {
+        "aqua": [
+          44,
+          2127589
+        ],
+        "viirs": [
+          18,
+          2155805
+        ]
+      },
+      "baseline_rate": 0.0021939772960478704,
+      "aqua_rate": 0.020680685978353902,
+      "reference_direction": 1,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.008349549240306986,
+          "absolute_error": 0.012331136738046916,
+          "direction": 0,
+          "outcome": "missed_change"
+        },
+        "fixed_conversion": {
+          "rate": 0.0126422416220391,
+          "absolute_error": 0.008038444356314803,
+          "direction": 1,
+          "outcome": "correct_directional"
+        },
+        "shared_residual": {
+          "rate": 0.01296672791290417,
+          "absolute_error": 0.007713958065449732,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.009374947115536821,
+          "absolute_error": 0.011305738862817081,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2022-06",
+      "year": 2022,
+      "counts": {
+        "aqua": [
+          2,
+          2046059
+        ],
+        "viirs": [
+          3,
+          2062056
+        ]
+      },
+      "baseline_rate": 0.0027140200368116906,
+      "aqua_rate": 0.0009774889189412426,
+      "reference_direction": 0,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.0014548586459339611,
+          "absolute_error": 0.00047736972699271847,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "fixed_conversion": {
+          "rate": 0.002202834428356941,
+          "absolute_error": 0.0012253455094156983,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "shared_residual": {
+          "rate": 0.0019223409689180725,
+          "absolute_error": 0.0009448520499768299,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.0015231462027683628,
+          "absolute_error": 0.0005456572838271202,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2022-09",
+      "year": 2022,
+      "counts": {
+        "aqua": [
+          3,
+          1855497
+        ],
+        "viirs": [
+          12,
+          1914653
+        ]
+      },
+      "baseline_rate": 0.024825567721535526,
+      "aqua_rate": 0.0016168174887914127,
+      "reference_direction": -1,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.0062674542071069796,
+          "absolute_error": 0.004650636718315566,
+          "direction": -1,
+          "outcome": "correct_directional"
+        },
+        "fixed_conversion": {
+          "rate": 0.009489694372818469,
+          "absolute_error": 0.007872876884027056,
+          "direction": -1,
+          "outcome": "correct_directional"
+        },
+        "shared_residual": {
+          "rate": 0.007309569703834856,
+          "absolute_error": 0.005692752215043444,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.008394340626013165,
+          "absolute_error": 0.006777523137221752,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2022-10",
+      "year": 2022,
+      "counts": {
+        "aqua": [
+          56,
+          1973445
+        ],
+        "viirs": [
+          27,
+          2036045
+        ]
+      },
+      "baseline_rate": 0.01403801906431467,
+      "aqua_rate": 0.028376772598172232,
+      "reference_direction": 1,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.013261003563280773,
+          "absolute_error": 0.015115769034891459,
+          "direction": 0,
+          "outcome": "missed_change"
+        },
+        "fixed_conversion": {
+          "rate": 0.020078785856894127,
+          "absolute_error": 0.008297986741278105,
+          "direction": 0,
+          "outcome": "missed_change"
+        },
+        "shared_residual": {
+          "rate": 0.01818508706636659,
+          "absolute_error": 0.010191685531805644,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.017539576188802915,
+          "absolute_error": 0.010837196409369317,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2022-11",
+      "year": 2022,
+      "counts": {
+        "aqua": [
+          38,
+          1975704
+        ],
+        "viirs": [
+          12,
+          2002862
+        ]
+      },
+      "baseline_rate": 0.005297672568030336,
+      "aqua_rate": 0.019233650384875466,
+      "reference_direction": 1,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.005991426269009048,
+          "absolute_error": 0.013242224115866418,
+          "direction": 0,
+          "outcome": "missed_change"
+        },
+        "fixed_conversion": {
+          "rate": 0.009071754219711592,
+          "absolute_error": 0.010161896165163874,
+          "direction": 0,
+          "outcome": "missed_change"
+        },
+        "shared_residual": {
+          "rate": 0.007400987587138794,
+          "absolute_error": 0.011832662797736673,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.00754137910961578,
+          "absolute_error": 0.011692271275259687,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2022-12",
+      "year": 2022,
+      "counts": {
+        "aqua": [
+          1,
+          1816730
+        ],
+        "viirs": [
+          0,
+          1915759
+        ]
+      },
+      "baseline_rate": 0.0003377125077061773,
+      "aqua_rate": 0.0005504395259614802,
+      "reference_direction": 0,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.0,
+          "absolute_error": 0.0005504395259614802,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "fixed_conversion": {
+          "rate": 0.0,
+          "absolute_error": 0.0005504395259614802,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "shared_residual": {
+          "rate": 0.0,
+          "absolute_error": 0.0005504395259614802,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.0,
+          "absolute_error": 0.0005504395259614802,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2023-01",
+      "year": 2023,
+      "counts": {
+        "aqua": [
+          4,
+          2099108
+        ],
+        "viirs": [
+          6,
+          2120179
+        ]
+      },
+      "baseline_rate": 0.0006988311873683468,
+      "aqua_rate": 0.0019055713188649655,
+      "reference_direction": 0,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.0028299497353761168,
+          "absolute_error": 0.0009243784165111513,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "fixed_conversion": {
+          "rate": 0.004284890992694484,
+          "absolute_error": 0.0023793196738295186,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "shared_residual": {
+          "rate": 0.0038230412772963947,
+          "absolute_error": 0.0019174699584314293,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.002973997695137222,
+          "absolute_error": 0.0010684263762722565,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2023-02",
+      "year": 2023,
+      "counts": {
+        "aqua": [
+          1,
+          1548377
+        ],
+        "viirs": [
+          11,
+          1626946
+        ]
+      },
+      "baseline_rate": 0.000974128510539973,
+      "aqua_rate": 0.000645837544732323,
+      "reference_direction": 0,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.0067611340511608865,
+          "absolute_error": 0.006115296506428563,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "fixed_conversion": {
+          "rate": 0.010237186206548957,
+          "absolute_error": 0.009591348661816634,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "shared_residual": {
+          "rate": 0.009510831843806307,
+          "absolute_error": 0.008864994299073984,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.00701768405532838,
+          "absolute_error": 0.006371846510596056,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2023-03",
+      "year": 2023,
+      "counts": {
+        "aqua": [
+          0,
+          2093490
+        ],
+        "viirs": [
+          6,
+          2127901
+        ]
+      },
+      "baseline_rate": 0.0022090588746476337,
+      "aqua_rate": 0.0,
+      "reference_direction": 0,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.002819680050904624,
+          "absolute_error": 0.002819680050904624,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "fixed_conversion": {
+          "rate": 0.004269341430827844,
+          "absolute_error": 0.004269341430827844,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "shared_residual": {
+          "rate": 0.004878394982188525,
+          "absolute_error": 0.004878394982188525,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.0029735634418525097,
+          "absolute_error": 0.0029735634418525097,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2023-04",
+      "year": 2023,
+      "counts": {
+        "aqua": [
+          37,
+          2039948
+        ],
+        "viirs": [
+          28,
+          2063328
+        ]
+      },
+      "baseline_rate": 0.0015507273945298608,
+      "aqua_rate": 0.018137717235929544,
+      "reference_direction": 1,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.01357030971323997,
+          "absolute_error": 0.004567407522689575,
+          "direction": 1,
+          "outcome": "correct_directional"
+        },
+        "fixed_conversion": {
+          "rate": 0.020547113304331642,
+          "absolute_error": 0.0024093960684020976,
+          "direction": 1,
+          "outcome": "correct_directional"
+        },
+        "shared_residual": {
+          "rate": 0.021540575677609784,
+          "absolute_error": 0.003402858441680239,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.01628822983279133,
+          "absolute_error": 0.0018494874031382141,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2023-06",
+      "year": 2023,
+      "counts": {
+        "aqua": [
+          5,
+          1980442
+        ],
+        "viirs": [
+          13,
+          2015609
+        ]
+      },
+      "baseline_rate": 0.0027140200368116906,
+      "aqua_rate": 0.0025246889330765554,
+      "reference_direction": 0,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.006449663600430441,
+          "absolute_error": 0.003924974667353885,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "fixed_conversion": {
+          "rate": 0.00976558174229228,
+          "absolute_error": 0.0072408928092157245,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "shared_residual": {
+          "rate": 0.009098607499767484,
+          "absolute_error": 0.006573918566690928,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.006898298591603836,
+          "absolute_error": 0.00437360965852728,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2023-08",
+      "year": 2023,
+      "counts": {
+        "aqua": [
+          107,
+          2171295
+        ],
+        "viirs": [
+          47,
+          2174832
+        ]
+      },
+      "baseline_rate": 0.023365365315134484,
+      "aqua_rate": 0.049279347117733886,
+      "reference_direction": 1,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.021610864655292914,
+          "absolute_error": 0.027668482462440972,
+          "direction": 0,
+          "outcome": "missed_change"
+        },
+        "fixed_conversion": {
+          "rate": 0.03272149966066344,
+          "absolute_error": 0.016557847457070445,
+          "direction": 0,
+          "outcome": "missed_change"
+        },
+        "shared_residual": {
+          "rate": 0.03048174199839563,
+          "absolute_error": 0.018797605119338257,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.027068269458217806,
+          "absolute_error": 0.02221107765951608,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2023-09",
+      "year": 2023,
+      "counts": {
+        "aqua": [
+          8,
+          2007239
+        ],
+        "viirs": [
+          3,
+          2026146
+        ]
+      },
+      "baseline_rate": 0.024825567721535526,
+      "aqua_rate": 0.0039855742141319496,
+      "reference_direction": -1,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.0014806435469112294,
+          "absolute_error": 0.0025049306672207203,
+          "direction": -1,
+          "outcome": "correct_directional"
+        },
+        "fixed_conversion": {
+          "rate": 0.00224187593095463,
+          "absolute_error": 0.0017436982831773194,
+          "direction": -1,
+          "outcome": "correct_directional"
+        },
+        "shared_residual": {
+          "rate": 0.0004268271058906752,
+          "absolute_error": 0.0035587471082412746,
+          "direction": -1,
+          "outcome": "correct_directional"
+        },
+        "local_residual": {
+          "rate": 0.0023900206555714024,
+          "absolute_error": 0.0015955535585605472,
+          "direction": -1,
+          "outcome": "correct_directional"
+        }
+      }
+    },
+    {
+      "month": "2023-10",
+      "year": 2023,
+      "counts": {
+        "aqua": [
+          49,
+          1921131
+        ],
+        "viirs": [
+          34,
+          2017037
+        ]
+      },
+      "baseline_rate": 0.01403801906431467,
+      "aqua_rate": 0.025505808817826582,
+      "reference_direction": 1,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.016856408682636957,
+          "absolute_error": 0.008649400135189625,
+          "direction": 0,
+          "outcome": "missed_change"
+        },
+        "fixed_conversion": {
+          "rate": 0.02552267018403728,
+          "absolute_error": 1.6861366210697143e-05,
+          "direction": 1,
+          "outcome": "correct_directional"
+        },
+        "shared_residual": {
+          "rate": 0.02360662630288996,
+          "absolute_error": 0.0018991825149366204,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.022131325202804045,
+          "absolute_error": 0.0033744836150225374,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2024-04",
+      "year": 2024,
+      "counts": {
+        "aqua": [
+          14,
+          1917640
+        ],
+        "viirs": [
+          6,
+          1941306
+        ]
+      },
+      "baseline_rate": 0.0015507273945298608,
+      "aqua_rate": 0.007300640370455351,
+      "reference_direction": 0,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.0030907028567366507,
+          "absolute_error": 0.0042099375137187,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "fixed_conversion": {
+          "rate": 0.004679703199804668,
+          "absolute_error": 0.002620937170650683,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "shared_residual": {
+          "rate": 0.004996071546716737,
+          "absolute_error": 0.0023045688237386137,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.003102740263952178,
+          "absolute_error": 0.0041979001065031735,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2024-08",
+      "year": 2024,
+      "counts": {
+        "aqua": [
+          12,
+          2112513
+        ],
+        "viirs": [
+          9,
+          2126144
+        ]
+      },
+      "baseline_rate": 0.023365365315134484,
+      "aqua_rate": 0.005680438416236965,
+      "reference_direction": -1,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.004233015261431022,
+          "absolute_error": 0.001447423154805943,
+          "direction": -1,
+          "outcome": "correct_directional"
+        },
+        "fixed_conversion": {
+          "rate": 0.006409304285128382,
+          "absolute_error": 0.0007288658688914167,
+          "direction": -1,
+          "outcome": "correct_directional"
+        },
+        "shared_residual": {
+          "rate": 0.0048409995121327445,
+          "absolute_error": 0.0008394389041042208,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.0055854550399872405,
+          "absolute_error": 9.498337624972483e-05,
+          "direction": -1,
+          "outcome": "correct_directional"
+        }
+      }
+    },
+    {
+      "month": "2024-12",
+      "year": 2024,
+      "counts": {
+        "aqua": [
+          5,
+          2051156
+        ],
+        "viirs": [
+          4,
+          2094824
+        ]
+      },
+      "baseline_rate": 0.0003377125077061773,
+      "aqua_rate": 0.0024376497935798156,
+      "reference_direction": 0,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.001909468289460117,
+          "absolute_error": 0.0005281815041196986,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "fixed_conversion": {
+          "rate": 0.0028911691865283196,
+          "absolute_error": 0.0004535193929485039,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "shared_residual": {
+          "rate": 0.0017780139568267257,
+          "absolute_error": 0.00065963583675309,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.0021551176693321,
+          "absolute_error": 0.0002825321242477157,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2025-02",
+      "year": 2025,
+      "counts": {
+        "aqua": [
+          13,
+          1751474
+        ],
+        "viirs": [
+          3,
+          1833297
+        ]
+      },
+      "baseline_rate": 0.000974128510539973,
+      "aqua_rate": 0.007422319714708868,
+      "reference_direction": 0,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.001636396066758414,
+          "absolute_error": 0.005785923647950454,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "fixed_conversion": {
+          "rate": 0.0024777043490498266,
+          "absolute_error": 0.004944615365659041,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "shared_residual": {
+          "rate": 0.0023874026819758762,
+          "absolute_error": 0.0050349170327329915,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.001355323041456063,
+          "absolute_error": 0.006066996673252805,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2025-03",
+      "year": 2025,
+      "counts": {
+        "aqua": [
+          0,
+          1803094
+        ],
+        "viirs": [
+          0,
+          1925357
+        ]
+      },
+      "baseline_rate": 0.0022090588746476337,
+      "aqua_rate": 0.0,
+      "reference_direction": 0,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.0,
+          "absolute_error": 0.0,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "fixed_conversion": {
+          "rate": 0.0,
+          "absolute_error": 0.0,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "shared_residual": {
+          "rate": 0.0005264953048778288,
+          "absolute_error": 0.0005264953048778288,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.0,
+          "absolute_error": 0.0,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2025-04",
+      "year": 2025,
+      "counts": {
+        "aqua": [
+          3,
+          1855271
+        ],
+        "viirs": [
+          3,
+          1867513
+        ]
+      },
+      "baseline_rate": 0.0015507273945298608,
+      "aqua_rate": 0.0016170144415559775,
+      "reference_direction": 0,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.0016064145202737544,
+          "absolute_error": 1.0599921282223061e-05,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "fixed_conversion": {
+          "rate": 0.0024323086104353756,
+          "absolute_error": 0.0008152941688793981,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "shared_residual": {
+          "rate": 0.002487504738997873,
+          "absolute_error": 0.0008704902974418956,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.001191544043682711,
+          "absolute_error": 0.0004254703978732665,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2025-05",
+      "year": 2025,
+      "counts": {
+        "aqua": [
+          12,
+          2059063
+        ],
+        "viirs": [
+          6,
+          2130136
+        ]
+      },
+      "baseline_rate": 0.0021939772960478704,
+      "aqua_rate": 0.005827893561294628,
+      "reference_direction": 0,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.0028167215614402085,
+          "absolute_error": 0.0030111719998544193,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "fixed_conversion": {
+          "rate": 0.004264861914919986,
+          "absolute_error": 0.0015630316463746416,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "shared_residual": {
+          "rate": 0.00454790092438544,
+          "absolute_error": 0.0012799926369091875,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.002915616051119088,
+          "absolute_error": 0.00291227751017554,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2025-06",
+      "year": 2025,
+      "counts": {
+        "aqua": [
+          5,
+          1992126
+        ],
+        "viirs": [
+          6,
+          2025691
+        ]
+      },
+      "baseline_rate": 0.0027140200368116906,
+      "aqua_rate": 0.0025098814030839415,
+      "reference_direction": 0,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.00296195224246936,
+          "absolute_error": 0.00045207083938541854,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "fixed_conversion": {
+          "rate": 0.00448475897854115,
+          "absolute_error": 0.0019748775754572087,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "shared_residual": {
+          "rate": 0.004022649438074261,
+          "absolute_error": 0.00151276803499032,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.003117155404629973,
+          "absolute_error": 0.0006072740015460316,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2025-08",
+      "year": 2025,
+      "counts": {
+        "aqua": [
+          71,
+          2138496
+        ],
+        "viirs": [
+          34,
+          2128386
+        ]
+      },
+      "baseline_rate": 0.023365365315134484,
+      "aqua_rate": 0.03320090381277309,
+      "reference_direction": 0,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.015974545970514748,
+          "absolute_error": 0.01722635784225834,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "fixed_conversion": {
+          "rate": 0.02418742187742261,
+          "absolute_error": 0.009013481935350478,
+          "direction": 0,
+          "outcome": "correct_within_margin"
+        },
+        "shared_residual": {
+          "rate": 0.02208279848288084,
+          "absolute_error": 0.011118105329892249,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.019958057778070366,
+          "absolute_error": 0.013242846034702722,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    },
+    {
+      "month": "2025-09",
+      "year": 2025,
+      "counts": {
+        "aqua": [
+          17,
+          1972377
+        ],
+        "viirs": [
+          3,
+          2023565
+        ]
+      },
+      "baseline_rate": 0.024825567721535526,
+      "aqua_rate": 0.008619041897162663,
+      "reference_direction": -1,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.0014825320659331428,
+          "absolute_error": 0.00713650983122952,
+          "direction": -1,
+          "outcome": "correct_directional"
+        },
+        "fixed_conversion": {
+          "rate": 0.0022447353803806648,
+          "absolute_error": 0.006374306516781998,
+          "direction": -1,
+          "outcome": "correct_directional"
+        },
+        "shared_residual": {
+          "rate": 0.0004221731952397628,
+          "absolute_error": 0.0081968687019229,
+          "direction": -1,
+          "outcome": "correct_directional"
+        },
+        "local_residual": {
+          "rate": 0.00238896326012349,
+          "absolute_error": 0.006230078637039173,
+          "direction": -1,
+          "outcome": "correct_directional"
+        }
+      }
+    },
+    {
+      "month": "2025-10",
+      "year": 2025,
+      "counts": {
+        "aqua": [
+          9,
+          2093488
+        ],
+        "viirs": [
+          5,
+          2106137
+        ]
+      },
+      "baseline_rate": 0.01403801906431467,
+      "aqua_rate": 0.0042990454208478865,
+      "reference_direction": 0,
+      "predictions": {
+        "direct_viirs": {
+          "rate": 0.002374014605887461,
+          "absolute_error": 0.0019250308149604254,
+          "direction": -1,
+          "outcome": "unsupported_direction"
+        },
+        "fixed_conversion": {
+          "rate": 0.0035945492862050283,
+          "absolute_error": 0.0007044961346428583,
+          "direction": -1,
+          "outcome": "unsupported_direction"
+        },
+        "shared_residual": {
+          "rate": 0.001808330482323566,
+          "absolute_error": 0.0024907149385243205,
+          "direction": null,
+          "outcome": "withheld"
+        },
+        "local_residual": {
+          "rate": 0.003518940595845178,
+          "absolute_error": 0.0007801048250027087,
+          "direction": null,
+          "outcome": "withheld"
+        }
+      }
+    }
+  ],
+  "repair": {
+    "status": "evaluated",
+    "budget_days": 3,
+    "selector": "uncertainty_aware_spread",
+    "distinct_months": 28,
+    "mask_trials": 84,
+    "observed_mask": null,
+    "observed_mask_status": "no_qualifying_training_outage",
+    "expected_events_by_month_across_masks": {
+      "2022-01": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2022-02": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2022-03": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2022-05": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2022-06": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2022-09": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.3333333333333333,
+        "uniform_random.correct_lost": 0.6666666666666666,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2022-10": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2022-11": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2022-12": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2023-01": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2023-02": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2023-03": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2023-04": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2023-06": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2023-08": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2023-09": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2023-10": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2024-04": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2024-08": {
+        "uncertainty_aware_spread.correct_gained": 1.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 1.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.6666666666666666,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2024-12": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2025-02": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2025-03": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2025-04": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2025-05": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2025-06": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2025-08": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2025-09": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      },
+      "2025-10": {
+        "uncertainty_aware_spread.correct_gained": 0.0,
+        "uncertainty_aware_spread.correct_lost": 0.0,
+        "uncertainty_aware_spread.wrong_introduced": 0.0,
+        "highest_activity_neighbor.correct_gained": 0.0,
+        "highest_activity_neighbor.correct_lost": 0.0,
+        "highest_activity_neighbor.wrong_introduced": 0.0,
+        "uniform_random.correct_gained": 0.0,
+        "uniform_random.correct_lost": 0.0,
+        "uniform_random.wrong_introduced": 0.0
+      }
+    },
+    "trials": [
+      {
+        "month": "2022-01",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-01",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-01",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-02",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-02",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-02",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-03",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-03",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-03",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-05",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 2,
+          "highest_activity_neighbor": 2
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-05",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-05",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-06",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-06",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-06",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 2,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-09",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": -1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          -1,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 2,
+          "highest_activity_neighbor": 2
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-09",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": -1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 2,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-09",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": -1,
+        "before_direction": -1,
+        "after_directions_by_block": [
+          -1,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-10",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 2,
+          "highest_activity_neighbor": 2
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-10",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-10",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-11",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 2,
+          "highest_activity_neighbor": 2
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-11",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-11",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-12",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-12",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2022-12",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-01",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-01",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-01",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-02",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 2,
+          "highest_activity_neighbor": 2
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-02",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-02",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-03",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-03",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-03",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-04",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-04",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-04",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-06",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-06",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-06",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-08",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 2,
+          "highest_activity_neighbor": 2
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-08",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 2,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-08",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-09",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": -1,
+        "before_direction": -1,
+        "after_directions_by_block": [
+          -1,
+          -1,
+          -1
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 1,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-09",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": -1,
+        "before_direction": -1,
+        "after_directions_by_block": [
+          -1,
+          -1,
+          -1
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 2,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-09",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": -1,
+        "before_direction": -1,
+        "after_directions_by_block": [
+          -1,
+          -1,
+          -1
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-10",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-10",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2023-10",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2024-04",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2024-04",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2024-04",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2024-08",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": -1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          -1,
+          null,
+          -1
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2024-08",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": -1,
+        "before_direction": -1,
+        "after_directions_by_block": [
+          -1,
+          -1,
+          -1
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2024-08",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": -1,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2024-12",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2024-12",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2024-12",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-02",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-02",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-02",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-03",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-03",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-03",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-04",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 2,
+          "highest_activity_neighbor": 2
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-04",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-04",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-05",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 2,
+          "highest_activity_neighbor": 2
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-05",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-05",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 2,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-06",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-06",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-06",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-08",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 2,
+          "highest_activity_neighbor": 2
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-08",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-08",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-09",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": -1,
+        "before_direction": -1,
+        "after_directions_by_block": [
+          -1,
+          -1,
+          -1
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 1,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-09",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": -1,
+        "before_direction": -1,
+        "after_directions_by_block": [
+          -1,
+          -1,
+          -1
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 2,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-09",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": -1,
+        "before_direction": -1,
+        "after_directions_by_block": [
+          -1,
+          -1,
+          -1
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-10",
+        "mask": "split_jul2024_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            24,
+            25,
+            26
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-10",
+        "mask": "mid_month_9d",
+        "candidate_blocks": [
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      },
+      {
+        "month": "2025-10",
+        "mask": "late_month_9d",
+        "candidate_blocks": [
+          [
+            19,
+            20,
+            21
+          ],
+          [
+            22,
+            23,
+            24
+          ],
+          [
+            25,
+            26,
+            27
+          ]
+        ],
+        "reference_direction": 0,
+        "before_direction": null,
+        "after_directions_by_block": [
+          null,
+          null,
+          null
+        ],
+        "selected_block_indexes": {
+          "uncertainty_aware_spread": 0,
+          "highest_activity_neighbor": 0
+        },
+        "choice_mattered": "tied"
+      }
+    ]
+  }
+}

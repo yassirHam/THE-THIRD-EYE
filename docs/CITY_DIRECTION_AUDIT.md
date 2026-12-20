@@ -41,3 +41,15 @@ python -m benchmark.city_direction_audit --ckpt-dir /path/to/_open_tile_checkpoi
 - All 62 city boxes are retrospective (`2022–2025`), vary widely in footprint area and fire activity, and share temporal/spatial correlation.
 - Low-activity boxes (e.g., boxes with zero Aqua detections across all eligible evaluation months) can exhibit low rate MAE without demonstrating skill at detecting real wildfire increases; always read `reference_changes` and `excluded_months` alongside `accuracy_issued`.
 - Research Lab status badges (`Locally evaluated` vs `Limited evaluation evidence` vs `Calibration unavailable`) remain governed by [`frontend/src/lab/locationEvidence.ts`](../frontend/src/lab/locationEvidence.ts) and are not changed automatically by this audit.
+
+## Recorded `v2` 62-city audit results (20 December 2026)
+
+Executing [`notebooks/THE_THIRD_EYE_City_Checkpoint_Audit_Colab.ipynb`](../notebooks/THE_THIRD_EYE_City_Checkpoint_Audit_Colab.ipynb) across all `17/17` Google Drive sinusoidal tiles (`0` missing tiles; sealed `2020–2021` keys stripped prior to scoring) produced:
+
+- **Coverage & calibration recovery (`v1` → `v2` January deduplication):** Paired eligible box-months rose from `2,071` to **`2,298`** (`+227`), withheld box-months fell from `905` to `678`, and `US-NEWORLEANS` became newly calibrated (`41 → 42` calibrated boxes, `21 → 20` raw-only).
+- **Exact failure causes of the original `21` `raw_only` boxes:** `2` had zero detections in both sensors, `6` had single-sensor detections only, and `13` failed `loyo_fold_zero_detection` (`US-NEWORLEANS` recovered on `v2`).
+- **Matched exploratory `v2` direction audit (`1,571` box-months across `42` calibrated boxes, ungated):**
+  - `raw_handover`: `556/745` correct (`74.6%` issued, `79.2%` 3-class, `62` opposite reversals, `127` unsupported, `137` missed; equal-box MAE `0.018316`).
+  - `stage_a_point`: `559/765` correct (`73.1%` issued, `78.8%` 3-class, `69` opposite reversals, `137` unsupported, `127` missed; equal-box MAE `0.020763`).
+  - `residual_ai` (ungated): `517/722` correct (`71.6%` issued, `75.9%` 3-class, `64` opposite reversals, `141` unsupported, `174` missed; equal-box MAE `0.022497`).
+- **Conclusion:** Without a validated city-level uncertainty gate, every ungated method produces `189–206` false directional claims (`62–69` opposite reversals) on small urban footprints. Small city boxes therefore remain `Limited evaluation evidence`, while the regional-scale [`MA-RIF-MIDDLE-ATLAS-V1`](submission/REGIONAL_TRANSFER_PROTOCOL.md) study (`83,303` cells, `28/48` eligible months, `0` false claims) qualifies as a `Locally evaluated` region.

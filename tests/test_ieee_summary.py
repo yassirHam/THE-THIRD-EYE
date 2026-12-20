@@ -58,6 +58,17 @@ def test_case_and_transfer_limits():
     for base in ("frontend/public/artifacts", "artifact_pipeline/build/bundle"):
         assert load(f"{base}/ieee_benchmark/regional_transfer_top_end.json") == report
 
+    morocco_rif = load("benchmark/regional_transfer_morocco_rif.json")
+    assert morocco_rif["region"]["id"] == "MA-RIF-MIDDLE-ATLAS-V1"
+    assert morocco_rif["status"] == "evaluated"
+    assert morocco_rif["eligible_evaluation_months"] == 28
+    assert morocco_rif["methods"]["local_residual"]["correct"] == 3
+    assert morocco_rif["methods"]["local_residual"]["wrong"] == 0
+    assert morocco_rif["methods"]["shared_residual"]["correct"] == 2
+    assert morocco_rif["methods"]["shared_residual"]["wrong"] == 0
+    for base in ("frontend/public/artifacts", "artifact_pipeline/build/bundle"):
+        assert load(f"{base}/ieee_benchmark/regional_transfer_morocco_rif.json") == morocco_rif
+
 
 def test_appendix_matches_city_and_year_evidence():
     from benchmark.year_block_sensitivity import estimate

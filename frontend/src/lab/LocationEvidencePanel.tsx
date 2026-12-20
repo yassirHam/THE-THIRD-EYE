@@ -25,18 +25,18 @@ function Profile({ profile }: { profile: LocationEvidence }) {
   )
 }
 
-export default memo(function LocationEvidencePanel({ selected, benchmark, cities, transfer }: {
+export default memo(function LocationEvidencePanel({ selected, benchmark, cities, transfers = [] }: {
   selected?: string
   benchmark: SensorSwitchBenchmark | null
   cities: GlobalCitiesArtifact | null
-  transfer: RegionalTransferReport | null
+  transfers?: RegionalTransferReport[]
 }) {
   const [other, setOther] = useState('')
   const profiles = useMemo(() => [
     ...(benchmark ? ['GAUL-3218', 'GAUL-826'].map(id => regionalEvidence(benchmark, id)) : []),
-    ...(transfer ? [transferEvidence(transfer)] : []),
+    ...transfers.map(transferEvidence),
     ...(cities?.cities.map(cityEvidence) ?? []),
-  ].filter((p): p is LocationEvidence => p !== null), [benchmark, cities, transfer])
+  ].filter((p): p is LocationEvidence => p !== null), [benchmark, cities, transfers])
   const current = profiles.find(p => p.id === selected)
   const comparison = profiles.find(p => p.id === other && p.id !== selected)
   return (

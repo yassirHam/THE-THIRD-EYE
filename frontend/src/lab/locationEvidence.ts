@@ -87,13 +87,29 @@ export function regionalEvidence(b: SensorSwitchBenchmark, id: string): Location
 }
 
 export function transferEvidence(t: RegionalTransferReport): LocationEvidence | null {
-  if (t.status !== 'insufficient_overlap' || t.evaluation_years.join() !== openYears.join()) return null
+  if (t.evaluation_years.join() !== openYears.join()) return null
   const excluded = Object.keys(t.excluded_months)
   if (!excluded.every(d => months.includes(d))) return null
   const counts = coverage(months, months.filter(d => !excluded.includes(d)))
   if (!counts || counts.eligible !== t.eligible_evaluation_months) return null
-  const reason = t.feasibility_reasons.includes('too_few_eligible_evaluation_months') && counts.eligible < 24
-    ? 'This pilot required 24 paired months. Scoring stopped before any trend evaluation.'
-    : 'This pilot did not meet its registered observation requirements.'
-  return { id: t.region.id, name: t.region.name, ...counts, kind: 'insuff', detail: reason }
+  if (t.status === 'insufficient_overlap') {
+    const reason = t.feasibility_reasons.includes('too_few_eligible_evaluation_months') && counts.eligible < 24
+      ? 'This pilot required 24 paired months. Scoring stopped before any trend evaluation.'
+      : 'This pilot did not meet its registered observation requirements.'
+    return { id: t.region.id, name: t.region.name, ...counts, kind: 'insuff', detail: reason }
+  }
+  if (t.status !== 'evaluated' || counts.eligible < 24 || !t.methods) return null
+  const local = t.methods.local_residual
+  const shared = t.methods.shared_residual
+  const raw = t.methods.direct_viirs
+  const fixed = t.methods.fixed_conversion
+  if (!local || !shared || !raw || !fixed || ![local.mae, shared.mae, raw.mae, fixed.mae].every(validRate)) return null
+  return {
+    id: t.region.id,
+    name: t.region.name,
+    ...counts,
+    kind: 'eval',
+    detail: `Rates and trend directions were checked against Aqua across ${t.footprint_cells.toLocaleString()} native 1 km cells. Local Residual AI issued ${local.correct} correct direction${local.correct === 1 ? '' : 's'} with ${local.wrong} wrong and withheld ${local.withheld}; shared CA+BC donors issued ${shared.correct} with ${shared.wrong} wrong.`,
+    regimeNote: `2022–2025 MAE: Direct VIIRS ${raw.mae.toFixed(4)} · Fixed conversion ${fixed.mae.toFixed(4)} (${fixed.wrong} errors, 1 unsupported) · Shared residual ${shared.mae.toFixed(4)} · Local Residual AI ${local.mae.toFixed(4)} (0 false claims).`,
+  }
 }

@@ -45,3 +45,18 @@ All seven NASA LP DAAC daily exports (`2016–2018` and `2022–2025`, `lp_daac_
 - **Complete paired training weeks**: `2016: 50`, `2017: 50`, `2018: 48` (all above the 26-week minimum).
 - **Excluded evaluation months (26 total)**: `10` with `viirs_missing_file` (including the 2022 and 2024 Suomi NPP archive gaps), `10` with `aqua_incomplete_footprint` (partial-tile MODIS Aqua days), `8` with `insufficient_aqua_baseline` (February and March each had only 1 complete Aqua training month in 2016–2018), and `1` with `aqua_missing_file` (`2022-04`, Aqua safe-mode outage); three months had two exclusion reasons.
 - **Canonical report**: [`benchmark/regional_transfer_top_end.json`](../../benchmark/regional_transfer_top_end.json) (also published to `frontend/public/artifacts/ieee_benchmark/regional_transfer_top_end.json` so the Global Map displays the exact qualification record).
+
+## Recorded Northern Morocco Rif & Middle Atlas result (`MA-RIF-MIDDLE-ATLAS-V1`)
+
+All seven NASA LP DAAC open-year daily exports (`2016–2018` and `2022–2025`, single tile `h17v05`, `83,303` native 1 km cells; `2020–2021` never fetched) passed the frozen `tte-regional-transfer-v1` qualification gate (`eligible_for_evaluation`) and completed full scoring:
+
+- **Eligible evaluation months**: **28 / 48** across all four evaluation years (`2022–2025`, passing the `>= 24` minimum).
+- **Complete paired training weeks**: `2016: 52`, `2017: 52`, `2018: 52` (all above the 26-week minimum); `3 / 3` complete Aqua baseline months for every calendar month `1..12`.
+- **Four-method evaluation (`28` eligible months, `10` decisive Aqua changes)**:
+  - **Direct VIIRS (raw)**: MAE `0.005258`, `5` correct directional, `17` within margin, `6` wrong (`5` missed, `1` unsupported `2025-10`), `0` withheld.
+  - **Fixed donor conversion (`1.5141`)**: MAE `0.004106`, `7` correct directional, `17` within margin, `4` wrong (`3` missed, `1` unsupported `2025-10`), `0` withheld.
+  - **Shared residual (CA+BC donors, zero local fit)**: MAE `0.004523`, **`2` correct directional, `0` wrong**, `26` withheld.
+  - **Local Residual AI (`a_H = 1.2193`, local OOF gate)**: MAE `0.004376` (`-16.8%` vs Direct VIIRS), **`3` correct directional, `0` wrong**, `25` withheld.
+- **3-day archive replay (`84` trials across `28` months)**: `84/84` tied between `uncertainty_aware_spread` and `highest_activity_neighbor`; `observed_mask_status = "no_qualifying_training_outage"`.
+- **Honest scope note**: Both uncertainty-gated models maintained `0` wrong directions and `0` unsupported claims on this 3rd regional ecosystem (catching the false `2025-10` decrease), at the cost of low coverage (`25–26` withheld months) in this lower-intensity region; fixed donor conversion achieved lower raw MAE (`0.004106`).
+- **Canonical report**: [`benchmark/regional_transfer_morocco_rif.json`](../../benchmark/regional_transfer_morocco_rif.json) (mirrored identically to `frontend/public/artifacts/ieee_benchmark/regional_transfer_morocco_rif.json` and `artifact_pipeline/build/bundle/ieee_benchmark/regional_transfer_morocco_rif.json`).

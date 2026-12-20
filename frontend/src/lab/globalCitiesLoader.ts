@@ -123,10 +123,20 @@ const hex = (buf: ArrayBuffer) => Array.from(new Uint8Array(buf), (b) => b.toStr
 
 let cachedGlobalCities: Promise<GlobalCitiesArtifact | null> | null = null
 
+export interface RegionalTransferMethodSummary {
+  evaluated_months: number
+  evaluated_years: number
+  mae: number
+  correct: number
+  wrong: number
+  withheld: number
+  outcomes?: Record<string, number>
+}
+
 export interface RegionalTransferReport {
-  protocol_version: string
-  protocol_sha256: string
-  acquisition_route: string
+  protocol_version?: string
+  protocol_sha256?: string
+  acquisition_route?: string
   status: 'evaluated' | 'insufficient_overlap' | 'eligible_for_evaluation'
   region: {
     id: string
@@ -146,6 +156,8 @@ export interface RegionalTransferReport {
   complete_training_weeks_by_year: Record<string, number>
   excluded_months: Record<string, string[]>
   feasibility_reasons: string[]
+  methods?: Record<'direct_viirs' | 'fixed_conversion' | 'shared_residual' | 'local_residual', RegionalTransferMethodSummary>
+  fixed_factor?: number
   evidence_card: {
     region_name: string
     years: number[]
@@ -160,20 +172,31 @@ export interface RegionalTransferReport {
   } | null
 }
 
-let cachedTransferReport: Promise<RegionalTransferReport | null> | null = null
+let cachedTransferReports: Promise<RegionalTransferReport[]> | null = null
+
+const TRANSFER_FILES = [
+  'ieee_benchmark/regional_transfer_morocco_rif.json',
+  'ieee_benchmark/regional_transfer_top_end.json',
+] as const
+
+export function loadRegionalTransferReports(base: string): Promise<RegionalTransferReport[]> {
+  if (cachedTransferReports) return cachedTransferReports
+  cachedTransferReports = Promise.all(
+    TRANSFER_FILES.map(async (file) => {
+      try {
+        const res = await fetch(`${base}${file}`)
+        if (!res.ok) return null
+        return (await res.json()) as RegionalTransferReport
+      } catch {
+        return null
+      }
+    }),
+  ).then((items) => items.filter((item): item is RegionalTransferReport => item !== null))
+  return cachedTransferReports
+}
 
 export function loadRegionalTransferReport(base: string): Promise<RegionalTransferReport | null> {
-  if (cachedTransferReport) return cachedTransferReport
-  cachedTransferReport = (async () => {
-    try {
-      const res = await fetch(`${base}ieee_benchmark/regional_transfer_top_end.json`)
-      if (!res.ok) return null
-      return (await res.json()) as RegionalTransferReport
-    } catch {
-      return null
-    }
-  })()
-  return cachedTransferReport
+  return loadRegionalTransferReports(base).then((list) => list.find((r) => r.region.id === 'AU-TOP-END-SAVANNA-V1') ?? list[0] ?? null)
 }
 
 export function loadGlobalCities(base: string): Promise<GlobalCitiesArtifact | null> {
