@@ -95,8 +95,11 @@ await page.locator('#cf-month-select').selectOption('GAUL-826:2022-09')
 const bcBefore = await page.locator('.cf-sim__readout').innerText()
 await page.locator('.cf-sim__wk').first().click()
 const bcAfter = await page.locator('.cf-sim__readout').innerText()
+const cpBadge = await page.locator('.cf-sim__progress-badge').innerText()
 if (!/Increase/.test(bcBefore) || !/1 hidden/.test(bcAfter)) fail('CounterfactualSimulator BC Sep 2022 0-hidden parity or block toggle failed')
 else pass('CounterfactualSimulator BC Sep 2022 0-hidden Increase parity and live block toggle work')
+if (!/1\s*\/\s*4/.test(cpBadge)) fail(`CounterfactualSimulator Checkpoint 1 did not clear on k*=1 collapse: ${cpBadge}`)
+else pass('CounterfactualSimulator Checkpoint 1 clears on k*=1 orbital shard ejection')
 
 // 2. Claim checker always answers
 const CLAIMS = [
