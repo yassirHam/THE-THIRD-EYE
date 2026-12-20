@@ -122,7 +122,7 @@ def test_unified_colab_notebook_syntax_and_guardrails():
     assert "export_open_only_checkpoints" in joined
     assert "diagnose_raw_only_folds" in joined
     assert "OPEN_YEARS = [2016, 2017, 2018, 2019, 2022, 2023, 2024, 2025]" in joined
-    assert 'pilot_qual.get("status") == "qualified"' in joined
+    assert 'pilot_qual.get("status") == "eligible_for_evaluation"' in joined
     assert "tile_masks_for_bbox" in joined
     assert "rte.tile_masks(" not in joined
     assert "the_third_eye_colab_audit_bundle.zip" in joined
