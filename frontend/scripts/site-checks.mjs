@@ -3,6 +3,7 @@
 // Usage: npm run build && npx vite preview --port 4173   (in another terminal)
 //        node scripts/site-checks.mjs [baseUrl]
 import { chromium } from 'playwright'
+import { checkSimulator } from './simulator-checks.mjs'
 
 const BASE = process.argv[2] ?? 'http://localhost:4173'
 const ROUTES = ['/?arrival=0', '/?mode=story&arrival=0', '/story/third-eye', '/briefing', '/mission?view=case', '/mission?view=results&mode=expert',
@@ -87,19 +88,8 @@ await page.locator('#counterfactual-sim').waitFor({ timeout: 20000 })
 const envText = await page.locator('.env-check').innerText()
 if (!/603,692 acres/.test(envText) || !/4,997,722 ha/.test(envText)) fail('EnvironmentalComparison missing CA or BC burned-area figures')
 else pass('EnvironmentalComparison shows CA 603,692 acres and BC 4,997,722 ha')
-await page.locator('#cf-month-select').selectOption('GAUL-3218:2024-07')
-const julReadout = await page.locator('.cf-sim__readout').innerText()
-if (!/20\/31 observed VIIRS days/.test(julReadout)) fail(`CounterfactualSimulator CA Jul 2024 lost partial days: ${julReadout}`)
-else pass('CounterfactualSimulator preserves all 20/31 observed VIIRS days on CA Jul 2024')
-await page.locator('#cf-month-select').selectOption('GAUL-826:2022-09')
-const bcBefore = await page.locator('.cf-sim__readout').innerText()
-await page.locator('.cf-sim__wk').first().click()
-const bcAfter = await page.locator('.cf-sim__readout').innerText()
-const cpBadge = await page.locator('.cf-sim__progress-badge').innerText()
-if (!/Increase/.test(bcBefore) || !/1 hidden/.test(bcAfter)) fail('CounterfactualSimulator BC Sep 2022 0-hidden parity or block toggle failed')
-else pass('CounterfactualSimulator BC Sep 2022 0-hidden Increase parity and live block toggle work')
-if (!/1\s*\/\s*4/.test(cpBadge)) fail(`CounterfactualSimulator Checkpoint 1 did not clear on k*=1 collapse: ${cpBadge}`)
-else pass('CounterfactualSimulator Checkpoint 1 clears on k*=1 orbital shard ejection')
+await checkSimulator(page)
+pass('Simulator mission state, coverage, whole-block witness, certificates and three-day replay')
 
 // 2. Claim checker always answers
 const CLAIMS = [

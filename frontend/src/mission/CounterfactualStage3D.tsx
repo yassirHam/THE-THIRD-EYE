@@ -21,6 +21,7 @@ export interface OrbitalShard {
   rate: number | null
   interactive: boolean
   isRecommended?: boolean
+  impactPreview?: string
 }
 
 export interface CounterfactualStage3DProps {
@@ -36,12 +37,13 @@ export interface CounterfactualStage3DProps {
   onTogglePause: () => void
   modeLabel: string
   verdictBadge: string
+  missionPill?: string
 }
 
-/** Build a beveled 3D arc sector sitting in the XZ plane (extruded along +Y then centered). */
-function createArcGeometry(innerR: number, outerR: number, startAngle: number, endAngle: number, depth = 0.095) {
+/** Build a beveled 3D arc sector sitting in the XZ orbital plane. */
+function createArcGeometry(innerR: number, outerR: number, startAngle: number, endAngle: number, depth = 0.092) {
   const span = Math.max(0.08, endAngle - startAngle)
-  const steps = Math.max(10, Math.round(span * 24))
+  const steps = Math.max(12, Math.round(span * 28))
   const shape = new THREE.Shape()
   for (let i = 0; i <= steps; i += 1) {
     const a = startAngle + (span * i) / steps
@@ -59,12 +61,11 @@ function createArcGeometry(innerR: number, outerR: number, startAngle: number, e
   const geom = new THREE.ExtrudeGeometry(shape, {
     depth,
     bevelEnabled: true,
-    bevelThickness: 0.016,
-    bevelSize: 0.016,
+    bevelThickness: 0.014,
+    bevelSize: 0.014,
     bevelSegments: 2,
-    curveSegments: 12,
+    curveSegments: 14,
   })
-  // Rotate from XY plane into XZ orbital plane and center vertically
   geom.rotateX(-Math.PI / 2)
   geom.translate(0, -depth / 2, 0)
   geom.computeVertexNormals()
@@ -72,7 +73,14 @@ function createArcGeometry(innerR: number, outerR: number, startAngle: number, e
 }
 
 function createGhostArcGeometry(innerR: number, outerR: number, startAngle: number, endAngle: number) {
-  const geom = new THREE.RingGeometry(innerR + 0.03, outerR - 0.03, Math.max(10, Math.round((endAngle - startAngle) * 18)), 1, startAngle, Math.max(0.08, endAngle - startAngle))
+  const geom = new THREE.RingGeometry(
+    innerR + 0.03,
+    outerR - 0.03,
+    Math.max(10, Math.round((endAngle - startAngle) * 18)),
+    1,
+    startAngle,
+    Math.max(0.08, endAngle - startAngle),
+  )
   geom.rotateX(-Math.PI / 2)
   return geom
 }
@@ -80,29 +88,29 @@ function createGhostArcGeometry(innerR: number, outerR: number, startAngle: numb
 function Starfield() {
   const { geom, mat } = useMemo(() => {
     const rand = mulberry32(4173)
-    const count = 240
+    const count = 280
     const pos = new Float32Array(count * 3)
     const col = new Float32Array(count * 3)
     for (let i = 0; i < count; i += 1) {
-      const r = 14 + rand() * 14
+      const r = 15 + rand() * 16
       const theta = rand() * Math.PI * 2
       const phi = Math.acos(2 * rand() - 1)
       pos[i * 3] = r * Math.sin(phi) * Math.cos(theta)
       pos[i * 3 + 1] = r * Math.cos(phi)
       pos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta)
-      const warm = rand() > 0.65
+      const warm = rand() > 0.68
       col[i * 3] = warm ? 0.96 : 0.72
-      col[i * 3 + 1] = warm ? 0.84 : 0.86
-      col[i * 3 + 2] = warm ? 0.64 : 0.98
+      col[i * 3 + 1] = warm ? 0.85 : 0.86
+      col[i * 3 + 2] = warm ? 0.66 : 0.98
     }
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
     g.setAttribute('color', new THREE.BufferAttribute(col, 3))
     const m = new THREE.PointsMaterial({
-      size: 0.085,
+      size: 0.075,
       vertexColors: true,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.65,
       depthWrite: false,
       sizeAttenuation: true,
     })
@@ -113,6 +121,44 @@ function Starfield() {
   return <points geometry={geom} material={mat} />
 }
 
+/** Architectural 3D orbital coordinate grid & cardinal registration crosshairs for spatial depth. */
+function OrbitalCoordinateGrid({ still }: { still: boolean }) {
+  const gridRef = useRef<THREE.Group>(null)
+  const { radialGeom, radialMat } = useMemo(() => {
+    const pts: number[] = []
+    for (let i = 0; i < 12; i += 1) {
+      const a = (i / 12) * Math.PI * 2
+      const r0 = 2.68
+      const r1 = i % 3 === 0 ? 4.35 : 3.55
+      pts.push(Math.cos(a) * r0, -0.02, Math.sin(a) * r0, Math.cos(a) * r1, -0.02, Math.sin(a) * r1)
+    }
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3))
+    const m = new THREE.LineBasicMaterial({ color: '#476278', transparent: true, opacity: 0.24 })
+    return { radialGeom: g, radialMat: m }
+  }, [])
+
+  useEffect(() => () => { radialGeom.dispose(); radialMat.dispose() }, [radialGeom, radialMat])
+
+  useFrame((_, dt) => {
+    if (gridRef.current && !still) gridRef.current.rotation.y -= dt * 0.008
+  })
+
+  return (
+    <group ref={gridRef}>
+      <lineSegments geometry={radialGeom} material={radialMat} />
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
+        <torusGeometry args={[3.45, 0.004, 8, 128]} />
+        <meshBasicMaterial color="#4c6b82" transparent opacity={0.22} />
+      </mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
+        <torusGeometry args={[4.25, 0.004, 8, 128]} />
+        <meshBasicMaterial color="#7d6741" transparent opacity={0.16} />
+      </mesh>
+    </group>
+  )
+}
+
 function AstrolabeTicks({ verdictState, effectRatio, still }: { verdictState: 'holds' | 'withheld' | 'false_alarm'; effectRatio: number; still: boolean }) {
   const haloRef = useRef<THREE.Mesh>(null)
   const haloMatRef = useRef<THREE.MeshBasicMaterial>(null)
@@ -120,18 +166,18 @@ function AstrolabeTicks({ verdictState, effectRatio, still }: { verdictState: 'h
   const targetColor = useMemo(() => new THREE.Color(), [])
 
   const { tickGeom, tickMat } = useMemo(() => {
-    const count = 48
+    const count = 60
     const pts: number[] = []
     for (let i = 0; i < count; i += 1) {
       const a = (i / count) * Math.PI * 2
-      const major = i % 4 === 0
-      const r0 = major ? 2.44 : 2.50
-      const r1 = 2.60
+      const major = i % 5 === 0
+      const r0 = major ? 2.40 : 2.48
+      const r1 = 2.58
       pts.push(Math.cos(a) * r0, 0, Math.sin(a) * r0, Math.cos(a) * r1, 0, Math.sin(a) * r1)
     }
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3))
-    const m = new THREE.LineBasicMaterial({ color: '#8a734c', transparent: true, opacity: 0.55 })
+    const m = new THREE.LineBasicMaterial({ color: '#8f774d', transparent: true, opacity: 0.55 })
     return { tickGeom: g, tickMat: m }
   }, [])
 
@@ -142,16 +188,16 @@ function AstrolabeTicks({ verdictState, effectRatio, still }: { verdictState: 'h
     targetColor.set(hex)
     if (haloMatRef.current) {
       haloMatRef.current.color.lerp(targetColor, still ? 1 : Math.min(1, dt * 6))
-      const targetOp = verdictState === 'holds' ? 0.65 : verdictState === 'false_alarm' ? 0.72 : 0.42
+      const targetOp = verdictState === 'holds' ? 0.68 : verdictState === 'false_alarm' ? 0.74 : 0.44
       haloMatRef.current.opacity = THREE.MathUtils.damp(haloMatRef.current.opacity, targetOp, still ? 100 : 5, dt)
     }
     if (haloRef.current) {
-      const targetScale = 1 + Math.min(0.08, effectRatio * 0.035)
+      const targetScale = 1 + Math.min(0.075, effectRatio * 0.032)
       const s = THREE.MathUtils.damp(haloRef.current.scale.x, targetScale, still ? 100 : 5, dt)
       haloRef.current.scale.set(s, s, s)
     }
     if (vernierRef.current && !still) {
-      vernierRef.current.rotation.y += dt * 0.025
+      vernierRef.current.rotation.y += dt * 0.02
     }
   })
 
@@ -160,15 +206,13 @@ function AstrolabeTicks({ verdictState, effectRatio, still }: { verdictState: 'h
       <group ref={vernierRef}>
         <lineSegments geometry={tickGeom} material={tickMat} />
       </group>
-      {/* Equatorial Decision Gate Halo */}
       <mesh ref={haloRef} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[2.52, 0.018, 12, 96]} />
+        <torusGeometry args={[2.5, 0.016, 12, 112]} />
         <meshBasicMaterial ref={haloMatRef} color="#e5a43b" transparent opacity={0.5} />
       </mesh>
-      {/* Inner calibration brass track */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[1.64, 0.008, 8, 84]} />
-        <meshBasicMaterial color="#6e5a39" transparent opacity={0.45} />
+        <torusGeometry args={[1.62, 0.007, 8, 96]} />
+        <meshBasicMaterial color="#6e5a39" transparent opacity={0.42} />
       </mesh>
     </group>
   )
@@ -190,12 +234,11 @@ function OrbitalShardMesh({ shard, startAngle, endAngle, isHovered, still, onHov
   const midAngle = (startAngle + endAngle) / 2
   const { invalidate } = useThree()
 
-  // Note: ExtrudeGeometry rotated -PI/2 around X maps (x, y) -> (x, 0, -y), so radial outward vector for angle `a` is (cos(a), 0, -sin(a))
   const dirX = Math.cos(midAngle)
   const dirZ = -Math.sin(midAngle)
 
-  const geom = useMemo(() => createArcGeometry(1.74, 2.22, startAngle, endAngle, 0.095), [startAngle, endAngle])
-  const ghostGeom = useMemo(() => createGhostArcGeometry(1.74, 2.22, startAngle, endAngle), [startAngle, endAngle])
+  const geom = useMemo(() => createArcGeometry(1.72, 2.2, startAngle, endAngle, 0.092), [startAngle, endAngle])
+  const ghostGeom = useMemo(() => createGhostArcGeometry(1.72, 2.2, startAngle, endAngle), [startAngle, endAngle])
 
   useEffect(() => () => {
     geom.dispose()
@@ -205,9 +248,9 @@ function OrbitalShardMesh({ shard, startAngle, endAngle, isHovered, still, onHov
   const palette = useMemo(() => {
     switch (shard.status) {
       case 'recorded':
-        return { color: '#1b5d8c', emissive: '#2f8ae0', emissiveInt: 0.42, metalness: 0.55, roughness: 0.28 }
+        return { color: '#1b5d8c', emissive: '#3593eb', emissiveInt: 0.44, metalness: 0.58, roughness: 0.25 }
       case 'partially_recorded':
-        return { color: '#276b70', emissive: '#c28d38', emissiveInt: 0.36, metalness: 0.5, roughness: 0.34 }
+        return { color: '#276b70', emissive: '#c28d38', emissiveInt: 0.36, metalness: 0.52, roughness: 0.32 }
       case 'intentionally_hidden':
         return { color: '#3b2814', emissive: '#a6681c', emissiveInt: 0.22, metalness: 0.35, roughness: 0.55 }
       case 'genuinely_unavailable':
@@ -225,17 +268,16 @@ function OrbitalShardMesh({ shard, startAngle, endAngle, isHovered, still, onHov
   useFrame((_, dt) => {
     const isHidden = shard.status === 'intentionally_hidden'
     const isUnavail = shard.status === 'genuinely_unavailable'
-    const hoverLift = isHovered && shard.interactive ? 0.15 : 0
-    const radialOut = isHidden ? 0.54 : isHovered && shard.interactive ? 0.09 : 0
-    const targetY = isHidden ? -0.16 + hoverLift * 0.5 : isUnavail ? -0.09 : hoverLift
-    const targetTilt = isHidden ? 0.22 : isHovered && shard.interactive ? -0.05 : 0
+    const hoverLift = isHovered && shard.interactive ? 0.16 : 0
+    const radialOut = isHidden ? 0.52 : isHovered && shard.interactive ? 0.09 : 0
+    const targetY = isHidden ? -0.15 + hoverLift * 0.5 : isUnavail ? -0.09 : hoverLift
+    const targetTilt = isHidden ? 0.21 : isHovered && shard.interactive ? -0.05 : 0
 
     if (groupRef.current) {
       const lambda = still ? 100 : 8.5
       groupRef.current.position.x = THREE.MathUtils.damp(groupRef.current.position.x, dirX * radialOut, lambda, dt)
       groupRef.current.position.z = THREE.MathUtils.damp(groupRef.current.position.z, dirZ * radialOut, lambda, dt)
       groupRef.current.position.y = THREE.MathUtils.damp(groupRef.current.position.y, targetY, lambda, dt)
-      // Tilt around tangential axis for a tactile physical ejection feel
       const tx = -dirZ * targetTilt
       const tz = dirX * targetTilt
       groupRef.current.rotation.x = THREE.MathUtils.damp(groupRef.current.rotation.x, tx, lambda, dt)
@@ -248,7 +290,7 @@ function OrbitalShardMesh({ shard, startAngle, endAngle, isHovered, still, onHov
       const k = still ? 1 : Math.min(1, dt * 8)
       matRef.current.color.lerp(targetColor, k)
       matRef.current.emissive.lerp(targetEmissive, k)
-      const boost = isHovered && shard.interactive ? 0.48 : shard.isRecommended ? 0.16 : 0
+      const boost = isHovered && shard.interactive ? 0.5 : shard.isRecommended ? 0.16 : 0
       matRef.current.emissiveIntensity = THREE.MathUtils.damp(
         matRef.current.emissiveIntensity,
         palette.emissiveInt + boost,
@@ -262,7 +304,6 @@ function OrbitalShardMesh({ shard, startAngle, endAngle, isHovered, still, onHov
 
   return (
     <group>
-      {/* Ghost orbital socket left in place when a shard is knocked out of orbit */}
       {isHidden && (
         <mesh geometry={ghostGeom} position={[0, -0.01, 0]}>
           <meshBasicMaterial color="#e5a43b" transparent opacity={0.18} side={THREE.DoubleSide} wireframe />
@@ -295,7 +336,6 @@ function OrbitalShardMesh({ shard, startAngle, endAngle, isHovered, still, onHov
             roughness={palette.roughness}
           />
         </mesh>
-        {/* Crisp wireframe highlight when hidden or hovered */}
         {(isHidden || (isHovered && shard.interactive) || shard.isRecommended) && (
           <mesh geometry={geom} scale={[1.006, 1.06, 1.006]}>
             <meshBasicMaterial
@@ -321,41 +361,39 @@ function OrbitingSatellites({ coverageFrac, still }: { coverageFrac: number; sti
     if (!still) clockRef.current += dt
     const t = clockRef.current
     if (modisRef.current) {
-      const a = t * 0.22 + 0.7
-      modisRef.current.position.set(Math.cos(a) * 2.95, Math.sin(a) * 0.85 + 0.22, Math.sin(a) * 2.95)
+      const a = t * 0.2 + 0.7
+      modisRef.current.position.set(Math.cos(a) * 2.95, Math.sin(a) * 0.78 + 0.18, Math.sin(a) * 2.95)
       modisRef.current.lookAt(0, 0, 0)
     }
     if (viirsRef.current) {
-      const a = -t * 0.34 + 2.1
-      viirsRef.current.position.set(Math.cos(a) * 2.38, Math.sin(a * 1.1) * 0.32 + 0.42, Math.sin(a) * 2.38)
+      const a = -t * 0.32 + 2.1
+      viirsRef.current.position.set(Math.cos(a) * 2.38, Math.sin(a * 1.1) * 0.28 + 0.38, Math.sin(a) * 2.38)
       viirsRef.current.lookAt(0, 0, 0)
     }
     if (beamMatRef.current) {
-      const targetOp = Math.max(0.03, coverageFrac * 0.22)
+      const targetOp = Math.max(0.03, coverageFrac * 0.2)
       beamMatRef.current.opacity = THREE.MathUtils.damp(beamMatRef.current.opacity, targetOp, still ? 100 : 5, dt)
     }
   })
 
   return (
     <group>
-      {/* MODIS Aqua reference orbit ring (brass) */}
-      <mesh rotation={[Math.PI / 2 - 0.27, 0.12, 0]}>
-        <torusGeometry args={[2.95, 0.007, 8, 96]} />
-        <meshBasicMaterial color="#e5a43b" transparent opacity={0.34} />
+      <mesh rotation={[Math.PI / 2 - 0.25, 0.12, 0]}>
+        <torusGeometry args={[2.95, 0.006, 8, 112]} />
+        <meshBasicMaterial color="#e5a43b" transparent opacity={0.32} />
       </mesh>
       <group ref={modisRef}>
-        <Satellite tone="modis" scale={0.38} />
+        <Satellite tone="modis" scale={0.36} />
       </group>
-      {/* VIIRS active orbital scanner */}
       <group ref={viirsRef}>
-        <Satellite tone="viirs" scale={0.38} />
-        <mesh position={[0, 0, 0.75]} rotation={[Math.PI / 2, 0, 0]}>
-          <coneGeometry args={[0.28, 1.35, 16, 1, true]} />
+        <Satellite tone="viirs" scale={0.36} />
+        <mesh position={[0, 0, 0.72]} rotation={[Math.PI / 2, 0, 0]}>
+          <coneGeometry args={[0.25, 1.28, 16, 1, true]} />
           <meshBasicMaterial
             ref={beamMatRef}
             color="#4ea8ff"
             transparent
-            opacity={0.18}
+            opacity={0.16}
             side={THREE.DoubleSide}
             depthWrite={false}
             blending={THREE.AdditiveBlending}
@@ -369,7 +407,7 @@ function OrbitingSatellites({ coverageFrac, still }: { coverageFrac: number; sti
 function GlobeFallback() {
   return (
     <mesh>
-      <sphereGeometry args={[1.22, 32, 24]} />
+      <sphereGeometry args={[1.2, 32, 24]} />
       <meshStandardMaterial color="#182228" emissive="#2a2010" wireframe />
     </mesh>
   )
@@ -407,16 +445,17 @@ function SceneContent(props: CounterfactualStage3DProps & { still: boolean }) {
 
   return (
     <>
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[-5, 6, 5]} intensity={1.75} color="#ffd89c" />
-      <directionalLight position={[5, 2, -4]} intensity={1.05} color="#74bfff" />
-      <pointLight position={[0, 3.2, 0]} intensity={0.65} color="#a4d8ff" distance={8} />
+      <ambientLight intensity={0.72} />
+      <directionalLight position={[-5, 6, 5]} intensity={1.8} color="#ffd89c" />
+      <directionalLight position={[5, 2, -4]} intensity={1.1} color="#74bfff" />
+      <pointLight position={[0, 3.4, 0]} intensity={0.7} color="#a4d8ff" distance={9} />
 
       <Starfield />
+      <OrbitalCoordinateGrid still={still} />
 
       <group ref={planetMount}>
         <Suspense fallback={<GlobeFallback />}>
-          <Globe radius={1.22} fires={firesRef.current} spin={still ? 0 : 0.025} sun={[-4.5, 2.2, 2.6]} />
+          <Globe radius={1.2} fires={firesRef.current} spin={still ? 0 : 0.024} sun={[-4.5, 2.2, 2.6]} />
         </Suspense>
       </group>
 
@@ -443,10 +482,10 @@ function SceneContent(props: CounterfactualStage3DProps & { still: boolean }) {
         enableZoom={false}
         enablePan={false}
         enableDamping
-        dampingFactor={0.08}
-        rotateSpeed={0.55}
+        dampingFactor={0.075}
+        rotateSpeed={0.5}
         minPolarAngle={Math.PI * 0.22}
-        maxPolarAngle={Math.PI * 0.44}
+        maxPolarAngle={Math.PI * 0.43}
       />
     </>
   )
@@ -458,7 +497,6 @@ class StageErrorBoundary extends Component<{ fallback: ReactNode; children: Reac
   render() { return this.state.failed ? this.props.fallback : this.props.children }
 }
 
-/** Crisp 2D SVG orbital astrolabe fallback if WebGL is unavailable. */
 function FallbackAstrolabe({ shards, onToggleShard, verdictState }: Pick<CounterfactualStage3DProps, 'shards' | 'onToggleShard' | 'verdictState'>) {
   const total = Math.max(1, shards.reduce((s, x) => s + Math.max(1, x.weight), 0))
   let angle = -Math.PI / 2
@@ -467,8 +505,8 @@ function FallbackAstrolabe({ shards, onToggleShard, verdictState }: Pick<Counter
   return (
     <div className="cf-stage__fallback">
       <svg viewBox="-150 -150 300 300" role="img" aria-label="Orbital calendar astrolabe">
-        <circle cx="0" cy="0" r="118" fill="none" stroke={haloColor} strokeWidth="2" strokeOpacity="0.65" />
-        <circle cx="0" cy="0" r="54" fill="#102028" stroke="#c89444" strokeWidth="1.5" />
+        <circle cx="0" cy="0" r="118" fill="none" stroke={haloColor} strokeWidth="1.5" strokeOpacity="0.65" />
+        <circle cx="0" cy="0" r="54" fill="#102028" stroke="#c89444" strokeWidth="1.2" />
         {shards.map((sh) => {
           const span = (Math.max(1, sh.weight) / total) * Math.PI * 2
           const a0 = angle + 0.04
@@ -499,7 +537,7 @@ function FallbackAstrolabe({ shards, onToggleShard, verdictState }: Pick<Counter
               d={d}
               fill={fill}
               stroke={stroke}
-              strokeWidth="1.5"
+              strokeWidth="1.4"
               style={{ cursor: sh.interactive ? 'pointer' : 'not-allowed' }}
               onClick={() => sh.interactive && onToggleShard(sh.id)}
             />
@@ -519,10 +557,17 @@ export default function CounterfactualStage3D(props: CounterfactualStage3DProps)
 
   return (
     <div className={`cf-stage cf-stage--${props.verdictState}`}>
+      {/* Architectural corner registration crosshairs */}
+      <span className="cf-stage__cross cf-stage__cross--tl" aria-hidden="true">+</span>
+      <span className="cf-stage__cross cf-stage__cross--tr" aria-hidden="true">+</span>
+      <span className="cf-stage__cross cf-stage__cross--bl" aria-hidden="true">+</span>
+      <span className="cf-stage__cross cf-stage__cross--br" aria-hidden="true">+</span>
+
       <div className="cf-stage__hud cf-stage__hud--top">
         <div className="cf-stage__mode">
           <span className="cf-stage__dot" aria-hidden="true" />
           <span>{props.modeLabel}</span>
+          {props.missionPill && <em className="cf-stage__mpill">{props.missionPill}</em>}
         </div>
         <div className="cf-stage__top-right">
           <span className={`cf-stage__verdict-pill is-${props.verdictState}`}>{props.verdictBadge}</span>
@@ -542,7 +587,7 @@ export default function CounterfactualStage3D(props: CounterfactualStage3DProps)
           <Canvas
             frameloop={still ? 'demand' : 'always'}
             dpr={[1, 1.5]}
-            camera={{ position: [0, 3.35, 5.25], fov: 37, near: 0.1, far: 60 }}
+            camera={{ position: [0, 3.85, 6.25], fov: 35, near: 0.1, far: 65 }}
             gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
           >
             <SceneContent {...props} still={still} />
@@ -556,18 +601,20 @@ export default function CounterfactualStage3D(props: CounterfactualStage3DProps)
             <>
               <strong>{hovered.label}</strong>
               <span>
-                {hovered.dates} · {hovered.rate !== null ? `VIIRS ${hovered.rate.toFixed(4)}` : 'No NASA file'} ·{' '}
-                {hovered.status === 'genuinely_unavailable'
-                  ? 'Locked archive gap'
-                  : hovered.status === 'intentionally_hidden'
-                    ? 'Ejected from orbit (click to restore)'
-                    : hovered.status === 'partially_recorded'
-                      ? 'Partial archive (click to hide recorded days)'
-                      : 'Active in orbit (click to eject)'}
+                {hovered.dates} · {hovered.rate !== null ? `VIIRS ${hovered.rate.toFixed(4)}` : 'No NASA file'}
+                {hovered.impactPreview ? ` · ${hovered.impactPreview}` : ` · ${
+                  hovered.status === 'genuinely_unavailable'
+                    ? 'Locked archive gap'
+                    : hovered.status === 'intentionally_hidden'
+                      ? 'Ejected from orbit (click to restore)'
+                      : hovered.status === 'partially_recorded'
+                        ? 'Partial archive (click to hide recorded days)'
+                        : 'Active in orbit (click to eject)'
+                }`}
               </span>
             </>
           ) : (
-            <span>Click any 3D orbital shard to eject or restore it — drag to tilt the astrolabe.</span>
+            <span>Click any 3D orbital shard to knock it out of orbit · drag to tilt the astrolabe.</span>
           )}
         </div>
         <ul className="cf-stage__legend" aria-label="Orbital shard states">

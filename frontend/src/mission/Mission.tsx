@@ -388,6 +388,7 @@ export default function Mission() {
 
   // Results tab state
   const [resultsScope, setResultsScope] = useState<'eligible72' | 'all96'>('eligible72')
+  const [resultsLens, setResultsLens] = useState<'mae' | 'stress' | 'decisions'>('mae')
   const [showExtraTables, setShowExtraTables] = useState(false)
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null)
 
@@ -705,10 +706,16 @@ export default function Mission() {
     <Hud
       className="mission"
       objective={{
-        title: 'Fire Cases',
+        title: tab === 'results' && effectiveMode === 'expert' ? 'Benchmark & Orbital Arena' : 'Fire Cases',
         hint: effectiveMode === 'guided'
           ? 'Step through one real NASA fire month with Professor Orez.'
-          : 'Audit one month in 4 steps. Overall scores are in the tabs above.',
+          : tab === 'results'
+            ? '72 paired-eligible open months (2022–2025) · 38 directional calls · 0 false directions.'
+            : tab === 'failures'
+              ? 'Where harmonization breaks — and the coverage cost of holding back.'
+              : tab === 'reproduce'
+                ? 'Deterministic verification commands, hashes, and sealed holdout audit.'
+                : 'Audit one month in 4 steps. Overall scores are in the tabs above.',
       }}
       top={
         <div className="orez-topbar">
@@ -770,7 +777,7 @@ export default function Mission() {
         replayNonce={tourNonce}
       />
       <div className="ms__scroll">
-        <div className={`ms__container ${tab === 'case' ? 'ms__container--wide' : ''}`}>
+        <div className={`ms__container ${tab === 'case' || tab === 'results' ? 'ms__container--wide' : ''}`}>
           {loading && <section className="ms__card"><p className="ms__sub">Loading real satellite fire cases…</p></section>}
           {!loading && !bench && <section className="ms__card"><p className="ms__sub">Benchmark bundle not found.</p></section>}
           {showFilmBanner && (
@@ -1498,257 +1505,314 @@ export default function Mission() {
 
           {/* ===================== TAB 2: RESULTS ===================== */}
           {bench && tab === 'results' && scoreBlock && (
-            <div className="ms__stack">
-              {/* TAKEAWAY SUMMARY STRIP */}
+            <div className="res-deck">
+              {/* BORDERLESS EDITORIAL HEADLINE STRIP */}
               {primaryAiSummary && primaryConf && (
-                <section className="ms__summarystrip" aria-label="Headline benchmark summary">
-                  <div className="ms__stat">
-                    <span className="ms__statlabel">Trend calls issued</span>
-                    <strong>{primaryAiSummary.n_answered_directional} issued · {primaryAiSummary.wrong_direction_count} wrong</strong>
-                    <p>{primaryAiSummary.abstention_count} of {primaryAiSummary.n_total_cases} months withheld. All three numbers belong together.</p>
+                <section className="res-hero-stats" aria-label="Headline benchmark summary">
+                  <div className="res-hero-stat">
+                    <span className="res-hero-stat__label">Trend calls issued</span>
+                    <strong className="res-hero-stat__val">{primaryAiSummary.n_answered_directional}<em> / {primaryAiSummary.wrong_direction_count} wrong</em></strong>
+                    <p>{primaryAiSummary.abstention_count} of {primaryAiSummary.n_total_cases} open months withheld. All three numbers belong together.</p>
                   </div>
-                  <div className="ms__stat">
-                    <span className="ms__statlabel">What staying silent costs</span>
-                    <strong>{primaryConf.abstentions_on_decisive_ref} Aqua changes withheld</strong>
-                    <p>The other {primaryConf.abstentions_on_within_margin_ref} withheld months really were flat (within ±0.01).</p>
+                  <div className="res-hero-stat">
+                    <span className="res-hero-stat__label">Cost of staying silent</span>
+                    <strong className="res-hero-stat__val">{primaryConf.abstentions_on_decisive_ref}<em> withheld</em></strong>
+                    <p>Decisive Aqua shifts held back; the other {primaryConf.abstentions_on_within_margin_ref} withheld months were genuinely flat (within ±0.01).</p>
                   </div>
-                  <div className="ms__stat">
-                    <span className="ms__statlabel">What we don&apos;t claim</span>
-                    <strong>Not always the best number</strong>
+                  <div className="res-hero-stat">
+                    <span className="res-hero-stat__label">Honest boundary</span>
+                    <strong className="res-hero-stat__val res-hero-stat__val--text">Not always the lowest MAE</strong>
                     <p>
-                      Raw VIIRS has the lowest error in {FACTS.cities.lowestMaeWinners.raw} of {FACTS.cities.calibrated} city boxes, and a seasonal baseline is competitive.{' '}
+                      Raw VIIRS wins {FACTS.cities.lowestMaeWinners.raw}/{FACTS.cities.calibrated} calibrated city boxes; seasonal ratios are competitive.{' '}
                       <Link to="/methods#simpler">Where simpler methods win →</Link>
                     </p>
                   </div>
                 </section>
               )}
 
-              <section className="ms__card">
-                <h2 className="ms__title">1. Continuous numeric accuracy across 72 paired-eligible months</h2>
-                <p className="ms__sub">
-                  Mean absolute error (MAE) across all region-months, including withheld ones. Lower is better: single-factor Stage A delivers most of the gain over raw VIIRS, while Residual AI adds a consistent secondary improvement overall (and avoids the per-month seasonal blow-up in British Columbia).
-                </p>
-                <div className="ms__tablewrap" tabIndex={0} role="region" aria-label="Table (scrolls sideways on small screens)">
-                  <table className="ms__table">
-                    <thead>
-                      <tr>
-                        <th>Open-data scope (2022–2025)</th>
-                        <th>Raw handover</th>
-                        <th>Single-factor a_H</th>
-                        <th>Seasonal competitor (LMA-style)</th>
-                        <th>Residual AI</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr className="is-hi">
-                        <td><strong>72 months paired-eligible (Primary pooled)</strong></td>
-                        <td>{fmtRate(bench.scores_eligible_paired_2022_2025?.all_predictions_mae_table?.baseline_a_raw_handover?.mae, 5)}</td>
-                        <td>{fmtRate(bench.scores_eligible_paired_2022_2025?.all_predictions_mae_table?.baseline_b_point_a_h?.mae, 5)}</td>
-                        <td>{fmtRate(bench.scores_eligible_paired_2022_2025?.all_predictions_mae_table?.baseline_seasonal_ratio?.mae, 5)}</td>
-                        <td><strong>{fmtRate(bench.scores_eligible_paired_2022_2025?.all_predictions_mae_table?.baseline_e_residual_ai?.mae, 5)}</strong></td>
-                      </tr>
-                      {bench.regional_competitor_comparison && (
-                        <>
-                          <tr>
-                            <td>California only ({bench.regional_competitor_comparison.n_ca} eligible months)</td>
-                            <td>{fmtRate(bench.regional_competitor_comparison.by_method.raw_handover['GAUL-3218'], 5)}</td>
-                            <td>{fmtRate(bench.regional_competitor_comparison.by_method.stage_a_point['GAUL-3218'], 5)}</td>
-                            <td><strong>{fmtRate(bench.regional_competitor_comparison.by_method.seasonal_ratio['GAUL-3218'], 5)}</strong></td>
-                            <td>{fmtRate(bench.regional_competitor_comparison.by_method.residual_ai['GAUL-3218'], 5)}</td>
-                          </tr>
-                          <tr>
-                            <td>British Columbia only ({bench.regional_competitor_comparison.n_bc} eligible months)</td>
-                            <td>{fmtRate(bench.regional_competitor_comparison.by_method.raw_handover['GAUL-826'], 5)}</td>
-                            <td>{fmtRate(bench.regional_competitor_comparison.by_method.stage_a_point['GAUL-826'], 5)}</td>
-                            <td className="is-bad">{fmtRate(bench.regional_competitor_comparison.by_method.seasonal_ratio['GAUL-826'], 5)}</td>
-                            <td><strong>{fmtRate(bench.regional_competitor_comparison.by_method.residual_ai['GAUL-826'], 5)}</strong></td>
-                          </tr>
-                        </>
-                      )}
-                      <tr>
-                        <td>All 96 months including 24 partial months (Sensitivity)</td>
-                        <td>{fmtRate(bench.scores_open_applicability_2022_2025.all_predictions_mae_table?.baseline_a_raw_handover?.mae, 5)}</td>
-                        <td>{fmtRate(bench.scores_open_applicability_2022_2025.all_predictions_mae_table?.baseline_b_point_a_h?.mae, 5)}</td>
-                        <td>{fmtRate(bench.scores_open_applicability_2022_2025.all_predictions_mae_table?.baseline_seasonal_ratio?.mae, 5)}</td>
-                        <td><strong>{fmtRate(bench.scores_open_applicability_2022_2025.all_predictions_mae_table?.baseline_e_residual_ai?.mae, 5)}</strong></td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                {bench.regional_competitor_comparison && (
-                  <p className="ms__note">{bench.regional_competitor_comparison.honest_finding}</p>
-                )}
-              </section>
+              {/* FLOATING ARCHITECTURAL CHAPTER INDEX */}
+              <nav className="res-chapternav" aria-label="Results chapters">
+                <a href="#counterfactual-sim"><span>01</span> Orbital Arena</a>
+                <a href="#res-scores"><span>02</span> Scores &amp; Stress</a>
+                <a href="#res-ground"><span>03</span> Ground Records</a>
+                <a href="#res-risk"><span>04</span> Risk &amp; Archive</a>
+              </nav>
 
-              {bench.matched_date_experiment && (
-                <section className="ms__card">
-                  <h2 className="ms__title">2. Missing-day stress test: why calibration alone is not enough</h2>
-                  <p className="ms__sub">
-                    In California July 2024 (20/31 VIIRS days), matching dates on Aqua accounts for <strong>{bench.matched_date_experiment.featured_diagnostic.view_2_matched_dates_fixed_aqua.share_of_total_gap_percent}%</strong> of the apparent drop before any sensor switch. Applying frozen missing-day masks across all 72 complete months shows how often unguarded methods flip direction.
-                  </p>
-                  <div className="ms__tablewrap" tabIndex={0} role="region" aria-label="Table (scrolls sideways on small screens)">
-                    <table className="ms__table">
-                      <thead>
-                        <tr>
-                          <th>Frozen missing-day mask (n = 72)</th>
-                          <th>Aqua flips (dates alone)</th>
-                          <th>Stage A flips</th>
-                          <th>Stage A MAE (complete → masked)</th>
-                          <th>Unguarded AI flips</th>
-                          <th>THE THIRD EYE false verdicts</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {Object.entries(bench.matched_date_experiment.stress_test.by_pattern).map(([pid, row]) => (
-                          <tr key={pid}>
-                            <td><strong>{row.label}</strong></td>
-                            <td className="is-bad">{row.aqua_same_sensor_direction_changed_by_dates_alone} / {row.n_complete_months_tested}</td>
-                            <td className="is-bad">{row.stage_a_direction_changed} / {row.n_complete_months_tested}</td>
-                            <td>{fmtRate(row.stage_a_mae_complete, 5)} → <strong className="is-bad">{fmtRate(row.stage_a_mae_under_mask, 5)}</strong></td>
-                            <td className="is-bad">{row.ai_unguarded_direction_changed} / {row.n_complete_months_tested}</td>
-                            <td className="is-good"><strong>{row.third_eye_false_verdicts_issued}</strong> (all {row.third_eye_coverage_gate_withheld} withheld)</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
-              )}
+              {/* CHAPTER 01: HERO 3D COUNTERFACTUAL ORBITAL ARENA */}
+              <Suspense fallback={<section id="counterfactual-sim" className="res-chapter"><p className="ms__sub">Initializing 3D orbital arena…</p></section>}>
+                <CounterfactualSimulator activeCaseId={activeCase?.case_id} />
+              </Suspense>
 
-              <section className="ms__card">
-                <div className="ms__headrow">
+              {/* CHAPTER 02: CONSOLIDATED BENCHMARK LEDGER (1 FOCUSED TABLE AT A TIME) */}
+              <section id="res-scores" className="res-chapter" aria-labelledby="res-scores-title">
+                <div className="res-chapter__head">
                   <div>
-                    <h2 className="ms__title">3. Issued decisions: exact errors vs. abstentions</h2>
+                    <h2 id="res-scores-title" className="res-chapter__title">Benchmark accuracy, stress tests &amp; issued decisions</h2>
+                    <p className="res-chapter__lead">
+                      Switch lenses below to inspect continuous rate error (MAE), frozen missing-day flips, or exact confusion counts across the 2022–2025 open evaluation.
+                    </p>
                   </div>
-                  <div className="ms__toggle" role="group" aria-label="Select scope">
-                    <button type="button" className={`ms__tbtn ${resultsScope === 'eligible72' ? 'is-viirs' : ''}`} onClick={() => setResultsScope('eligible72')}>
-                      72 Paired-Eligible (Primary)
+                  <div className="res-seg" role="tablist" aria-label="Benchmark table lens">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={resultsLens === 'mae'}
+                      className={`res-seg__btn ${resultsLens === 'mae' ? 'is-active' : ''}`}
+                      onClick={() => setResultsLens('mae')}
+                    >
+                      Continuous MAE
                     </button>
-                    <button type="button" className={`ms__tbtn ${resultsScope === 'all96' ? 'is-modis' : ''}`} onClick={() => setResultsScope('all96')}>
-                      All 96 (Sensitivity)
-                    </button>
-                  </div>
-                </div>
-                <p className="ms__sub">
-                  How to read this table: reversals are opposite-sign errors, missed changes occur when a method says within margin while Aqua moved, and unsupported claims occur when a method calls a trend while Aqua stayed inside ±0.01.
-                </p>
-
-                <div className="ms__tablewrap" tabIndex={0} role="region" aria-label="Table (scrolls sideways on small screens)">
-                  <table className="ms__table">
-                    <thead>
-                      <tr>
-                        <th>Method</th>
-                        <th>Correct dir.</th>
-                        <th>Reversals</th>
-                        <th>Missed changes</th>
-                        <th>Unsupported claims</th>
-                        <th>Withheld (decisive / margin)</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {Object.entries(METHOD_NAMES).map(([k, label]) => {
-                        const m = scoreBlock.methods[k]
-                        const c = m?.confusion_breakdown
-                        if (!m || !c) return null
-                        return (
-                          <tr key={k} className={k === 'baseline_e_residual_ai' ? 'is-hi' : ''}>
-                            <td><strong>{label}</strong></td>
-                            <td>{c.correct_directional} / {m.n_decisive_reference_cases}</td>
-                            <td className={c.opposite_direction_reversals > 0 ? 'is-bad' : 'is-good'}>{c.opposite_direction_reversals}</td>
-                            <td className={c.missed_changes > 0 ? 'is-bad' : 'is-good'}>{c.missed_changes}</td>
-                            <td className={c.unsupported_directional_claims > 0 ? 'is-bad' : 'is-good'}>{c.unsupported_directional_claims}</td>
-                            <td>{c.abstentions_on_decisive_ref} / {c.abstentions_on_within_margin_ref}</td>
-                          </tr>
-                        )
-                      })}
-                      <tr>
-                        <td>Block-bootstrap baseline (C)</td>
-                        <td colSpan={5} className="ms__mutedcell">Unavailable at whole-region granularity (1 block/region-month &lt; minimum 2 blocks).</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-
-                <button type="button" className="chip chip--quiet" style={{ alignSelf: 'flex-start' }} onClick={() => setShowExtraTables((v) => !v)}>
-                  {showExtraTables ? 'Hide secondary technical tables' : 'Show coverage-matched & Evidence Repair tables'}
-                </button>
-
-                {showExtraTables && (
-                  <div className="ms__extra">
-                    {scoreBlock.coverage_matched.baseline_e_residual_ai && (
-                      <>
-                        <h3 className="ms__drawer-title">Coverage-matched check (actual answered denominator per method)</h3>
-                        <div className="ms__tablewrap" tabIndex={0} role="region" aria-label="Table (scrolls sideways on small screens)">
-                          <table className="ms__table">
-                            <thead>
-                              <tr>
-                                <th>Method on Residual AI&apos;s {scoreBlock.coverage_matched.baseline_e_residual_ai.anchor_decisive_case_count} answered cases</th>
-                                <th>Actual answered</th>
-                                <th>Reversals</th>
-                                <th>Missed</th>
-                                <th>Rate MAE</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {Object.entries(METHOD_NAMES).map(([k, label]) => {
-                                const row = scoreBlock.coverage_matched.baseline_e_residual_ai.methods_on_anchor_subset[k]
-                                if (!row) return null
-                                return (
-                                  <tr key={k} className={k === 'baseline_e_residual_ai' ? 'is-hi' : ''}>
-                                    <td>{label}</td>
-                                    <td>{row.answered_denominator} / {row.anchor_subset_size}</td>
-                                    <td>{row.opposite_direction_reversals}</td>
-                                    <td>{row.missed_changes}</td>
-                                    <td>{fmtRate(row.mae, 5)}</td>
-                                  </tr>
-                                )
-                              })}
-                            </tbody>
-                          </table>
-                        </div>
-                      </>
+                    {bench.matched_date_experiment && (
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={resultsLens === 'stress'}
+                        className={`res-seg__btn ${resultsLens === 'stress' ? 'is-active' : ''}`}
+                        onClick={() => setResultsLens('stress')}
+                      >
+                        Missing-Day Stress
+                      </button>
                     )}
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={resultsLens === 'decisions'}
+                      className={`res-seg__btn ${resultsLens === 'decisions' ? 'is-active' : ''}`}
+                      onClick={() => setResultsLens('decisions')}
+                    >
+                      Issued Decisions
+                    </button>
+                  </div>
+                </div>
 
-                    {erBlock && (
-                      <>
-                        <h3 className="ms__drawer-title" style={{ marginTop: 10 }}>Open Development Experiment · 1-Week Evidence Repair</h3>
-                        <p className="ms__note">
-                          Honest finding: with 2019 excluded from current 2016–2018 calibration (previously inspected development data) and automatic uncertainty shrinkage disabled, <strong>raw scenario spread</strong> earned the lowest MAE ({fmtRate(erBlock.strongest_mae_value, 6)}), ahead of AI Evidence Repair ({fmtRate(erBlock.summary_by_selector.ai_evidence_repair?.mean_abs_rate_error, 6)}). Algebraic non-equivalence vs highest-activity is verified ({(erBlock.algebraic_novelty_audit.top1_agreement_with_ai.highest_activity * 100).toFixed(0)}% top-1 agreement).
-                        </p>
-                        <div className="ms__tablewrap" tabIndex={0} role="region" aria-label="Table (scrolls sideways on small screens)">
-                          <table className="ms__table">
-                            <thead>
+                {resultsLens === 'mae' && (
+                  <div className="res-panel">
+                    <p className="ms__sub">
+                      Mean absolute error (MAE) across all region-months, including withheld ones. Single-factor Stage A delivers most of the gain over raw VIIRS, while Residual AI adds a consistent secondary reduction and avoids the per-month seasonal blow-up in British Columbia.
+                    </p>
+                    <div className="ms__tablewrap" tabIndex={0} role="region" aria-label="Continuous numeric accuracy table">
+                      <table className="ms__table">
+                        <thead>
+                          <tr>
+                            <th>Open-data scope (2022–2025)</th>
+                            <th>Raw VIIRS</th>
+                            <th>Single-factor a_H</th>
+                            <th>Seasonal ratio</th>
+                            <th>Residual AI</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr className="is-hi">
+                            <td><strong>72 paired-eligible (Primary pooled)</strong></td>
+                            <td>{fmtRate(bench.scores_eligible_paired_2022_2025?.all_predictions_mae_table?.baseline_a_raw_handover?.mae, 5)}</td>
+                            <td>{fmtRate(bench.scores_eligible_paired_2022_2025?.all_predictions_mae_table?.baseline_b_point_a_h?.mae, 5)}</td>
+                            <td>{fmtRate(bench.scores_eligible_paired_2022_2025?.all_predictions_mae_table?.baseline_seasonal_ratio?.mae, 5)}</td>
+                            <td><strong>{fmtRate(bench.scores_eligible_paired_2022_2025?.all_predictions_mae_table?.baseline_e_residual_ai?.mae, 5)}</strong></td>
+                          </tr>
+                          {bench.regional_competitor_comparison && (
+                            <>
                               <tr>
-                                <th>Selector (budget = 1 week, 72 eligible cases)</th>
-                                <th>Answered / 48</th>
-                                <th>Wrong</th>
-                                <th>Mean abs rate error</th>
+                                <td>California ({bench.regional_competitor_comparison.n_ca} eligible months)</td>
+                                <td>{fmtRate(bench.regional_competitor_comparison.by_method.raw_handover['GAUL-3218'], 5)}</td>
+                                <td>{fmtRate(bench.regional_competitor_comparison.by_method.stage_a_point['GAUL-3218'], 5)}</td>
+                                <td><strong>{fmtRate(bench.regional_competitor_comparison.by_method.seasonal_ratio['GAUL-3218'], 5)}</strong></td>
+                                <td>{fmtRate(bench.regional_competitor_comparison.by_method.residual_ai['GAUL-3218'], 5)}</td>
                               </tr>
-                            </thead>
-                            <tbody>
-                              {Object.entries(SELECTOR_NAMES).map(([k, label]) => {
-                                const s = erBlock.summary_by_selector[k]
-                                if (!s) return null
-                                return (
-                                  <tr key={k} className={k === erBlock.strongest_mae_selector ? 'is-hi' : ''}>
-                                    <td>{label}</td>
-                                    <td>{s.n_answered_on_decisive_ref ?? s.mean_answered_on_decisive_ref}</td>
-                                    <td>{s.wrong_direction_count ?? s.mean_wrong_direction_count}</td>
-                                    <td>{fmtRate(s.mean_abs_rate_error, 6)}</td>
+                              <tr>
+                                <td>British Columbia ({bench.regional_competitor_comparison.n_bc} eligible months)</td>
+                                <td>{fmtRate(bench.regional_competitor_comparison.by_method.raw_handover['GAUL-826'], 5)}</td>
+                                <td>{fmtRate(bench.regional_competitor_comparison.by_method.stage_a_point['GAUL-826'], 5)}</td>
+                                <td className="is-bad">{fmtRate(bench.regional_competitor_comparison.by_method.seasonal_ratio['GAUL-826'], 5)}</td>
+                                <td><strong>{fmtRate(bench.regional_competitor_comparison.by_method.residual_ai['GAUL-826'], 5)}</strong></td>
+                              </tr>
+                            </>
+                          )}
+                          <tr>
+                            <td>All 96 months incl. 24 partial (Sensitivity)</td>
+                            <td>{fmtRate(bench.scores_open_applicability_2022_2025.all_predictions_mae_table?.baseline_a_raw_handover?.mae, 5)}</td>
+                            <td>{fmtRate(bench.scores_open_applicability_2022_2025.all_predictions_mae_table?.baseline_b_point_a_h?.mae, 5)}</td>
+                            <td>{fmtRate(bench.scores_open_applicability_2022_2025.all_predictions_mae_table?.baseline_seasonal_ratio?.mae, 5)}</td>
+                            <td><strong>{fmtRate(bench.scores_open_applicability_2022_2025.all_predictions_mae_table?.baseline_e_residual_ai?.mae, 5)}</strong></td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    {bench.regional_competitor_comparison && (
+                      <p className="ms__note">{bench.regional_competitor_comparison.honest_finding}</p>
+                    )}
+                  </div>
+                )}
+
+                {resultsLens === 'stress' && bench.matched_date_experiment && (
+                  <div className="res-panel">
+                    <p className="ms__sub">
+                      In California July 2024 (20/31 VIIRS days), matching dates on Aqua accounts for <strong>{bench.matched_date_experiment.featured_diagnostic.view_2_matched_dates_fixed_aqua.share_of_total_gap_percent}%</strong> of the apparent drop before any sensor switch. Applying frozen missing-day masks across all 72 complete months shows how often unguarded methods flip direction.
+                    </p>
+                    <div className="ms__tablewrap" tabIndex={0} role="region" aria-label="Missing-day stress test table">
+                      <table className="ms__table">
+                        <thead>
+                          <tr>
+                            <th>Frozen mask (n = 72)</th>
+                            <th>Aqua flips</th>
+                            <th>Stage A flips</th>
+                            <th>Stage A MAE (full → masked)</th>
+                            <th>Unguarded AI</th>
+                            <th>Third Eye errors</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {Object.entries(bench.matched_date_experiment.stress_test.by_pattern).map(([pid, row]) => (
+                            <tr key={pid}>
+                              <td><strong>{row.label}</strong></td>
+                              <td className="is-bad">{row.aqua_same_sensor_direction_changed_by_dates_alone} / {row.n_complete_months_tested}</td>
+                              <td className="is-bad">{row.stage_a_direction_changed} / {row.n_complete_months_tested}</td>
+                              <td>{fmtRate(row.stage_a_mae_complete, 5)} → <strong className="is-bad">{fmtRate(row.stage_a_mae_under_mask, 5)}</strong></td>
+                              <td className="is-bad">{row.ai_unguarded_direction_changed} / {row.n_complete_months_tested}</td>
+                              <td className="is-good"><strong>{row.third_eye_false_verdicts_issued}</strong> ({row.third_eye_coverage_gate_withheld} withheld)</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                {resultsLens === 'decisions' && (
+                  <div className="res-panel">
+                    <div className="ms__headrow">
+                      <p className="ms__sub" style={{ margin: 0 }}>
+                        Reversals are opposite-sign errors; missed changes call flat when Aqua moved; unsupported claims call a trend while Aqua stayed inside ±0.01.
+                      </p>
+                      <div className="ms__toggle" role="group" aria-label="Select scope">
+                        <button type="button" className={`ms__tbtn ${resultsScope === 'eligible72' ? 'is-viirs' : ''}`} onClick={() => setResultsScope('eligible72')}>
+                          72 Paired-Eligible
+                        </button>
+                        <button type="button" className={`ms__tbtn ${resultsScope === 'all96' ? 'is-modis' : ''}`} onClick={() => setResultsScope('all96')}>
+                          All 96 (Sensitivity)
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="ms__tablewrap" tabIndex={0} role="region" aria-label="Issued decisions table">
+                      <table className="ms__table">
+                        <thead>
+                          <tr>
+                            <th>Method</th>
+                            <th>Correct dir.</th>
+                            <th>Reversals</th>
+                            <th>Missed</th>
+                            <th>Unsupported</th>
+                            <th>Withheld (decisive / margin)</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {Object.entries(METHOD_NAMES).map(([k, label]) => {
+                            const m = scoreBlock.methods[k]
+                            const c = m?.confusion_breakdown
+                            if (!m || !c) return null
+                            return (
+                              <tr key={k} className={k === 'baseline_e_residual_ai' ? 'is-hi' : ''}>
+                                <td><strong>{label}</strong></td>
+                                <td>{c.correct_directional} / {m.n_decisive_reference_cases}</td>
+                                <td className={c.opposite_direction_reversals > 0 ? 'is-bad' : 'is-good'}>{c.opposite_direction_reversals}</td>
+                                <td className={c.missed_changes > 0 ? 'is-bad' : 'is-good'}>{c.missed_changes}</td>
+                                <td className={c.unsupported_directional_claims > 0 ? 'is-bad' : 'is-good'}>{c.unsupported_directional_claims}</td>
+                                <td>{c.abstentions_on_decisive_ref} / {c.abstentions_on_within_margin_ref}</td>
+                              </tr>
+                            )
+                          })}
+                          <tr>
+                            <td>Block-bootstrap baseline (C)</td>
+                            <td colSpan={5} className="ms__mutedcell">Unavailable at whole-region granularity (1 block/region-month &lt; minimum 2 blocks).</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <button type="button" className="chip chip--quiet" style={{ alignSelf: 'flex-start' }} onClick={() => setShowExtraTables((v) => !v)}>
+                      {showExtraTables ? 'Hide coverage-matched & Evidence Repair tables' : 'Show coverage-matched & Evidence Repair tables'}
+                    </button>
+
+                    {showExtraTables && (
+                      <div className="ms__extra">
+                        {scoreBlock.coverage_matched.baseline_e_residual_ai && (
+                          <>
+                            <h3 className="ms__drawer-title">Coverage-matched check (actual answered denominator per method)</h3>
+                            <div className="ms__tablewrap" tabIndex={0} role="region" aria-label="Coverage-matched check table">
+                              <table className="ms__table">
+                                <thead>
+                                  <tr>
+                                    <th>Method on Residual AI&apos;s {scoreBlock.coverage_matched.baseline_e_residual_ai.anchor_decisive_case_count} answered cases</th>
+                                    <th>Actual answered</th>
+                                    <th>Reversals</th>
+                                    <th>Missed</th>
+                                    <th>Rate MAE</th>
                                   </tr>
-                                )
-                              })}
-                            </tbody>
-                          </table>
-                        </div>
-                      </>
+                                </thead>
+                                <tbody>
+                                  {Object.entries(METHOD_NAMES).map(([k, label]) => {
+                                    const row = scoreBlock.coverage_matched.baseline_e_residual_ai.methods_on_anchor_subset[k]
+                                    if (!row) return null
+                                    return (
+                                      <tr key={k} className={k === 'baseline_e_residual_ai' ? 'is-hi' : ''}>
+                                        <td>{label}</td>
+                                        <td>{row.answered_denominator} / {row.anchor_subset_size}</td>
+                                        <td>{row.opposite_direction_reversals}</td>
+                                        <td>{row.missed_changes}</td>
+                                        <td>{fmtRate(row.mae, 5)}</td>
+                                      </tr>
+                                    )
+                                  })}
+                                </tbody>
+                              </table>
+                            </div>
+                          </>
+                        )}
+
+                        {erBlock && (
+                          <>
+                            <h3 className="ms__drawer-title" style={{ marginTop: 10 }}>Open Development Experiment · 1-Week Evidence Repair</h3>
+                            <p className="ms__note">
+                              Honest finding: with 2019 excluded from current 2016–2018 calibration and automatic uncertainty shrinkage disabled, <strong>raw scenario spread</strong> earned the lowest MAE ({fmtRate(erBlock.strongest_mae_value, 6)}), ahead of AI Evidence Repair ({fmtRate(erBlock.summary_by_selector.ai_evidence_repair?.mean_abs_rate_error, 6)}). Algebraic non-equivalence vs highest-activity is verified ({(erBlock.algebraic_novelty_audit.top1_agreement_with_ai.highest_activity * 100).toFixed(0)}% top-1 agreement).
+                            </p>
+                            <div className="ms__tablewrap" tabIndex={0} role="region" aria-label="1-week evidence repair table">
+                              <table className="ms__table">
+                                <thead>
+                                  <tr>
+                                    <th>Selector (budget = 1 week, 72 eligible cases)</th>
+                                    <th>Answered / 48</th>
+                                    <th>Wrong</th>
+                                    <th>Mean abs rate error</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {Object.entries(SELECTOR_NAMES).map(([k, label]) => {
+                                    const s = erBlock.summary_by_selector[k]
+                                    if (!s) return null
+                                    return (
+                                      <tr key={k} className={k === erBlock.strongest_mae_selector ? 'is-hi' : ''}>
+                                        <td>{label}</td>
+                                        <td>{s.n_answered_on_decisive_ref ?? s.mean_answered_on_decisive_ref}</td>
+                                        <td>{s.wrong_direction_count ?? s.mean_wrong_direction_count}</td>
+                                        <td>{fmtRate(s.mean_abs_rate_error, 6)}</td>
+                                      </tr>
+                                    )
+                                  })}
+                                </tbody>
+                              </table>
+                            </div>
+                          </>
+                        )}
+                      </div>
                     )}
                   </div>
                 )}
               </section>
 
+              {/* CHAPTER 03: INDEPENDENT GROUND FIRE RECORDS */}
               <EnvironmentalComparison />
 
+              {/* CHAPTER 04: RISK–COVERAGE & 3-DAY ARCHIVE RETRIEVAL */}
               <RiskCoverageCard
                 rc={riskCov}
                 eq={eqRepair}
@@ -1757,10 +1821,6 @@ export default function Mission() {
                 revealedBlockIdx={revealedBlockIdx}
                 onRevealBlockIdx={setRevealedBlockIdx}
               />
-
-              <Suspense fallback={<section id="counterfactual-sim" className="ms__card"><p className="ms__sub">Loading counterfactual simulator…</p></section>}>
-                <CounterfactualSimulator activeCaseId={activeCase?.case_id} />
-              </Suspense>
             </div>
           )}
 
