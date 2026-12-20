@@ -23,6 +23,12 @@ Rates count fire detections per 1,000 usable land cell-days. Aqua serves as the 
 
 On the open 2022–2025 benchmark, 72 of 96 California and British Columbia region-months had complete paired coverage. The default model answered 38 of 48 decisive cases correctly and withheld the rest. In a separate threshold sweep, seasonal calibration and raw handover each reached 42 claims without an observed error, compared with 41 for Residual AI and 40 without the learned correction. Those thresholds were selected on the same data.
 
+## What changes the conclusion?
+
+In British Columbia in September 2025, the complete record supports an increase. Hide September 1–7 and the experimental estimate becomes inconclusive. Seven days is the smallest loss **among the tested whole blocks** that changes this result. The experiment cannot tell us what every possible selection of individual days would do. Publication requires complete coverage independently of the experimental estimate. [Inspect the block analysis](../COUNTERFACTUAL_SIMULATOR.md).
+
+On a separate retrospective comparison of 41 cities and two regions, raw city rates plus regional single-factor calibration achieved a month-weighted error of **0.017929**, ahead of the adaptive rule at **0.018328**. Keeping raw city rates and using the learned correction in the two regions gave **0.017908**. These are descriptive comparisons on previously examined observations. [See the city and regional breakdown](../REGIME_ADAPTIVE_HARMONIZATION.md).
+
 ## Limitations and abstentions
 
 - The two regions contribute repeated months. Omitting 2022 reverses the small rate advantage in the [open sensitivity analysis](../SCIENTIFIC_APPENDIX.md#statistical-interpretation). The 216 simulated outages reuse 72 months and are not independent tests. The completeness rule withheld every masked case.

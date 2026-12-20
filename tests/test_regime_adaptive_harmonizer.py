@@ -1,4 +1,4 @@
-"""Tests for zero-preserving and training-only regime-adaptive harmonization."""
+"""Tests for zero-preserving and retrospective regime-adaptive harmonization."""
 
 import copy
 import json
@@ -55,3 +55,23 @@ def test_regime_selection_is_invariant_to_evaluation_targets():
     assert after["all_43_primary"]["selected_for_ai_ids"] == baseline["all_43_primary"]["selected_for_ai_ids"]
     for g1, g2 in zip(baseline["geographies"], after["geographies"], strict=True):
         assert g1["selected_primary"] == g2["selected_primary"]
+
+
+def test_city_disagreements_and_simple_baselines():
+    from benchmark import regime_adaptive_harmonizer as rah
+
+    data = rah.frontend_summary()
+    audit = data["zero_detection_audit"]["zero_viirs_by_aqua"]
+    assert audit["aqua_positive"] == {
+        "months": 125, "original_mae": 0.038974, "zero_rule_mae": 0.04455, "worse": 89, "better": 0,
+    }
+    assert audit["aqua_zero"]["months"] == 759 and audit["aqua_zero"]["better"] == 521
+    mw = data["all_43"]["month_weighted_mae"]
+    assert mw["raw_cities_regional_residual_ai"] == 0.017908
+    assert mw["raw_cities_regional_a_h"] == 0.017929
+    assert mw["raw_cities_regional_a_h"] < mw["regime_adaptive"]
+    cities = data["cities_41"]["month_weighted_mae"]
+    assert sorted(cities, key=cities.get) == ["raw", "regime_adaptive", "a_h", "residual_ai_zp", "residual_ai"]
+    routed = [g for g in data["selected_for_ai"] if g["scope"] == "city"]
+    assert len(routed) == 4
+    assert all(g["mae"]["raw"] < g["mae"]["residual_ai_zp"] for g in routed)

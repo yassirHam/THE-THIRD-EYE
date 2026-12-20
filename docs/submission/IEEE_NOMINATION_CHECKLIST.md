@@ -2,14 +2,14 @@
 
 Check the [live IEEE award page](https://www.computer.org/volunteering/awards/ai-rising-stars) for the deadline, weights, video limit and endorsement rules before filing.
 
-**Working deadline**: March 15, 2027 (extended IEEE CS AI Rising Stars deadline; verify exact timezone cutoff on the live portal).
+**Deadline** — March 15, 2027. The [nomination portal](https://ieee.secure-platform.com/a/page/society_awards/computersocietyawards) lists 11:59 p.m. EDT. The [award page](https://www.computer.org/volunteering/awards/ai-rising-stars) lists 11:59 p.m. EST. Use the earlier EDT cutoff and confirm the portal clock before filing.
 **Working rubric weights**: **40% Originality · 30% Impact · 20% Technical Rigor · 10% Presentation**.
 **Eligibility**: Undergraduates or equivalent and graduates within 6 months; up to **4 student nominees** and **2 mentors**.
 
-> **Confirm nomination rules first.** Plan for a separate nominator and two endorsements, including one from outside the students’ institution. Verify the portal’s eligibility and independence requirements before filing.
+> **Before filing** arrange a separate nominator and at least two letters from recognized authorities. At least one endorser must be unaffiliated with the students’ current institution. A third letter is optional. The award page describes a video of approximately three to five minutes. Check the actual upload fields for file limits.
 
 ## Draft 25-Word Award Citation
-> "For developing interpretable AI that helps analysts assess historical fire trends across satellite changes and identify comparisons with insufficient observational evidence."
+> "For developing AI that helps analysts tell when missing observations or a change of satellites could distort reports of wildfire activity."
 
 Run `python docs/submission/check_submission_readiness.py` for IEEE document checks. The [historical NASA validator](check_nasa_readiness.py) checks the original 30-second format separately.
 

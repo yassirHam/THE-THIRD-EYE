@@ -375,18 +375,25 @@ export default function Methods() {
           <p className="doc__takeaway">
             Leaving out Kenitra changes the lowest average error from raw VIIRS to Residual AI. That sensitivity makes local checks important before applying a correction elsewhere.
           </p>
-          <h3>Diagnostic: why sparse city boxes lose &amp; training-only regime gating (43 geographies)</h3>
+          <h3>When VIIRS records zero detections</h3>
           <p>
-            Across the {regimeHarmonizer.cities_41.n_geographies} calibrated city boxes ({regimeHarmonizer.zero_detection_audit.city_eligible_box_months.toLocaleString()} eligible box-months),{' '}
-            <b>{regimeHarmonizer.zero_detection_audit.city_zero_viirs_box_months} ({regimeHarmonizer.zero_detection_audit.city_zero_viirs_share_pct}%)</b> had zero VIIRS fire detections, yet an unconstrained additive residual predicts small positive rates.
-            Enforcing zero-preservation on zero-detection months improves Residual AI in{' '}
-            <b>{regimeHarmonizer.zero_detection_audit.cities_improved_by_zero_gate} of {regimeHarmonizer.cities_41.n_geographies}</b> cities ({regimeHarmonizer.zero_detection_audit.cities_worse_by_zero_gate} worse), raising cities beating raw VIIRS from{' '}
-            {regimeHarmonizer.zero_detection_audit.cities_residual_ai_beats_raw_before} to {regimeHarmonizer.zero_detection_audit.cities_residual_ai_beats_raw_after_zero_gate}.
-            Gating Zero-Preserving Residual AI strictly by 2016–2018 LOYO fold stability (a_H ≥ 1.0 and relative fold spread ≤ {regimeHarmonizer.primary_spread_threshold.toFixed(2)}; zero 2022–2025 leakage) achieves the lowest month-weighted MAE across all{' '}
-            {regimeHarmonizer.all_43.n_geographies} geographies ({regimeHarmonizer.all_43.total_eligible_months.toLocaleString()} geography-months):{' '}
-            <b>{regimeHarmonizer.all_43.month_weighted_mae.regime_adaptive.toFixed(6)}</b> vs {regimeHarmonizer.all_43.month_weighted_mae.raw.toFixed(6)} raw,{' '}
-            {regimeHarmonizer.all_43.month_weighted_mae.a_h.toFixed(6)} a_H, and {regimeHarmonizer.all_43.month_weighted_mae.residual_ai.toFixed(6)} always-on Residual AI.
-            Published frozen models remain unchanged (<code>python benchmark/regime_adaptive_harmonizer.py</code>).
+            VIIRS recorded zero in {regimeHarmonizer.zero_detection_audit.city_zero_viirs_box_months} of {regimeHarmonizer.cities_41.total_eligible_months.toLocaleString('en-US')} eligible city box-months.
+            Aqua still recorded detections in <b>{regimeHarmonizer.zero_detection_audit.zero_viirs_by_aqua.aqua_positive.months}</b> of those months.
+            Forcing the estimate to zero reduced average error in {regimeHarmonizer.zero_detection_audit.cities_improved_by_zero_gate} of 41 boxes overall,
+            but increased error in {regimeHarmonizer.zero_detection_audit.zero_viirs_by_aqua.aqua_positive.worse} of those disagreements.
+          </p>
+          <h3>Does switching methods by location help?</h3>
+          <p>
+            After examining the open results, we tried a rule based on the 2016–2018 calibration factor and its variation across training folds.
+            It selected the zero-adjusted model for both regions and four cities. All four selected city boxes had higher error than raw VIIRS.
+            Across all 41 boxes, raw VIIRS had a mean absolute error of {regimeHarmonizer.cities_41.month_weighted_mae.raw.toFixed(6)} versus {regimeHarmonizer.cities_41.month_weighted_mae.regime_adaptive.toFixed(6)} for the rule.
+          </p>
+          <p className="doc__takeaway">
+            Across the same {regimeHarmonizer.all_43.total_eligible_months.toLocaleString('en-US')} eligible geography-months,
+            keeping raw city estimates and applying Residual AI only to California and British Columbia gave the lowest error among these comparisons
+            (<b>{regimeHarmonizer.all_43.month_weighted_mae.raw_cities_regional_residual_ai.toFixed(6)}</b>).
+            A single regional factor also beat the adaptive rule ({regimeHarmonizer.all_43.month_weighted_mae.raw_cities_regional_a_h.toFixed(6)} versus {regimeHarmonizer.all_43.month_weighted_mae.regime_adaptive.toFixed(6)}).
+            These retrospective results leave the published models unchanged.
           </p>
         </section>
 

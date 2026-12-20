@@ -14,14 +14,13 @@ Strictly distinguishes:
   - genuinely_unavailable: missing/partial in NASA archive (never fabricated or recoverable)
 
 Pre-retrieval acquisition selectors never inspect hidden block detections or support;
-the post-reveal oracle bound is explicitly isolated as `oracle_post_reveal_min_sigma`.
+the hindsight minimum-sigma comparator is explicitly isolated as `oracle_post_reveal_min_sigma`.
 Never modifies frozen models or touches sealed 2020–2021 holdout inputs.
 """
 
 from __future__ import annotations
 
 import itertools
-import math
 from statistics import mean
 from typing import Any, Mapping, Sequence
 
@@ -122,7 +121,7 @@ def evaluate_counterfactual_state(
                 "rate": round(r_ai, 6),
                 "effect": round(eff_ai, 6),
                 "learned_residual": round(learned_res, 6),
-                "sigma": round(sigma_hat, 6),
+                "sigma": sigma_hat,
                 "gate": round(gate, 6),
                 "margin_slack": round(abs(eff_ai) - gate, 6),
                 "label": _direction_label(eff_ai, gate, gated=True),
@@ -206,15 +205,8 @@ def analyze_three_day_replay(
             region_spec=region_spec,
             seasonal_factor=seasonal_factor,
         )
-        pre_reveal_sigmas.append((float(exp_state["methods"]["residual_ai"]["sigma"]), i))
+        pre_reveal_sigmas.append((round(exp_state["methods"]["residual_ai"]["sigma"], 6), i))
     order_pre_reveal_sigma = [i for _, i in sorted(pre_reveal_sigmas)]
-
-    # Explicitly separated post-reveal oracle bound (uses hidden block sigma for reference only)
-    base_sigma = float(subsets["000"]["methods"]["residual_ai"]["sigma"])
-    order_oracle_sigma = sorted(
-        range(3),
-        key=lambda i: (float(subsets["".join("1" if j == i else "0" for j in range(3))]["methods"]["residual_ai"]["sigma"]) - base_sigma, i),
-    )
 
     budgets = []
     for b in (0, 1, 2, 3):
@@ -235,6 +227,8 @@ def analyze_three_day_replay(
                 "label": st["methods"]["residual_ai"]["label"],
             }
 
+        # Compare full subsets at this budget, breaking exact ties by mask.
+        best = min(keys, key=lambda k: (subsets[k]["methods"]["residual_ai"]["sigma"], k))
         budgets.append({
             "budget_blocks": b,
             "budget_days": b * 3,
@@ -246,7 +240,7 @@ def analyze_three_day_replay(
             "highest_neighbor_activity": _pick(order_neighbor),
             "pre_reveal_expected_sigma": _pick(order_pre_reveal_sigma),
             "uncertainty_aware_spread": _pick(order_spread),
-            "oracle_post_reveal_min_sigma": _pick(order_oracle_sigma),
+            "oracle_post_reveal_min_sigma": _pick(subsets[best]["included_block_indices"]),
         })
 
     return {
@@ -307,7 +301,6 @@ def analyze_month_partition_counterfactuals(
     case: Mapping[str, Any],
     interior_weeks: Sequence[Mapping[str, Any]],
     region_spec: Mapping[str, Any],
-    p95_weekly_viirs_rate: float,
 ) -> dict[str, Any]:
     """Partition an exact calendar month into strictly interior NASA ISO weeks plus the
     exact in-month boundary remainder block, then solve exact k* (blocks) and d* (days).
@@ -437,6 +430,7 @@ def analyze_month_partition_counterfactuals(
 
     k_star_blocks: int | None = None
     d_star_days: int | None = None
+    d_star_block_ids: list[str] = []
     stability_1b: float | None = None
     stability_2b: float | None = None
     influential_block: dict[str, Any] | None = None
@@ -478,26 +472,13 @@ def analyze_month_partition_counterfactuals(
                         preserved += 1
                     else:
                         dropped_days = sum(blocks[i]["days_in_period"] for i in dropped)
-                        if d_star_days is None or dropped_days < d_star_days:
-                            d_star_days = dropped_days
+                        ids = sorted(blocks[i]["block_id"] for i in dropped)
+                        if d_star_days is None or (dropped_days, ids) < (d_star_days, d_star_block_ids):
+                            d_star_days, d_star_block_ids = dropped_days, ids
                 if k == 2:
                     stability_2b = round(100.0 * preserved / len(combos), 1)
                 if preserved < len(combos) and k_star_blocks is None:
                     k_star_blocks = k
-
-    min_days_bound: int | None = None
-    if published_is_directional:
-        ai_pred = case["predictions"]["residual_ai"]
-        eff = float(ai_pred["effect"])
-        sigma = float(ai_pred["sigma_hat"])
-        gate = tau + sigma
-        slack = max(0.0, abs(eff) - gate)
-        r_obs = float(case["predictions"]["raw_handover"]["target_rate"])
-        a_h = float(region_spec["a_h"])
-        r_extreme = 0.0 if eff > 0 else max(p95_weekly_viirs_rate, r_obs * 2.0)
-        per_day_rate_shift = a_h * abs(r_extreme - r_obs) / float(days_in_month)
-        if per_day_rate_shift > 1e-9:
-            min_days_bound = max(1, min(days_in_month, math.ceil(slack / per_day_rate_shift)))
 
     return {
         "case_id": case["case_id"],
@@ -528,7 +509,7 @@ def analyze_month_partition_counterfactuals(
         "d_star_days": d_star_days,
         "stability_1_block_drop_pct": stability_1b,
         "stability_2_block_drop_pct": stability_2b,
-        "analytical_min_days_bound": min_days_bound,
+        "d_star_block_ids": d_star_block_ids,
         "most_influential_block": influential_block,
         "blocks": blocks,
     }

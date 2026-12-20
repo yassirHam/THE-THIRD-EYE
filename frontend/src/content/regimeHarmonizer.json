@@ -1,7 +1,23 @@
 {
-  "scope": "Retrospective diagnostic across all 43 locally calibrated geographies (2022\u20132025). Selection uses strictly 2016\u20132018 training-fold stability; frozen published models are unchanged.",
+  "scope": "Retrospective diagnostic across all 43 locally calibrated geographies (2022\u20132025). The rule uses 2016\u20132018 fold summaries but was designed after examining open results. Production models remain unchanged.",
   "primary_spread_threshold": 0.1,
   "zero_detection_audit": {
+    "zero_viirs_by_aqua": {
+      "aqua_positive": {
+        "months": 125,
+        "original_mae": 0.038974,
+        "zero_rule_mae": 0.04455,
+        "worse": 89,
+        "better": 0
+      },
+      "aqua_zero": {
+        "months": 759,
+        "original_mae": 0.003395,
+        "zero_rule_mae": 0.0,
+        "worse": 0,
+        "better": 521
+      }
+    },
     "city_eligible_box_months": 1377,
     "city_zero_viirs_box_months": 884,
     "city_zero_viirs_share_pct": 64.2,
@@ -21,6 +37,8 @@
       "a_h": 0.020628,
       "residual_ai": 0.022372,
       "residual_ai_zp": 0.021064,
+      "raw_cities_regional_a_h": 0.017928,
+      "raw_cities_regional_residual_ai": 0.017908,
       "regime_adaptive": 0.018335
     },
     "month_weighted_mae": {
@@ -28,6 +46,8 @@
       "a_h": 0.020634,
       "residual_ai": 0.022363,
       "residual_ai_zp": 0.021065,
+      "raw_cities_regional_a_h": 0.017929,
+      "raw_cities_regional_residual_ai": 0.017908,
       "regime_adaptive": 0.018328
     }
   },

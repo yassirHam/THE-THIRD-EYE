@@ -55,8 +55,12 @@ export function cityEvidence(c: GlobalCityRecord): LocationEvidence | null {
   const spreadPct = aH > 0 ? (100 * (hi - lo)) / aH : 999
   const zeroViirs = paired.filter(m => (m.r_viirs ?? 0) === 0).length
   const zeroPct = Math.round((100 * zeroViirs) / counts.eligible)
-  const stable = aH >= 1.0 && spreadPct <= 10
-  const regimeNote = `2016–2018 LOYO fold spread ${spreadPct.toFixed(1)}% (a_H ${aH.toFixed(2)}) · ${zeroViirs}/${counts.eligible} (${zeroPct}%) zero-VIIRS months · Training-only regime check: ${stable ? 'stable for Zero-Preserving Residual AI' : 'keep Raw VIIRS (sparse / unstable factor)'}.`
+  const rawMae = validRate(stats.raw_mae) ? stats.raw_mae.toFixed(4) : null
+  const aiMae = validRate(stats.residual_ai_mae) ? stats.residual_ai_mae.toFixed(4) : null
+  const maeLine = rawMae && aiMae
+    ? `2022–2025 MAE: Raw ${rawMae} vs. Residual AI ${aiMae}`
+    : '2022–2025 MAE unavailable'
+  const regimeNote = `2016–2018 LOYO fold spread ${spreadPct.toFixed(1)}% (a_H ${aH.toFixed(2)}) · ${zeroViirs}/${counts.eligible} (${zeroPct}%) zero-VIIRS months · ${maeLine} (retrospective city switching did not beat Raw VIIRS).`
   return { ...base, kind: 'city', calibration: 'Calibrated locally', detail: `${check} ${detections}`, regimeNote }
 }
 

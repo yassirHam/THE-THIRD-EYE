@@ -1,4 +1,4 @@
-# IEEE CS AI Rising Stars — Verified Nomination Draft
+# IEEE CS AI Rising Stars — Nomination Draft
 
 **Project:** THE THIRD EYE (*Sensor-Switch-Aware Wildfire Trend Auditing, MODIS Aqua to VIIRS*)
 **Team:** Parallax Zero — **Student Authors:** Yassir Hamri, Fatima Achbout, Siham Alyassoul, Rim Mazgout · **Mentor:** Chaimae Ouhadi ([TEAM.md](../TEAM.md))
@@ -8,7 +8,7 @@
 ---
 
 ## Draft 25-Word Award Citation
-> "For developing interpretable AI that helps analysts assess historical fire trends across satellite changes and identify comparisons with insufficient observational evidence."
+> "For developing AI that helps analysts tell when missing observations or a change of satellites could distort reports of wildfire activity."
 
 ---
 
@@ -16,12 +16,12 @@
 
 Long-term wildfire monitoring records transition from NASA MODIS Aqua (`MYD14A1.061`, 1 km) to Suomi NPP VIIRS (`VNP14A1.002`, aggregated to 1 km, archive closed November 2, 2026). Comparing uncalibrated VIIRS detection rates directly against historical MODIS baselines can flip or fabricate apparent trends even when fire activity did not change.
 
-- **Clear-Sky Land Cell-Day Rate Unit ($R = 1000 \cdot \Sigma D / \Sigma O$)**: Eliminates cloud-induced zero inflation and enforces strict daily completeness before pairing; never zero-fills missing satellite days.
+- **Clear-Sky Land Cell-Day Rate Unit ($R = 1000 \cdot \Sigma D / \Sigma O$)**: Requires complete daily records before pairing and never fills missing days with zero. Clouds can still affect which locations are observed.
 - **California July 2024 Matched-Date Proof**: Aqua captured all 31/31 UTC days while VIIRS captured 20/31. Restricting Aqua strictly to the same 20 UTC dates lowers its rate from `0.3022` to `0.2093`, accounting for **59.3%** of the raw `-0.1566` handover gap before switching sensors (`O_common` ratio `1.4314` across `9,177,265` cell-days).
 - **Interpretable Residual AI + Out-of-Fold Abstention Gate**: A Ridge regression trained strictly on `2016–2018` leave-one-year-out overlap learns residual structure left beyond regional single-factor scaling ($a_H$), paired with an out-of-fold error margin gate ($|\Delta| > \tau + z\sigma$, $\tau = 0.01$, $z = 1$) that explicitly withholds directional claims when calibration uncertainty or missing files could flip the conclusion.
-- **Archive-Recovery Diagnostics**: Across 216 equal-budget 3-day block reveals on complete `2022–2025` months, model-assisted `uncertainty_aware_spread` selection achieved net `+8.0` decision gain and `-15.32%` MAE reduction while transparently reporting 144 neighbor-score ties (`docs/ARCHIVE_RECOVERY_TIE_DIAGNOSTICS.md`).
-- **Counterfactual Wildfire Evidence Simulator & Minimum-Evidence Tipping Point ($k^*$)**: Interactive simulator in `/mission?view=results#counterfactual-sim` (`science/methods/counterfactual_evidence.py`, `docs/COUNTERFACTUAL_SIMULATOR.md`) partitions all 96 open months into exact in-month interior ISO weeks plus boundary days (zero adjacent-month spill; exact 6-decimal parity at 0 hidden blocks on all 72 complete months) alongside $2^3$ real 3-day-block recovery subsets across 0/3/6/9-day budgets with leakage-free pre-retrieval selectors and 1-click `.md` / printable HTML Stability Certificates. Across the 38 AI-issued open claims, `10` collapse on 1 lost block ($k^* = 1$), `2` on 2 blocks, `5` on $\ge 3$ blocks, and `21` survive every non-empty in-month subset (mean 1-block drop stability `91.3%`; median analytical min-days bound `5` days).
-- **Zero-Preserving & Training-Only Regime-Adaptive Diagnostic (43 Geographies)**: Enforcing physical zero-detection preservation ($R_{\text{VIIRS}} = 0 \implies \hat{R} = 0$) across `884/1,377` fire-free city box-months improves Residual AI in `37/41` calibrated cities (`14` vs `8` beating raw). Gating Residual AI strictly by `2016–2018` LOYO fold stability ($a_H \ge 1.0$, relative spread $\le 0.10$; zero `2022–2025` leakage) achieves the lowest month-weighted MAE across all 43 calibrated geographies (`0.018328` vs `0.018674` raw and `0.022363` always-on Residual AI; `docs/REGIME_ADAPTIVE_HARMONIZATION.md`) while keeping frozen production models unchanged.
+- **Archive-Recovery Diagnostics**: Across 216 equal-budget 3-day block reveals on complete `2022–2025` months, model-assisted `uncertainty_aware_spread` selection achieved net `+8.0` decision gain and a `15.32%` reduction in MAE while transparently reporting 144 neighbor-score ties (`docs/ARCHIVE_RECOVERY_TIE_DIAGNOSTICS.md`).
+- **Evidence stability.** Among 38 issued open claims, `10` collapse on 1 lost block, `2` on 2 blocks and five on three or more. The remaining `21` survive every non-empty in-month subset of recorded blocks. Mean single-block stability was `91.3%`. For British Columbia in September 2025, removing week 36 (seven days) changed the claim. A separate retrieval demonstration covers just five outage replays from two California months, June and September 2025. It cannot establish general retrieval performance.
+- **Where adaptation fails.** VIIRS recorded zero in `884/1,377` eligible city box-months. Forcing the residual estimate to zero lowered overall error in `37/41` boxes. Yet Aqua recorded detections in 125 of those 884 months. Forcing zero worsened 89 of those estimates. Across 1,449 eligible geography-months, raw city estimates paired with regional Residual AI yielded lower mean absolute error than a retrospective switching rule (0.017908 versus `0.018328`). The rule worsened all four city boxes it selected. See [the comparison](../REGIME_ADAPTIVE_HARMONIZATION.md).
 - **Local Privacy-Preserving Analyst CSV Tool**: Browser-only verification (`Analyze CSV` in `/lab`) validates schema, units, footprints, and missing dates locally without uploading user files and exports self-contained printable HTML reports with SHA-256 input fingerprints.
 
 ---
@@ -31,7 +31,7 @@ Long-term wildfire monitoring records transition from NASA MODIS Aqua (`MYD14A1.
 - **Decision-Ready Public Workbench**: Live web platform with interactive Story Mode, guided & expert Fire Cases (`/mission`), Research Lab & Global Map (`/lab`), claim-verification bar with scope guards (rejecting unverified event counts, magnitudes, and off-baseline periods), and a counterbalanced Blind Pilot protocol (`/pilot`) with automated Google Sheet collection (`api/pilot-submit.js`).
 - **Regional Scope & Explicit Restraint**:
   - **72 eligible open months (2022–2025, CA & BC)**: Evaluated transparently alongside calibrated vs. raw-only indicators across **62 city boxes** (**41 locally calibrated**: 34 US + 7 Morocco; **21 raw-only**: 7 US + 14 Morocco). Never transfers regional calibration factors across geographies.
-  - **Honest Transfer Gate (Northern Australia Top End)**: Preregistered protocol (`benchmark/regional_transfer_protocol.json`) required 24 eligible months; only **22 of 48** qualified, so evaluation scores remain withheld.
+  - **Honest Transfer Gate (Northern Australia Top End)**: The local protocol (`benchmark/regional_transfer_protocol.json`) required 24 eligible months. Only **22 of 48** qualified, so evaluation scores remain withheld.
 - **Exploratory Environmental Context**: Compared monthly detection-rate changes against independent wildfire counts **and** burned areas across both regions: California (**CAL FIRE SRA Redbooks**, `603,692` acres across 2022–2025, 45 contrasts: both raw and Residual AI matched SRA count ordering in `35/45` vs. `36/45` Aqua, and SRA burned-acres ordering in `32/45` vs. `31/45` Aqua; peak May–Oct `13/18`; Spearman `ρ = 0.4346` burned acres / `0.4704` counts) and British Columbia (**BC Wildfire Service WFS**, `7,173` dated fires totaling `4,997,721.79 ha` with `0` null sizes; 41 ignition-count contrasts: `26/41` raw vs. `25/41` Residual AI; burned-hectares peak May–Oct: `12/16` across all VIIRS series, with Residual AI achieving the highest Spearman rank correlation across 35 eligible months against both burned hectares `ρ = 0.4339` and ignition counts `ρ = 0.5076`), disclosing metric, ignition-month attribution, and spatial differences transparently.
 
 ---
@@ -43,15 +43,15 @@ Long-term wildfire monitoring records transition from NASA MODIS Aqua (`MYD14A1.
   - **Sealed 2020–2021 One-Shot Holdout (`N = 46` eligible months)**: Residual AI reduced continuous all-46 rate MAE by **10.3%** vs. single-factor calibration (`0.01910` vs. `0.02128`), issuing `25/31` correct directional claims (`26/31` ablation) with **0 reversals** and **0 unsupported claims**.
   - **Open Benchmark (`N = 72` eligible months)**: Residual AI issued `38/48` decisive directional claims with **0 errors** and **0 unsupported claims** (`MAE 0.00909` vs. `0.00952` $a_H$ and `0.02450` raw handover).
 - **Transparent Failure & Sensitivity Reporting**:
-  - Explicitly documents where simpler methods win (California seasonal baseline MAE `0.00672` vs. `0.00686`; raw VIIRS lowest MAE on sparse city boxes in `24/41` locations; pooled open rate advantage reverses when omitting `2022`).
-  - Documented temporal-leakage audit (`docs/TEMPORAL_LEAKAGE_AUDIT.md`), nested LOYO penalty audit (`docs/NESTED_UNCERTAINTY.md`), monthly reliability calibration curves (`54` 2023–2025 months, falling short of nominal 80% coverage, `docs/MONTHLY_UNCERTAINTY.md`), conservative yearly correction check (`docs/UNCERTAINTY_CORRECTION.md`), and drafted a preregistered untouched evaluation protocol + scoring rehearsal (`docs/UNSEEN_EVALUATION_PROTOCOL.md`, `docs/INDEPENDENT_SCORING.md`).
+  - Explicitly documents where simpler methods win (California seasonal baseline MAE `0.00672` vs. `0.00686`; raw VIIRS had lower city-only pooled MAE than the adaptive rule (`0.018369` versus `0.018811`); pooled open rate advantage reverses when omitting `2022`).
+  - Documented temporal-leakage audit (`docs/TEMPORAL_LEAKAGE_AUDIT.md`), nested LOYO penalty audit (`docs/NESTED_UNCERTAINTY.md`), monthly reliability calibration curves (`54` 2023–2025 months, falling short of nominal 80% coverage, `docs/MONTHLY_UNCERTAINTY.md`), conservative yearly correction check (`docs/UNCERTAINTY_CORRECTION.md`), and prepared a draft protocol for future registration and a synthetic scoring rehearsal (`docs/UNSEEN_EVALUATION_PROTOCOL.md`, `docs/INDEPENDENT_SCORING.md`).
 
 ---
 
 ## 4. Expository Excellence & Reproducibility (10%)
 
-- **Zero-Credential Open Reproduction**: External reviewers reproduce the 72-month benchmark (`python benchmark/run_benchmark.py --check`), risk–coverage frontier (`python benchmark/run_risk_coverage.py --check`), and California July 2024 `59.3%` diagnostic in under 10 minutes following [REPRODUCTION_AUDIT_GUIDE.md](REPRODUCTION_AUDIT_GUIDE.md).
-- **Automated Verification Suite**: Every claim checked against frozen artifacts (`1,576` Python tests, `37` frontend contract tests, CI pipeline `CI/check_all.py`, automated Playwright regression across desktop & 3 mobile viewports + WCAG 2.2 A/AA `axe` accessibility checks).
+- **Zero-Credential Open Reproduction**: External reviewers reproduce the 72-month benchmark (`python benchmark/run_benchmark.py --check`), risk–coverage frontier (`python benchmark/run_risk_coverage.py --check`), and California July 2024 `59.3%` diagnostic following [REPRODUCTION_AUDIT_GUIDE.md](REPRODUCTION_AUDIT_GUIDE.md).
+- **Automated verification:** `1,590` Python tests (`pytest`), `37` frontend contract tests, `12` Blind Pilot submission and Apps Script collector tests, deterministic CI checks (`CI/check_all.py`), and Playwright browser verification covering desktop, 3 mobile viewports (`320px`/`390px`/`412px`), and WCAG 2.2 A/AA (`axe`, `0` serious or critical violations across 9 routes).
 - **Open Licensing & Attribution**: Software under [MIT License](../../LICENSE); derived benchmarks under [CC BY 4.0](../../LICENSE-DATA); citation metadata in [CITATION.cff](../../CITATION.cff) and Zenodo release metadata in [.zenodo.json](../../.zenodo.json).
 
 ---

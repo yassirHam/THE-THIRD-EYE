@@ -110,3 +110,51 @@ def test_pre_retrieval_selectors_have_zero_hidden_block_leakage():
         for b_base, b_after in zip(base["multi_budget_optimizer"], after["multi_budget_optimizer"], strict=True):
             for sel in pre_retrieval_keys:
                 assert b_base[sel]["mask_key"] == b_after[sel]["mask_key"], (rep["replay_id"], b_base["budget_days"], sel)
+
+
+def test_minimum_days_and_blocks_via_independent_bitmask_search():
+    from eval.baselines import predict_residual_ai_rate
+
+    data = json.loads(cs.FRONTEND_OUT.read_text(encoding="utf8"))
+    models = json.loads(cs.MODEL_PATH.read_text(encoding="utf8"))["by_region"]
+    tested = 0
+    for case in data["months"]:
+        if not case["paired_comparison_eligible"] or case["published_ai_label"] not in ("increase", "decrease"):
+            assert case["d_star_block_ids"] == []
+            continue
+        tested += 1
+        blocks = case["blocks"]
+        changing = []
+        for mask in range(1, (1 << len(blocks)) - 1):
+            retained = [b for i, b in enumerate(blocks) if mask & (1 << i)]
+            lost = [b for i, b in enumerate(blocks) if not mask & (1 << i)]
+            d = sum(b["viirs_d"] for b in retained)
+            o = sum(b["viirs_o"] for b in retained)
+            days = sum(b["days_with_file"] for b in retained)
+            rid = case["region_id"]
+            rate, _, sigma = predict_residual_ai_rate(
+                1000 * d / o, o / (days * FOOTPRINT_CELLS[rid]),
+                (case["month"] - 0.5) / 12, models[rid],
+            )
+            effect = rate - case["aqua_baseline_rate"]
+            signed = effect if case["published_ai_label"] == "increase" else -effect
+            if signed <= case["practical_margin_tau"] + sigma:
+                changing.append((sum(b["days_in_period"] for b in lost),
+                                 sorted(b["block_id"] for b in lost)))
+        assert min((len(ids) for _, ids in changing), default=None) == case["k_star_blocks"]
+        assert min(changing, default=(None, [])) == (case["d_star_days"], case["d_star_block_ids"])
+    assert tested == 38
+    bc = next(m for m in data["months"] if m["case_id"] == "GAUL-826:2025-09")
+    assert (bc["d_star_days"], bc["d_star_block_ids"]) == (7, ["2025-W36"])
+    assert data["issued_stability_summary"]["median_d_star_days_when_collapsible"] == 7
+
+
+def test_hindsight_minimum_sigma_for_every_budget():
+    data = json.loads(cs.FRONTEND_OUT.read_text(encoding="utf8"))
+    for replay in data["three_day_replays"]:
+        for budget in replay["multi_budget_optimizer"]:
+            subset = min((st["methods"]["residual_ai"]["sigma"], key)
+                         for key, st in replay["subsets"].items()
+                         if key.count("1") == budget["budget_blocks"])
+            actual = budget["oracle_post_reveal_min_sigma"]
+            assert (actual["sigma"], actual["mask_key"]) == subset

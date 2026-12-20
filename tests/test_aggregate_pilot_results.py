@@ -10,7 +10,7 @@ import pytest
 from benchmark.aggregate_pilot_results import aggregate_pilot_csvs
 
 HEADER = [
-    "consent_given", "set_id",
+    "consent_given", "set_id", "trial_index", "benchmark_sha256", "protocol_shuffle_seed", "session_shuffle_seed", "assignment_method",
     "participant_id", "role", "years_exp", "order_group", "case_id", "slot_type",
     "condition", "paired_comparison_eligible", "chosen_direction", "approved_publish",
     "confidence_1_5", "seconds_elapsed", "aqua_reference_direction",
@@ -35,6 +35,11 @@ def _make_participant_rows(pid: str = "P01", *, flip_first: bool = False) -> lis
             ch, pub, unsup = "insufficient_evidence", "false", "false"
         rows.append({
             "participant_id": pid,
+            "trial_index": str(i + 1),
+            "benchmark_sha256": "9393004e3e4b3dc478d1fce2b42891b70311f6c9913a2a01a88801a442d95a27",
+            "protocol_shuffle_seed": "20261203",
+            "session_shuffle_seed": "42",
+            "assignment_method": "random",
             "consent_given": "true",
             "set_id": "set_1" if i < 4 else "set_2",
             "prior_exposure": "no",
@@ -178,3 +183,61 @@ def test_paired_analysis_preserves_tool_order(tmp_path):
     }
     assert both["paired_action_accuracy_by_order"]["group_a"]["mean_difference_pp"] == 25
     assert both["paired_action_accuracy_by_order"]["group_b"]["mean_difference_pp"] == -25
+
+
+@pytest.mark.parametrize("field,value", [
+    ("trial_index", "2"), ("benchmark_sha256", "unknown"),
+    ("session_shuffle_seed", "43"), ("protocol_shuffle_seed", "0"),
+    ("assignment_method", "other"),
+])
+def test_rejects_mixed_or_invalid_session_metadata(tmp_path, field, value):
+    rows = _make_participant_rows()
+    rows[0][field] = value
+    _write_csv(tmp_path / "pilot_results_bad.csv", rows)
+    with pytest.raises(ValueError):
+        aggregate_pilot_csvs(tmp_path)
+
+
+def _write_sheet(path, rows):
+    with path.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=HEADER + ["submission_id"])
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def test_identical_browser_and_sheet_duplicates_are_deduplicated(tmp_path):
+    browser = _make_participant_rows()
+    sheet = [dict(row, submission_id="session-one") for row in browser]
+    for row in sheet:
+        for field in ("approved_publish", "is_unsupported_claim", "is_supported_withheld"):
+            row[field] = row[field].upper()
+    _write_csv(tmp_path / "pilot_results_browser.csv", browser)
+    _write_sheet(tmp_path / "pilot_results_sheet.csv", sheet)
+    result = aggregate_pilot_csvs(tmp_path)
+    assert result["n_duplicate_rows_deduplicated"] == 8
+    assert result["n_participants"] == 1
+
+
+def test_duplicate_participant_with_different_submissions_is_rejected(tmp_path):
+    rows = _make_participant_rows()
+    _write_sheet(tmp_path / "pilot_results_a.csv", [dict(row, submission_id="first") for row in rows])
+    _write_sheet(tmp_path / "pilot_results_b.csv", [dict(row, submission_id="second") for row in rows])
+    with pytest.raises(ValueError, match="Multiple submission IDs"):
+        aggregate_pilot_csvs(tmp_path)
+
+
+def test_submission_cannot_belong_to_multiple_participants(tmp_path):
+    rows = _make_participant_rows("P01") + _make_participant_rows("P02")
+    _write_sheet(tmp_path / "pilot_results_sheet.csv", [dict(row, submission_id="shared") for row in rows])
+    with pytest.raises(ValueError, match="multiple participants"):
+        aggregate_pilot_csvs(tmp_path)
+
+
+def test_partially_missing_submission_ids_allow_one_known_id(tmp_path):
+    rows = [dict(row, submission_id="one" if i % 2 else "") for i, row in enumerate(_make_participant_rows())]
+    _write_sheet(tmp_path / "pilot_results_sheet.csv", rows)
+    assert aggregate_pilot_csvs(tmp_path)["n_participants"] == 1
+    rows[0]["submission_id"] = "two"
+    _write_sheet(tmp_path / "pilot_results_sheet.csv", rows)
+    with pytest.raises(ValueError, match="Multiple submission IDs"):
+        aggregate_pilot_csvs(tmp_path)

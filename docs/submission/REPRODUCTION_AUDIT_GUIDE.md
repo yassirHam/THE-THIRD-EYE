@@ -1,6 +1,6 @@
 # Independent Reproduction Audit Guide (THE THIRD EYE)
 
-Designed for an external reviewer outside the development team starting from a clean checkout. No NASA Earthdata credentials or raw downloads are required to reproduce the public benchmark, Risk–Coverage Frontier, California July 2024 `59.3%` matched-date proof, or inspect the published holdout summaries. The raw holdout is offline. The manifest records hashes of those offline inputs, so this audit cannot verify them or rerun the holdout.
+Start with a clean checkout of the release commit supplied by the team. The public files support recomputing the open scores and risk–coverage curves, checking the July 2024 arithmetic and inspecting the published holdout summaries. They do not support independent extraction of the daily satellite observations or verification of the offline holdout inputs.
 
 ---
 
@@ -9,11 +9,12 @@ Designed for an external reviewer outside the development team starting from a c
 git clone https://github.com/yassirHam/THE-THIRD-EYE.git
 cd THE-THIRD-EYE
 git checkout ieee/submission
-git rev-parse --short HEAD
+git rev-parse HEAD
 python --version  # use Python 3.11 in a fresh environment
 python -m pip install -r requirements.txt
 python -m pip check
 ```
+Compare the full commit ID with the one supplied for review. If the branch has moved, check out the supplied commit in this clean clone with `git switch --detach <commit-id>` and confirm the ID before recording results.
 
 ## Step 2 — Reproduce the 72-Month Public Open Benchmark (2 min)
 ```bash
@@ -41,6 +42,8 @@ Confirm:
 - `view_1_available_days.aqua_rate`: `0.3022`, `view_2_matched_dates_fixed_aqua.aqua_matched_rate`: `0.2093`
 - `view_2_matched_dates_fixed_aqua.share_of_total_gap_percent`: `59.3`
 
+Recalculate the signed share from the published rates with `100 * (0.209272 - 0.302183) / (0.145546 - 0.302183)`. Rounding to one decimal gives 59.3%. This checks the arithmetic for this choice of reference and dates. It cannot establish the causes of the missing days.
+
 ## Step 5 — Run Unit Tests and Inspect the Holdout Citation (3 min)
 ```bash
 python -m pytest tests/test_ieee_summary.py eval/test_eval_harness.py tests/test_risk_coverage_and_equal_budget.py tests/test_aggregate_pilot_results.py -v
@@ -49,7 +52,14 @@ Step 3 recomputes the improvement from published summary MAEs and compares all t
 - `eval/sealed_2020_2021/sealed_manifest.json` (`n_cases_scored: 46`, `cases_sha256: 775d4f32682ece33...`, `daily_parquet_sha256: e1847dedac7af3ef...`)
 - `eval/sealed_2020_2021/eval_summary_sealed_2020_2021_primary.json` (`baseline_e_residual_ai` all-46 MAE `0.01910` vs. `0.02128` for `a_H` and ablation = `-10.3%`; `25/31` vs `26/31` decisive correct, `0` unsupported for both)
 
-*(Optional — if local NASA daily parquet is present, run `python benchmark/run_equal_budget_repair.py --daily-parquet <PATH>` to recompute the 216-trial equal-budget 1-block reveal benchmark; precomputed results live in `benchmark/equal_budget_repair_results.json`.)*
+Optional checks of the simulator and geographic comparison use published inputs.
+
+```bash
+python -m pytest -q tests/test_counterfactual_stability.py tests/test_regime_adaptive_harmonizer.py
+python benchmark/repair_sensitivity.py
+```
+
+Check the September 2025 British Columbia case with Residual AI. Removing September 1–7 makes the experimental increase inconclusive. Restoring it recovers the increase. The minimum is seven days among the available whole blocks. It says nothing about smaller arbitrary sets of dates. The recovery command checks the selected public examples. The optional `--daily-parquet <PATH>` mode checks all 216 trials using the open daily archive without replacing any published results.
 
 ---
 

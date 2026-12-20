@@ -1,12 +1,21 @@
 // End-to-end check of automatic Blind Pilot collection, with no external services:
 // serves dist/, runs the real api/pilot-submit handler, and points it at a fake Google Sheet endpoint.
 // Usage: npm run build && node scripts/pilot-e2e.mjs
+// Add --export-csvs <existing-empty-dir> to save both synthetic CSVs for offline aggregation.
 import { createServer } from 'node:http'
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import handler from '../api/pilot-submit.js'
+
+const args = process.argv.slice(2)
+const exportDir = args[1]
+if (args.length && (args.length !== 2 || args[0] !== '--export-csvs' || !exportDir))
+  throw new Error('Use --export-csvs <existing-empty-dir>')
+if (exportDir && (await readdir(exportDir)).length)
+  throw new Error('Synthetic CSV export requires an empty directory')
+let browserCsv
 
 const dist = join(fileURLToPath(new URL('..', import.meta.url)), 'dist')
 const PORT = 4183
@@ -88,6 +97,13 @@ try {
   const packetText = await readFile(await packet.path(), 'utf8')
   if (!packetText.includes('Fire activity rose') || /Participant Background|6 yrs|P-[A-Z2-9]{6}/.test(packetText))
     throw new Error('review packet is incomplete or exposes participant metadata')
+  if (exportDir) {
+    const [csv] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: /^Download a copy/ }).click(),
+    ])
+    browserCsv = await readFile(await csv.path())
+  }
   console.log('ok   page shows "Submitted automatically"')
   // A refresh must not send the session again.
   await page.reload(); await page.waitForTimeout(2500)
@@ -104,5 +120,13 @@ else {
   const ok = s.rows.length === 8 && s.columns.length === s.rows[0].length && s.session.role && s.session.prior_exposure === 'no' && s.briefing.text
   console.log(ok ? `ok   sheet got 8 rows, ${s.columns.length} columns, participant ${s.session.participant_id}, briefing text included` : 'FAIL sheet payload incomplete')
   if (!ok) failed = true
+}
+if (exportDir && !failed) {
+  const { columns, rows } = received[0]
+  const quote = value => '"' + String(value).replaceAll('"', '""') + '"'
+  const sheetCsv = [columns, ...rows].map(row => row.map(quote).join(',')).join('\n') + '\n'
+  await writeFile(join(exportDir, 'pilot_results_browser.csv'), browserCsv, { flag: 'wx' })
+  await writeFile(join(exportDir, 'pilot_results_fake_sheet.csv'), sheetCsv, { flag: 'wx' })
+  console.log('ok   saved both synthetic CSVs')
 }
 process.exit(failed ? 1 : 0)

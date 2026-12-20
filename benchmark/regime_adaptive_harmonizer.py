@@ -1,17 +1,4 @@
-"""Zero-preserving and 2016-2018 fold-stability regime-adaptive harmonization diagnostic.
-
-Evaluates two strictly training-only (zero 2022-2025 leakage) experimental refinements
-across all 43 locally calibrated geographies (California, British Columbia, and 41 city
-boxes in the US and Morocco) while leaving all frozen production models untouched:
-
-1. Physical zero-detection preservation: on a complete month with zero VIIRS detections
-   (r_viirs == 0), set the adjusted estimate to 0.0 instead of allowing unconstrained
-   additive intercept/harmonic residuals to predict positive fire rates.
-2. Pre-test 2016-2018 LOYO fold-stability gate: apply Zero-Preserving Residual AI only
-   when the 2016-2018 leave-one-year-out single-factor ratio a_H is physically aligned
-   (a_H >= 1.0) and stable across training folds ((max(fold_a_h) - min(fold_a_h)) / a_H <= threshold);
-   otherwise retain Raw VIIRS.
-"""
+"""Retrospective comparison of city and regional estimates on the examined open data."""
 
 from __future__ import annotations
 
@@ -130,7 +117,7 @@ def _load_geographies(cities_bundle: dict, bench_bundle: dict, model_bundle: dic
 
 
 def _select_method(rec: dict, spread_threshold: float) -> str:
-    """Strictly 2016-2018 training-only selection rule (no evaluation data used)."""
+    """Apply the retrospective rule using 2016–2018 fold statistics."""
     if rec["a_h_full"] >= 1.0 and rec["fold_rel_spread"] <= spread_threshold:
         return "residual_ai_zp"
     return "raw"
@@ -139,6 +126,12 @@ def _select_method(rec: dict, spread_threshold: float) -> str:
 def _aggregate(records: list[dict], spread_threshold: float) -> dict:
     total_months = sum(r["eligible_months"] for r in records)
     methods = ("raw", "a_h", "residual_ai", "residual_ai_zp")
+    if any(r["scope"] == "region" for r in records):
+        records = [dict(r, mae=r["mae"].copy()) for r in records]
+        for r in records:
+            for method in ("a_h", "residual_ai"):
+                r["mae"]["raw_cities_regional_" + method] = r["mae"][method if r["scope"] == "region" else "raw"]
+        methods += ("raw_cities_regional_a_h", "raw_cities_regional_residual_ai")
     equal_geo = {m: round(mean(r["mae"][m] for r in records), 6) for m in methods}
     month_weighted = {
         m: round(sum(r["mae"][m] * r["eligible_months"] for r in records) / total_months, 6)
@@ -167,6 +160,20 @@ def analyze(cities_bundle: dict, bench_bundle: dict, model_bundle: dict) -> dict
     cities = [r for r in records if r["scope"] == "city"]
     morocco = [r for r in cities if r["country"] == "Morocco"]
 
+    zero = [m for c in cities_bundle["cities"] if c["status"] == "calibrated_local"
+            for m in c["monthly_2022_2025"] if m["elig"] and m["r_viirs"] == 0]
+    zero_groups = {}
+    for key, positive in (("aqua_positive", True), ("aqua_zero", False)):
+        rows = [m for m in zero if (m["r_aqua"] > 0) == positive]
+        before = [abs(m["r_ai"] - m["r_aqua"]) for m in rows]
+        after = [abs(m["r_aqua"]) for m in rows]
+        zero_groups[key] = {
+            "months": len(rows),
+            "original_mae": round(mean(before), 6) if rows else None,
+            "zero_rule_mae": round(mean(after), 6) if rows else None,
+            "worse": sum(b > a for a, b in zip(before, after)),
+            "better": sum(b < a for a, b in zip(before, after)),
+        }
     zp_improved_cities = sum(r["mae"]["residual_ai_zp"] < r["mae"]["residual_ai"] for r in cities)
     zp_worse_cities = sum(r["mae"]["residual_ai_zp"] > r["mae"]["residual_ai"] for r in cities)
     zp_equal_cities = sum(r["mae"]["residual_ai_zp"] == r["mae"]["residual_ai"] for r in cities)
@@ -179,13 +186,14 @@ def analyze(cities_bundle: dict, bench_bundle: dict, model_bundle: dict) -> dict
     primary = next(s for s in sensitivity if s["spread_threshold"] == PRIMARY_SPREAD_THRESHOLD)
 
     return {
-        "scope": "Retrospective diagnostic across all 43 locally calibrated geographies (2022–2025). Selection uses strictly 2016–2018 training-fold stability; frozen published models are unchanged.",
+        "scope": "Retrospective diagnostic across all 43 locally calibrated geographies (2022–2025). The rule uses 2016–2018 fold summaries but was designed after examining open results. Production models remain unchanged.",
         "rule": {
             "zero_detection_gate": "r_viirs == 0.0 on a complete month -> 0.0",
             "stability_gate": "a_h_full >= 1.0 and (max(loyo_fold_a_h) - min(loyo_fold_a_h)) / a_h_full <= spread_threshold -> residual_ai_zp else raw",
             "primary_spread_threshold": PRIMARY_SPREAD_THRESHOLD,
         },
         "zero_detection_audit": {
+            "zero_viirs_by_aqua": zero_groups,
             "city_eligible_box_months": sum(r["eligible_months"] for r in cities),
             "city_zero_viirs_box_months": sum(r["zero_viirs_months"] for r in cities),
             "city_zero_viirs_share_pct": round(

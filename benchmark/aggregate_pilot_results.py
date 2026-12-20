@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import statistics
 from collections import defaultdict
@@ -36,6 +37,8 @@ ORDER_GROUP_SET_CONDITIONS = {
 }
 CONFLICT_CHECK_FIELDS = (
     "order_group",
+    "trial_index", "benchmark_sha256", "session_shuffle_seed", "protocol_shuffle_seed",
+    "assignment_method", "role", "years_exp",
     "condition",
     "chosen_direction",
     "approved_publish",
@@ -87,7 +90,9 @@ def _validate_trial(row: dict[str, str], entry: dict[str, Any]) -> None:
 
 
 def _normalized_signature(row: dict[str, str]) -> tuple[str, ...]:
-    return tuple(str(row.get(k, "")).strip() for k in CONFLICT_CHECK_FIELDS)
+    bool_fields = {"approved_publish", "is_unsupported_claim", "is_supported_withheld"}
+    return tuple(str(_to_bool(row.get(k, ""))) if k in bool_fields
+                 else str(row.get(k, "")).strip() for k in CONFLICT_CHECK_FIELDS)
 
 
 def _load_registered_sets(pilot_sets_path: Path | None = None) -> tuple[set[str], set[str], dict[str, Any]]:
@@ -108,9 +113,15 @@ def aggregate_pilot_csvs(csv_dir: Path, *, pilot_sets_path: Path | None = None) 
     if not files:
         raise FileNotFoundError(f"No pilot_results_*.csv files found in {csv_dir}")
 
+    bundle = DEFAULT_PILOT_SETS_PATH.parent.parent / "frontend/public/artifacts/ieee_benchmark/sensor_switch_benchmark.json"
+    accepted_hashes = {hashlib.sha256(bundle.read_bytes()).hexdigest(),
+                       "9393004e3e4b3dc478d1fce2b42891b70311f6c9913a2a01a88801a442d95a27"}
+    protocol_seed = str(json.loads((pilot_sets_path or DEFAULT_PILOT_SETS_PATH).read_text(encoding="utf8"))["shuffle_seed"])
     unique_trials: dict[tuple[str, str], tuple[dict[str, str], str]] = {}
     duplicate_rows_deduplicated = 0
     conflicts: list[str] = []
+    participant_submissions: dict[str, str] = {}
+    submission_participants: dict[str, str] = {}
 
     for f in files:
         with f.open("r", encoding="utf-8", newline="") as fh:
@@ -119,15 +130,36 @@ def aggregate_pilot_csvs(csv_dir: Path, *, pilot_sets_path: Path | None = None) 
                 cid = str(row.get("case_id", "")).strip()
                 if not pid or not cid:
                     raise ValueError(f"Missing participant_id or case_id in {f.name}")
+                submission = (row.get("submission_id") or "").strip()
+                if submission:
+                    if pid in participant_submissions and participant_submissions[pid] != submission:
+                        raise ValueError(f"Multiple submission IDs for participant {pid}")
+                    if submission in submission_participants and submission_participants[submission] != pid:
+                        raise ValueError(f"Submission ID shared by multiple participants")
+                    participant_submissions[pid] = submission
+                    submission_participants[submission] = pid
                 if cid not in registered_ids:
                     raise ValueError(
                         f"Unregistered case_id {cid!r} for participant {pid} in {f.name}; "
                         f"must be one of registered pilot_sets.json cases {sorted(registered_ids)}"
                     )
+                if row.get("benchmark_sha256") not in accepted_hashes:
+                    raise ValueError(f"Unsupported benchmark version for {pid}")
+                if row.get("protocol_shuffle_seed") != protocol_seed:
+                    raise ValueError(f"Invalid protocol seed for {pid}")
+                try:
+                    index = int(row.get("trial_index", ""))
+                    seed = int(row.get("session_shuffle_seed", ""))
+                except (TypeError, ValueError):
+                    raise ValueError(f"Invalid trial index or session seed for {pid}") from None
+                if not 1 <= index <= 8 or not 0 <= seed <= 2**32:
+                    raise ValueError(f"Invalid trial index or session seed for {pid}")
+                if row.get("assignment_method") not in ("random", "researcher_assigned"):
+                    raise ValueError(f"Invalid assignment method for {pid}")
                 _validate_trial(row, registry[cid])
                 expected_set = "set_1" if cid in set_1_ids else "set_2"
                 row_set = str(row.get("set_id", "")).strip()
-                if row_set != expected_set:
+                if row_set != expected_set or (index <= 4) != (expected_set == "set_1"):
                     raise ValueError(
                         f"Mismatched set_id {row_set!r} for ({pid}, {cid}) in {f.name}; "
                         f"registered under {expected_set!r}"
@@ -197,6 +229,15 @@ def aggregate_pilot_csvs(csv_dir: Path, *, pilot_sets_path: Path | None = None) 
                 f"set_1={sorted(s1_conds)}, set_2={sorted(s2_conds)}; "
                 f"each registered set must use a single opposite condition."
             )
+        if sorted(int(r["trial_index"]) for r in p_rows) != list(range(1, 9)):
+            raise ValueError(f"Duplicate or missing trial index for participant {pid}")
+        for field in ("benchmark_sha256", "session_shuffle_seed", "protocol_shuffle_seed",
+                      "assignment_method", "role", "years_exp"):
+            if len({(r.get(field) or "").strip() for r in p_rows}) != 1:
+                raise ValueError(f"Inconsistent {field} for participant {pid}")
+        submission_ids = {(r.get("submission_id") or "").strip() for r in p_rows}
+        if len(submission_ids - {""}) > 1:
+            raise ValueError(f"Multiple submission IDs for participant {pid}")
         groups = {(r.get("order_group") or "").strip() for r in p_rows}
         if len(groups) != 1:
             raise ValueError(f"Inconsistent order_group values for participant {pid}: {sorted(groups)}")

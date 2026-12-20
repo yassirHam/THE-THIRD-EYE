@@ -3,7 +3,7 @@
 When a participant finishes the 8 cases, the site posts their answers to `/api/pilot-submit`
 (`frontend/api/pilot-submit.mjs`, a Vercel Function). The function validates every field, builds the rows
 itself, and forwards them to one or both targets below. The participant sees "Submitted automatically", or a
-download-the-CSV fallback if sending fails. The IP address and browser details are never read or forwarded.
+download-the-CSV fallback if sending fails. Study records omit IP addresses and browser details. Hosting providers may keep their own logs.
 
 Until at least one target is configured, the function answers `503` and participants see the CSV fallback.
 
@@ -13,15 +13,20 @@ Until at least one target is configured, the function answers `503` and particip
 2. **Extensions → Apps Script**, replace the code with `docs/pilot-collector/Code.gs`, save.
 3. **Project Settings → Script properties → Add**: `PILOT_SHEET_SECRET` = a long random string
    (for example the output of `node -e "console.log(crypto.randomUUID()+crypto.randomUUID())"`).
-4. **Deploy → New deployment → Web app**: Execute as **Me**, Who has access **Anyone**. Copy the `/exec` URL. https://script.google.com/macros/s/AKfycbz63Galj3kbllxlUi09xj4Lw65n5pK5bUJkfxX5XDLcD6xZVzm8-q75ueQyC2-gFHvVWA/exec
+4. **Deploy → New deployment → Web app**: Execute as **Me**, Who has access **Anyone**. Copy the `/exec` URL.
    "Anyone" only means the URL accepts requests; the script rejects anything without the secret, and the secret
    lives only in Apps Script and in Vercel, never in the browser.
 5. In Vercel → Project → Settings → Environment Variables (Production and Preview):
    - `PILOT_SHEET_WEBHOOK_URL` = the `/exec` URL
    - `PILOT_SHEET_SECRET` = the same secret
-6. Redeploy. The sheet gets two tabs: **Trials** (one row per decision, same columns as the CSV) and
+6. Redeploy. The sheet gets two tabs: **Trials** (one row per decision, CSV fields plus submission ID and receipt time) and
    **Sessions** (one row per participant, with the optional briefing text). Repeated sends of the same
    session are ignored.
+
+Deploy the updated Apps Script alongside the screened pilot interface. The collector adds a trailing
+`prior_exposure` header on existing tabs and preserves existing column positions. Keep earlier rows
+with blank screening values in the recruitment archive and outside blind analysis. Save a Trials
+export as `pilot_results_*.csv` after restricting it to screened participants.
 
 If you edit `Code.gs` later, use **Deploy → Manage deployments → Edit → New version** so the URL stays the same.
 
@@ -35,7 +40,7 @@ If you edit `Code.gs` later, use **Deploy → Manage deployments → Edit → Ne
 ## Check it
 
 - `npm run test:pilot` (in `frontend/`) runs the unit tests and a full browser run against a fake sheet.
-- After deploying, finish one session yourself with the role "Other" and delete that row afterwards.
+- Test collection with a separate preview sheet and synthetic records. Keep test submissions outside the practitioner dataset.
 
 ## Limits
 

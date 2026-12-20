@@ -63,14 +63,14 @@ External reviewer 3-criterion rubric:
 2. **Uncertainty explained** — does the briefing explain sensor-switch or coverage limits clearly?
 3. **Traceable to source** — are NASA satellite products, file counts, or baseline windows cited accurately?
 
-Aggregate completed, screened participant CSVs (requiring `prior_exposure=no` and validating every participant's exact 8 registered `case_id`s, `set_id`, `order_group`, and counterbalanced condition assignments against `benchmark/pilot_sets.json`) with:
+Before aggregation, reconcile each completed Sessions entry with eight Trials rows by submission ID. Set aside incomplete submissions, unscreened sessions and tests. Keep the private Sessions export and free text outside the analysis directory. Name the screened Trials export `pilot_results_trials.csv`. A browser download can substitute for missing online delivery. The aggregator rejects conflicting records and counts matching browser and sheet copies once.
 ```bash
 python benchmark/aggregate_pilot_results.py --dir <pilot_csv_dir>
 ```
 
 ### Interpreting the paired comparison
 
-Each CSV row must include affirmative consent, a negative exposure screen and the registered set and order group. Keep the full JSON private because it contains participant IDs and roles. For public reporting, use group totals and omit small demographic breakdowns.
+Each CSV row must include affirmative consent, a negative exposure screen, the registered set and order group, trial index, assignment method, shuffle seeds and a supported benchmark fingerprint. Keep the full JSON private because it contains participant IDs and roles. For public reporting, use group totals and omit small demographic breakdowns.
 
 The analysis counts participants whose number of correct publication actions rose, stayed the same or fell with THE THIRD EYE. It reports the average within-person difference in percentage points (THE THIRD EYE minus calendar) overall and separately for calendar-first and THE THIRD EYE-first participants. An absent order group has no estimated difference. Report both group sizes and discuss any imbalance. Each person sees different cases under the two tools, so differences can reflect case difficulty or practice. The comparison covers the complete interfaces. It cannot isolate the contribution of the residual model.
 
