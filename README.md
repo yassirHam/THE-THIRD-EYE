@@ -114,7 +114,11 @@ Seasonal calibration had the lowest MAE in California. Residual AI had the lowes
 
 ### Does the same correction help in Morocco?
 
-Seven of 21 Moroccan boxes supported local calibration. Across 252 paired box-months in the [v2 city audit](docs/MOROCCO_CITY_DIAGNOSTICS.md), raw VIIRS had the lowest average error. In the separate [Rif and Middle Atlas study](docs/submission/REGIONAL_TRANSFER_PROTOCOL.md), local Residual AI issued three correct directions and withheld 25 of 28 eligible months. Fixed conversion had the lowest rate error. These findings apply to the tested areas.
+Seven of 21 Moroccan boxes supported local calibration. Across 252 paired box-months in the [v2 city audit](docs/MOROCCO_CITY_DIAGNOSTICS.md), raw VIIRS had the lowest average error. In the 3rd fully evaluated regional ecosystem — the [Northern Morocco Rif & Middle Atlas study](docs/submission/REGIONAL_TRANSFER_PROTOCOL.md) (`MA-RIF-MIDDLE-ATLAS-V1`, `83,303` cells, `28/48` eligible months) — local Residual AI issued `3` correct / `0` wrong / `25` withheld and Shared CA+BC issued `2` correct / `0` wrong / `26` withheld (**0 false claims across 146 regionally evaluated months across 2 continents**). Fixed conversion had the lowest rate error. These findings apply to the tested areas.
+
+### City Reliability, Conformal Prediction & Geographic Generalization (`42` V2 Cities, `1,571` Box-Months)
+
+In the exploratory [City Reliability Lab](docs/CITY_RELIABILITY_LAB.md), AI+Raw consensus reached `77.5%` accuracy (`40.1%` coverage, `142` false); the LOCO learned reliability gate reached `85.8%` accuracy (`48` false, `21.6%` coverage at `p >= 0.75`); the Adaptive Method Router reached `85.6%` accuracy (`54` false, `23.8%` coverage); spatiotemporal double holdout reached `84.6%` at `p >= 0.75` and `88.3%` at `p >= 0.80`; and 3-class Split Conformal Prediction measured empirical coverage under spatial, temporal, and cross-continent shift (`79.5%` LOCO, `79.1%` temporal, `76.3%` USA→Morocco at nominal `80%`). Wider `+25 km` / `+50 km` spatial-scale testing is preregistered separately in [MULTISCALE_EVALUATION_PROTOCOL.md](docs/MULTISCALE_EVALUATION_PROTOCOL.md).
 
 ### What can three recovered days tell us?
 

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { markScienceBriefingSeen, wantsScienceBriefing } from '../lib/firstVisit'
+import { prefersReducedMotion } from '../lib/random'
 import Hud from '../components/Hud'
 import SiteNav from '../components/SiteNav'
 import { Name } from '../components/Keep'
@@ -26,11 +27,14 @@ import './evidence.css'
 import { setPageTitle } from '../content/pageTitles'
 
 const AnalystWorkspace = lazy(() => import('../lab/AnalystWorkspace'))
+const ReliabilityLabPanel = lazy(() => import('../lab/ReliabilityLabPanel'))
 type LabTab = 'calendar' | 'history' | 'evidence' | 'limits' | 'csv'
+const VALID_LAB_TABS: readonly LabTab[] = ['calendar', 'history', 'evidence', 'limits', 'csv']
 type GuidePresetId = 'compare-eyes' | 'sealed-window' | 'peak-month' | 'partial-days' | null
 
 export default function Lab() {
   const location = useLocation()
+  const navigate = useNavigate()
 
   // The Science Film is optional: a dismissible banner replaces the old forced redirect.
   const [showFilmBanner, setShowFilmBanner] = useState(() => wantsScienceBriefing(location.search) && !arrivedFromStory(location.search))
@@ -45,7 +49,10 @@ export default function Lab() {
   const [experimentId, setExperimentId] = useState<LabExperimentId>('sensor-eye')
   const [tourNonce, setTourNonce] = useState(0)
 
-  const [labTab, setLabTab] = useState<LabTab>('calendar')
+  const [labTab, setLabTab] = useState<LabTab>(() => {
+    const t = new URLSearchParams(location.search).get('tab')
+    return t && (VALID_LAB_TABS as readonly string[]).includes(t) ? (t as LabTab) : 'calendar'
+  })
   const [historyEra, setHistoryEra] = useState<string>('all')
   const [view, setView] = useState<'month' | 'week'>('month')
   const [areaId, setAreaId] = useState(placeholderView.areas[0]?.id ?? '')
@@ -80,6 +87,24 @@ export default function Lab() {
   }, [])
 
   useEffect(() => { setPageTitle('/lab') }, [])
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    const t = params.get('tab')
+    const nextTab: LabTab = t && (VALID_LAB_TABS as readonly string[]).includes(t) ? (t as LabTab) : 'calendar'
+    setLabTab((prev) => (prev === nextTab ? prev : nextTab))
+    if (nextTab !== 'calendar' && mode === 'guided') {
+      setMode('expert')
+    }
+  }, [location.search, mode, setMode])
+
+  useEffect(() => {
+    if (labTab !== 'evidence' || location.hash !== '#reliability-lab') return
+    const target = document.getElementById('reliability-lab') ?? document.getElementById('reliability-lab-anchor')
+    if (target) {
+      target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
+    }
+  }, [labTab, location.hash, loaded])
 
   const pickArea = (id: string) => {
     setAreaId(id)
@@ -137,7 +162,7 @@ export default function Lab() {
         title: 'Inspecting the 2020–2021 sealed evaluation window',
         text: 'Hatched bars and "S" cells mark 2020–2021: held back for independent blind evaluation. They are neither zero fire nor missing satellite files.',
         actionLabel: 'Open Stage A evidence →',
-        onAction: () => setLabTab('evidence'),
+        onAction: () => switchLabTab('evidence'),
       }
     }
     if (activeGuide === 'peak-month') {
@@ -158,16 +183,38 @@ export default function Lab() {
 
   const switchLabTab = (next: LabTab) => {
     setLabTab(next)
-    if (next !== 'calendar' && mode === 'guided') {
-      setMode('expert')
+    const nextMode = next !== 'calendar' && mode === 'guided' ? 'expert' : mode
+    if (nextMode !== mode) {
+      setMode(nextMode)
     }
+    const params = new URLSearchParams(location.search)
+    params.set('mode', nextMode)
+    if (next === 'calendar') {
+      params.delete('tab')
+    } else {
+      params.set('tab', next)
+    }
+    const nextHash = next === 'evidence' ? location.hash : ''
+    const searchStr = params.toString()
+    navigate({ pathname: location.pathname, search: searchStr ? `?${searchStr}` : '', hash: nextHash }, { replace: true })
   }
 
   const handleModeChange = (next: 'guided' | 'expert') => {
     setMode(next)
+    const nextTab: LabTab = next === 'guided' ? 'calendar' : labTab
     if (next === 'guided') {
       setLabTab('calendar')
     }
+    const params = new URLSearchParams(location.search)
+    params.set('mode', next)
+    if (nextTab === 'calendar') {
+      params.delete('tab')
+    } else {
+      params.set('tab', nextTab)
+    }
+    const nextHash = nextTab === 'evidence' ? location.hash : ''
+    const searchStr = params.toString()
+    navigate({ pathname: location.pathname, search: searchStr ? `?${searchStr}` : '', hash: nextHash }, { replace: true })
   }
 
   const effectiveMode = labTab !== 'calendar' ? 'expert' : mode
@@ -323,7 +370,7 @@ export default function Lab() {
         key={labTourKey}
         tourKey={labTourKey}
         steps={labTourSteps}
-        ready={loaded && liveView.areas.length > 0}
+        ready={loaded && liveView.areas.length > 0 && !(labTab === 'evidence' && location.hash === '#reliability-lab' && tourNonce === 0)}
         replayNonce={tourNonce}
       />
       <div className="lab__scroll">
@@ -357,7 +404,7 @@ export default function Lab() {
                 onPickArea={pickArea}
                 onSwitchSensor={switchSensor}
                 onSwitchView={(v) => { setView(v); setPeriod(undefined) }}
-                onOpenFullLab={() => setMode('expert')}
+                onOpenFullLab={() => handleModeChange('expert')}
               />
             </div>
           )
@@ -483,7 +530,7 @@ export default function Lab() {
                       <button
                         type="button"
                         className="wb__era wb__era--modis"
-                        onClick={() => { setHistoryEra('modis_only_2002_2011'); setLabTab('history') }}
+                        onClick={() => { setHistoryEra('modis_only_2002_2011'); switchLabTab('history') }}
                       >
                         <strong>2002–2011 · Old satellite only</strong>
                         <span>Before VIIRS existed →</span>
@@ -491,7 +538,7 @@ export default function Lab() {
                       <button
                         type="button"
                         className="wb__era wb__era--overlap"
-                        onClick={() => { setHistoryEra('calibration_fit_2016_2018'); setLabTab('history') }}
+                        onClick={() => { setHistoryEra('calibration_fit_2016_2018'); switchLabTab('history') }}
                       >
                         <strong>2012–2019 · Both satellites</strong>
                         <span>2016–2018 used for fitting →</span>
@@ -576,6 +623,11 @@ export default function Lab() {
               </aside>
               {liveView.evidence?.map((item) => item.detail && <EvidencePanel key={item.id} evidence={item.detail} />)}
               <Composition evidence={liveView.evidence ?? []} />
+            </div>
+            <div id="reliability-lab-anchor">
+              <Suspense fallback={<p role="status">Loading Reliability Lab…</p>}>
+                <ReliabilityLabPanel />
+              </Suspense>
             </div>
           </div>
         )}

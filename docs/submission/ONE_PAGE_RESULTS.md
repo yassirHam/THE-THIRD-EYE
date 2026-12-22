@@ -29,7 +29,9 @@ In British Columbia in September 2025, the complete record supports an increase.
 
 On the original v1 retrospective comparison of 41 cities and two regions, raw city rates plus regional single-factor calibration achieved a month-weighted error of **0.017929**, ahead of the adaptive rule at **0.018328**. Keeping raw city rates and using the learned correction in the two regions gave **0.017908**. These are descriptive comparisons on previously examined observations. [See the city and regional breakdown](../REGIME_ADAPTIVE_HARMONIZATION.md).
 
-The [repaired v2 city audit](../CITY_DIRECTION_AUDIT.md) added 227 paired box-months. Of 62 cities, 42 supported local calibration. On those boxes, raw VIIRS had lower equal-box rate error than ungated Residual AI (0.018316 vs 0.022497).
+The [repaired v2 city audit](../CITY_DIRECTION_AUDIT.md) added 227 paired box-months. Of 62 cities, 42 supported local calibration. On those boxes, raw VIIRS had lower equal-box rate error than ungated Residual AI (0.018316 vs 0.022497). In the exploratory [City Reliability Lab](../CITY_RELIABILITY_LAB.md) (`1,571` box-months), AI+Raw consensus reached `77.5%` accuracy (`40.1%` coverage, `142` false), a LOCO learned reliability gate reached `85.8%` accuracy (`48` false, `21.6%` coverage at `p >= 0.75`), the Adaptive Method Router reached `85.6%` (`54` false, `23.8%` coverage), spatiotemporal double holdout reached `84.6%` (`p >= 0.75`) / `88.3%` (`p >= 0.80`), and 3-class Split Conformal Prediction measured `79.5%` LOCO, `79.1%` temporal, and `76.3%` USA→Morocco coverage at nominal `80%`.
+
+In the 3rd fully evaluated regional ecosystem — Northern Morocco Rif & Middle Atlas (`MA-RIF-MIDDLE-ATLAS-V1`, `83,303` cells, `28/48` eligible months) — Local Residual AI issued `3` correct / `0` wrong / `25` withheld and Shared CA+BC issued `2` correct / `0` wrong / `26` withheld, giving **0 false claims across 146 regionally evaluated months across 2 continents**.
 
 ## Limitations and abstentions
 

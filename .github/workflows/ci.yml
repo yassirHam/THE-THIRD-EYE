@@ -21,6 +21,8 @@ jobs:
         run: python benchmark/run_benchmark.py --check
       - name: Verify risk-coverage results and published holdout citation
         run: python benchmark/run_risk_coverage.py --check
+      - name: Verify city reliability & conformal lab parity
+        run: python -m benchmark.city_reliability_lab --check
 
   frontend:
     runs-on: ubuntu-latest
