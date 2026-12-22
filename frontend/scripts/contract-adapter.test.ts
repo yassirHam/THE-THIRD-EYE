@@ -479,3 +479,68 @@ test('incomplete footprints, missing Aqua days and negative shifts have distinct
   assert.match(dateReplay(get('GAUL-826:2024-07')), /offsets/)
   assert.match(dateReplay(get('GAUL-3218:2024-07')), /59[.]3%/)
 })
+
+test('V2 direction counts are cohort-specific and a V1 history never pretends to match V2', async () => {
+  const { pairCityAudit, cityStatus } = await import('../src/lab/globalCitiesLoader.ts')
+  const root = new URL('../public/artifacts/global_cities/', import.meta.url)
+  const read = (name: string) => JSON.parse(readFileSync(new URL(name, root), 'utf8'))
+  const history = read('global_cities_summary.json')
+  const audit = read('city_direction_audit_open_v2.json')
+  const combined = pairCityAudit({ ...history, monthlyVersion: 1 }, audit)!
+  const city = combined.cities.find(c => c.city_id === 'US-NEWORLEANS')!
+  assert.equal(city.status, 'raw_only')
+  assert.equal(cityStatus(city), 'calibrated_local')
+  assert.equal(cityEvidence(city)?.eligible, 37)
+  assert.equal(combined.cities.filter(c => cityStatus(c) === 'calibrated_local').length, 42)
+  const s = combined.auditSummary!
+  assert.deepEqual([s.direction.raw_handover.n, s.direction.raw_handover.issued, s.direction.raw_handover.correct_issued], [1571, 745, 556])
+  assert.deepEqual([s.direction.residual_ai?.n, s.direction.residual_ai?.issued, s.direction.residual_ai?.correct_issued], [1571, 722, 517])
+  const raw = s.raw_only_direction.raw_handover
+  assert.deepEqual([raw.n, raw.issued, raw.correct_issued], [727, 90, 55])
+  assert.equal(pairCityAudit({ ...history, monthlyVersion: 2 }, audit), null)
+  assert.equal(pairCityAudit(history, { ...audit, cities: audit.cities.slice(1) }), null)
+  if (existsSync(new URL('global_cities_summary_v2.json', root))) {
+    const current = read('global_cities_summary_v2.json')
+    assert.ok(pairCityAudit({ ...current, monthlyVersion: 2 }, audit))
+  }
+})
+
+test('V2 monthly summary, manifest_v2, and city_direction_audit_open_v2 pair cleanly', async () => {
+  const { pairCityAudit, cityStatus } = await import('../src/lab/globalCitiesLoader.ts')
+  const root = new URL('../public/artifacts/global_cities/', import.meta.url)
+  const v2Bytes = readFileSync(new URL('global_cities_summary_v2.json', root))
+  const manifestV2 = JSON.parse(readFileSync(new URL('manifest_v2.json', root), 'utf8'))
+  const auditText = readFileSync(new URL('city_direction_audit_open_v2.json', root), 'utf8').replaceAll('\r\n', '\n')
+  const audit = JSON.parse(auditText)
+
+  assert.equal(manifestV2.artifact, 'global_cities_summary_v2.json')
+  assert.equal(createHash('sha256').update(v2Bytes).digest('hex'), manifestV2.sha256.toLowerCase())
+  assert.equal(createHash('sha256').update(auditText, 'utf8').digest('hex'), manifestV2.audit_sha256.toLowerCase())
+
+  const v2 = JSON.parse(v2Bytes.toString('utf8'))
+  const paired = pairCityAudit({ ...v2, monthlyVersion: 2 }, audit)
+  assert.ok(paired)
+  assert.equal(paired.cities.filter((c) => cityStatus(c) === 'calibrated_local').length, 42)
+  assert.equal(paired.cities.filter((c) => cityStatus(c) === 'raw_only').length, 20)
+  assert.equal(paired.auditSummary?.n_calibrated, 42)
+  assert.equal(paired.auditSummary?.n_raw_only, 20)
+
+  const newOrleans = paired.cities.find((c) => c.city_id === 'US-NEWORLEANS')!
+  assert.equal(newOrleans.status, 'calibrated_local')
+  assert.equal(cityStatus(newOrleans), 'calibrated_local')
+  assert.equal(newOrleans.eval_2022_2025.n_paired_eligible, 37)
+
+  const noEvidence = cityEvidence(newOrleans)
+  assert.ok(noEvidence)
+  assert.equal(noEvidence.eligible, 37)
+  assert.equal(noEvidence.calibration, 'Calibrated locally')
+  assert.match(noEvidence.regimeNote ?? '', /V2 monthly archive/)
+
+  for (const city of paired.cities) {
+    const ev = cityEvidence(city)
+    assert.ok(ev, `missing cityEvidence for ${city.city_id}`)
+    if (cityStatus(city) === 'calibrated_local') {
+      assert.match(ev.regimeNote ?? '', /V2 monthly archive/)
+    }
+  }
+})

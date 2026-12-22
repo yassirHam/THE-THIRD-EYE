@@ -467,7 +467,7 @@ const SUBREGION_RE = /\b(?:(?:northern|southern|eastern|western|central|coastal)
 /** Other places people commonly ask about. Verdicts are only issued for the two evaluated regions. */
 const OTHER_PLACES: Array<[RegExp, string]> = [
   [/\b(morocco|maroc|casablanca|tetouan|rabat|marrakech|tangier|tanger|fes|agadir)\b/i,
-    'Morocco is not an evaluated trend region. The Research Lab shows 21 Moroccan city boxes (7 calibrated locally, 14 raw-only), but trend verdicts are issued only for California and British Columbia. Open the city in the Lab instead.'],
+    'The Research Lab evaluates the Northern Morocco Rif and Middle Atlas separately. Its results do not apply to the whole country or any of the 21 Moroccan city boxes. This claim checker covers California and British Columbia.'],
   [/\b(australia|australie|top\s*end|darwin|queensland|new\s+south\s+wales|nsw)\b/i,
     'Northern Australia was a preregistered transfer pilot: only 22 of 48 months were eligible, below the minimum of 24, so no verdicts are issued there.'],
   [/\b(oregon|washington|arizona|colorado|texas|florida|hawaii|maui|nevada|alberta|canada|usa|united\s+states)\b/i,

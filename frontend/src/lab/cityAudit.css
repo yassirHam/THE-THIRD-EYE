@@ -1,0 +1,10 @@
+.city-audit { color: var(--ivory); font: 14px/1.45 var(--sans); padding-block: 10px; container-type: inline-size; }
+.city-audit summary { color: var(--amber); cursor: pointer; padding: 6px 0; }
+.city-audit table { width: 100%; max-width: 720px; font-variant-numeric: tabular-nums; border-collapse:collapse; margin: 8px 0 12px; }
+.city-audit :is(th,td) { text-align:right; border-bottom:1px solid var(--ivory-faint); padding:6px 4px; }
+.city-audit th:first-child { text-align:left; }
+.city-audit thead { color: var(--amber); }
+.city-audit p { margin: 6px 0; max-width: 78ch; }
+@container (width < 480px) {
+  .city-audit :is(th,td) { font-size:12px; padding:4px 1px; overflow-wrap:anywhere; }
+}

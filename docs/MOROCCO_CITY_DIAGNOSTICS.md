@@ -1,5 +1,44 @@
 # Moroccan city-box comparison
 
+## January-repaired results (v2)
+
+Seven of 21 Moroccan boxes supported local calibration. Each contributed 36 eligible months in 2022–2025. The remaining 14 boxes contributed 502 paired months for raw comparisons only. The [city audit](CITY_DIRECTION_AUDIT.md) measures agreement with Aqua. The [Rif and Middle Atlas evaluation](submission/REGIONAL_TRANSFER_PROTOCOL.md) uses a different footprint and protocol.
+
+| Method | Mean of seven box MAEs, 252 paired months |
+|---|---:|
+| Raw VIIRS | 0.017554 |
+| Single factor | 0.018681 |
+| Seasonal ratio | 0.019102 |
+| Residual AI | 0.018322 |
+
+The average masks local differences. For Tetouan / Chefchaouen, Residual AI had lower error than raw VIIRS (0.027732 vs 0.033104). For Kenitra / Maamora Forest, raw VIIRS had lower error (0.011200 vs 0.020000).
+
+### Repaired V2 monthly comparison (36 paired months per box)
+
+From [`global_cities_summary_v2.json`](../frontend/public/artifacts/global_cities/global_cities_summary_v2.json): across all 21 Moroccan boxes in `2022–2025`, `754` box-months were paired-eligible (`252` across the 7 calibrated boxes, `502` across the 14 raw-only boxes) and `254` were excluded (`12` common months across all 21 boxes plus `2024-03` in 2 boxes). Raw VIIRS had the unique lowest MAE in 3 calibrated boxes, single-factor `a_H` in 2, seasonal ratio in 1, and Residual AI in 1 (`0` ties). Lowest value in each row is bold:
+
+| Calibrated box (V2, 36 mo each) | Raw VIIRS | Single factor | Seasonal ratio | Residual AI |
+|---|---:|---:|---:|---:|
+| Casablanca | 0.010056 | **0.009803** | 0.010349 | 0.011390 |
+| Fes | 0.004289 | 0.003282 | **0.003280** | 0.003961 |
+| Kenitra / Maamora Forest | **0.011200** | 0.021382 | 0.019460 | 0.020000 |
+| Larache / Ksar El Kebir | **0.016892** | 0.019523 | 0.019958 | 0.017628 |
+| Meknes / Ifrane Middle Atlas | 0.004138 | **0.003360** | 0.004404 | 0.003677 |
+| Tangier | **0.043196** | 0.043506 | 0.047117 | 0.043869 |
+| Tetouan / Chefchaouen Rif | 0.033104 | 0.029914 | 0.029149 | **0.027732** |
+| Mean over the seven boxes (V2) | **0.017554** | 0.018681 | 0.019102 | 0.018322 |
+
+Annual breakdown across the 7 calibrated V2 boxes (`252` box-months):
+
+| Year (V2) | Distinct calendar months | Box-months | Raw VIIRS | Single factor | Residual AI |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 9 | 63 | 0.019424 | 0.020276 | 0.019320 |
+| 2023 | 10 | 70 | 0.016909 | 0.017657 | 0.018069 |
+| 2024 | 6 | 42 | 0.006487 | 0.008277 | 0.008208 |
+| 2025 | 11 | 77 | 0.022646 | 0.023982 | 0.023252 |
+
+## Original v1 analysis for reproduction
+
 Run `python benchmark/morocco_city_diagnostics.py` to reproduce the analysis from the public city summary. The command lists all 21 Moroccan boxes with their published MAE, eligible and withheld counts, and any reason a local calibration was unavailable. [Published city summary](../frontend/public/artifacts/global_cities/global_cities_summary.json)
 
 ## Coverage and training

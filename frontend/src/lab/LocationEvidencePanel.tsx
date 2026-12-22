@@ -1,3 +1,4 @@
+import { CityScores } from './CityAudit'
 import { memo, useMemo, useState } from 'react'
 import type { GlobalCitiesArtifact, RegionalTransferReport } from './globalCitiesLoader'
 import type { SensorSwitchBenchmark } from '../mission/benchmarkLoader'
@@ -19,7 +20,8 @@ function Profile({ profile }: { profile: LocationEvidence }) {
         ))}
       </div>
       {profile.calibration && <p>Evaluation scope · {evidenceLabels[profile.kind]}</p>}
-      <p><strong>{profile.eligible}/48 paired months.</strong> {profile.detail}</p>
+      <p>{!profile.audit && <strong>{profile.eligible}/48 paired months. </strong>}{profile.detail}</p>
+      {profile.audit && <CityScores audit={profile.audit} />}
       {profile.regimeNote && <p className="gmap__regime">{profile.regimeNote}</p>}
     </div>
   )
@@ -64,7 +66,7 @@ export default memo(function LocationEvidencePanel({ selected, benchmark, cities
         <p>Each month needs usable data from both satellites under the local coverage rules. A month without detections may still have had fires.</p>
         <ul>
           <li><b className="gmap__tag--eval">Locally evaluated</b> — regional rate and direction checks.</li>
-          <li><b className="gmap__tag--city">Limited evaluation evidence</b> — local calibration without a full direction audit.</li>
+          <li><b className="gmap__tag--city">Limited evaluation evidence</b> — city calibration without a validated uncertainty gate.</li>
           <li><b className="gmap__tag--raw">Calibration unavailable</b> — raw observations only.</li>
           <li><b className="gmap__tag--insuff">Insufficient observations</b> — no paired months or a failed coverage requirement.</li>
         </ul>

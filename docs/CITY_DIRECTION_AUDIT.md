@@ -2,7 +2,7 @@
 
 [`benchmark/city_direction_audit.py`](../benchmark/city_direction_audit.py) evaluates retrospective rate and trend-direction agreement across the 62 NASA LP DAAC city boxes (`21` Morocco, `41` USA) without mutating any published website artifacts.
 
-## Current published summary baseline (no checkpoints required)
+## Historical V1 summary baseline (no checkpoints required)
 
 Running without `--ckpt-dir` audits the published [`global_cities_summary.json`](../frontend/public/artifacts/global_cities/global_cities_summary.json) directly:
 
@@ -53,3 +53,20 @@ Executing [`notebooks/THE_THIRD_EYE_City_Checkpoint_Audit_Colab.ipynb`](../noteb
   - `stage_a_point`: `559/765` correct (`73.1%` issued, `78.8%` 3-class, `69` opposite reversals, `137` unsupported, `127` missed; equal-box MAE `0.020763`).
   - `residual_ai` (ungated): `517/722` correct (`71.6%` issued, `75.9%` 3-class, `64` opposite reversals, `141` unsupported, `174` missed; equal-box MAE `0.022497`).
 - **Conclusion:** Without a validated city-level uncertainty gate, every ungated method produces `189–206` false directional claims (`62–69` opposite reversals) on small urban footprints. Small city boxes therefore remain `Limited evaluation evidence`, while the regional-scale [`MA-RIF-MIDDLE-ATLAS-V1`](submission/REGIONAL_TRANSFER_PROTOCOL.md) study (`83,303` cells, `28/48` eligible months, `0` false claims) qualifies as a `Locally evaluated` region.
+
+## Verify and reproduce the versioned release
+
+The [public V2 direction audit](../frontend/public/artifacts/global_cities/city_direction_audit_open_v2.json) contains 2,298 scored box-months. The 727 raw-only months remain separate from the 1,571 matched months. Raw-only boxes issued 90 calls including 35 false claims. Coverage and the fraction correct among issued signs answer different questions. For example, AI issued 722 of 1,571 possible signs (46.0%) and got 517 of those right (71.6%).
+
+```bash
+python -m benchmark.city_audit_v2
+python -m benchmark.city_audit_v2 --publish /path/to/original/city_direction_audit_open_v2.json
+python -m benchmark.rebuild_city_v2 --ckpt-dir /path/to/open_v2_tiles
+python -m benchmark.rebuild_city_v2 --ckpt-dir /path/to/open_v2_tiles --publish
+```
+
+The first command verifies the checked-in copy. The second accepts the original Colab export pinned by SHA-256, validates the 62 identities, each 48-month partition and all label domains, recomputes direction statistics and equal-box means, and emits only approved fields. Monthly signs cannot reconstruct continuous rates. The per-box MAEs in this stage come from the export.
+
+The last two commands require all 17 open-only V2 tiles and both deduplication flags. The first performs a dry run. Publication requires regenerated signs, exclusions, calibration status and per-method MAEs to agree with the public audit. The standard city builder runs in a temporary directory. The monthly release is now published alongside V1 as `global_cities_summary_v2.json` and `manifest_v2.json` in both artifact roots (`frontend/public/artifacts/global_cities/` and `artifact_pipeline/build/bundle/global_cities/`), plus [`frontend/src/content/regimeHarmonizerV2.json`](../frontend/src/content/regimeHarmonizerV2.json). Hashes refer to compact UTF-8 bytes, with no final newline for the monthly file and a single LF for the audit. Clock timestamps are omitted for reproducibility, and consecutive `--publish` runs are SHA-256 byte-identical (`global_cities_summary_v2.json`: `a2fc0917ac9ddc9a35d233333f8a044ff73c07221cbdc68181173855a762512f`; `manifest_v2.json`: `cd10f3bcc1fdb06af7dd7d8b9e989a6cf630f4019665982871194e132daa8ea2`; `regimeHarmonizerV2.json`: `c46f24452a91cbfc0b85e0a81649a5c6092dbbbd08da2b4172e583e2b483bd42`). Historical V1 inputs (`global_cities_summary.json`, `manifest.json`, `regimeHarmonizer.json`) and research reports retain their original filenames and remain untouched.
+
+2019 remains development-only. Local calibration uses the 2016–18 overlap and recomputes factors inside each leave-year-out fold. A sparse record cannot inherit another geography's calibration. [Exploratory uncertainty checks](CITY_UNCERTAINTY.md) are separate from the released signs.

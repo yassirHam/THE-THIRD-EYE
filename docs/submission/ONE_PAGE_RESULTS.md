@@ -27,7 +27,9 @@ On the open 2022–2025 benchmark, 72 of 96 California and British Columbia regi
 
 In British Columbia in September 2025, the complete record supports an increase. Hide September 1–7 and the experimental estimate becomes inconclusive. Seven days is the smallest loss **among the tested whole blocks** that changes this result. The experiment cannot tell us what every possible selection of individual days would do. Publication requires complete coverage independently of the experimental estimate. [Inspect the block analysis](../COUNTERFACTUAL_SIMULATOR.md).
 
-On a separate retrospective comparison of 41 cities and two regions, raw city rates plus regional single-factor calibration achieved a month-weighted error of **0.017929**, ahead of the adaptive rule at **0.018328**. Keeping raw city rates and using the learned correction in the two regions gave **0.017908**. These are descriptive comparisons on previously examined observations. [See the city and regional breakdown](../REGIME_ADAPTIVE_HARMONIZATION.md).
+On the original v1 retrospective comparison of 41 cities and two regions, raw city rates plus regional single-factor calibration achieved a month-weighted error of **0.017929**, ahead of the adaptive rule at **0.018328**. Keeping raw city rates and using the learned correction in the two regions gave **0.017908**. These are descriptive comparisons on previously examined observations. [See the city and regional breakdown](../REGIME_ADAPTIVE_HARMONIZATION.md).
+
+The [repaired v2 city audit](../CITY_DIRECTION_AUDIT.md) added 227 paired box-months. Of 62 cities, 42 supported local calibration. On those boxes, raw VIIRS had lower equal-box rate error than ungated Residual AI (0.018316 vs 0.022497).
 
 ## Limitations and abstentions
 

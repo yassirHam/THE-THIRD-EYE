@@ -3,3 +3,9 @@
 /frontend/public/artifacts/ieee_benchmark/sensor_switch_benchmark.json text eol=lf
 /artifact_pipeline/build/bundle/global_cities/global_cities_summary.json text eol=lf
 /frontend/public/artifacts/global_cities/global_cities_summary.json text eol=lf
+/artifact_pipeline/build/bundle/global_cities/city_direction_audit_open_v2.json text eol=lf
+/frontend/public/artifacts/global_cities/city_direction_audit_open_v2.json text eol=lf
+/artifact_pipeline/build/bundle/global_cities/global_cities_summary_v2.json text eol=lf
+/frontend/public/artifacts/global_cities/global_cities_summary_v2.json text eol=lf
+/artifact_pipeline/build/bundle/global_cities/manifest_v2.json text eol=lf
+/frontend/public/artifacts/global_cities/manifest_v2.json text eol=lf

@@ -17,6 +17,7 @@ export interface LocationEvidence {
   byYear: number[]
   detail: string
   regimeNote?: string
+  audit?: GlobalCityRecord['audit']
 }
 
 export const openYears = [2022, 2023, 2024, 2025]
@@ -32,6 +33,24 @@ function coverage(dates: string[], paired: string[]) {
 }
 
 export function cityEvidence(c: GlobalCityRecord): LocationEvidence | null {
+  if (c.audit) {
+    const audit = c.audit
+    const dates = audit.scored_months.map(m => m.ym)
+    if (new Set(dates).size !== audit.n_paired_eligible || dates.length !== audit.n_paired_eligible || dates.some(d => !months.includes(d))) return null
+    const calibrated = audit.status === 'calibrated_local'
+    const spread = c.calibration?.stage_a_envelope
+    const factor = c.calibration?.stage_a_variants.full_training
+    return {
+      id: c.city_id, name: c.name, audit, eligible: dates.length,
+      byYear: openYears.map(y => dates.filter(d => d.startsWith(String(y))).length),
+      calibration: calibrated ? 'Calibrated locally' : 'Raw observations only',
+      kind: calibrated ? 'city' : 'raw',
+      detail: calibrated ? 'The calibration uses this box’s own observations.' : 'Only raw VIIRS was checked against Aqua in this box.',
+      regimeNote: calibrated && spread && factor
+        ? `V${c.checkpoint_schema_version ?? 1} monthly archive · 2016–2018 LOYO fold spread ${(100 * (spread[1] - spread[0]) / factor).toFixed(1)}% (a_H ${factor.toFixed(2)}).`
+        : undefined,
+    }
+  }
   const rows = c.monthly_2022_2025
   const stats = c.eval_2022_2025
   const paired = rows.filter(m => m.elig)
@@ -48,7 +67,7 @@ export function cityEvidence(c: GlobalCityRecord): LocationEvidence | null {
   }
   if (c.status !== 'calibrated_local' || !c.calibration || !(c.calibration.stage_a_variants.full_training > 0)) return null
   const check = validRate(stats.residual_ai_mae)
-    ? 'This box was calibrated on its own 2016–2018 data. The evaluation compared rates only. Trend directions were not tested.'
+    ? 'This box was calibrated on its own 2016–2018 data. This historical rate summary does not include the V2 direction audit.'
     : 'This box has a local calibration but no published AI rate score.'
   const aH = c.calibration.stage_a_variants.full_training
   const [lo, hi] = c.calibration.stage_a_envelope

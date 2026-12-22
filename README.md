@@ -62,7 +62,7 @@ Licenses: code MIT ([LICENSE](LICENSE)) · benchmark and derived data CC BY 4.0 
 
 **Headline finding (accuracy vs. coverage — knowing when to withhold a fire-trend claim)**:
 - Across the `72` paired-eligible `2022–2025` region-months (`48` decisive Aqua-to-Aqua trends + `24` within-margin months), **Residual AI answered `38` decisive cases with `0` wrong directions and `0` unsupported claims** (withholding `34` cases: `10` decisive + `24` within-margin). By contrast, Stage A finite-factor audit without residual AI answered `43` of 48 decisive cases, with **42 correct directions** and `1` opposite reversal (`GAUL-826:2022-11`, British Columbia · Nov 2022, where the residual estimate stayed inside the practical margin) and issued `2` unsupported claims among the separate 24 within-margin cases.
-- Across the `41` locally calibrated city boxes (`34` US + `7` Morocco, `global_cities_summary.json`), raw VIIRS has the lowest error in `24`, single-factor `a_H` in `11`, the seasonal ratio in `3` and Residual AI in `3`. City boxes have few fires, so calibration often adds noise: The Third Eye's strongest contribution is **calibrated abstention and missing-day gating**, not winning raw MAE on sparse boxes.
+- The [repaired city audit](docs/CITY_DIRECTION_AUDIT.md) covers 62 boxes across Morocco and the US. Local calibration was possible in 42. In the other 20, only raw VIIRS could be compared with Aqua. Across the calibrated boxes, raw VIIRS had lower mean absolute error than ungated Residual AI (0.018316 vs 0.022497, weighting boxes equally). The [coverage review](docs/CITY_COVERAGE_REVIEW.md) separates the original v1 study from v2.
 
 **Unified eligibility rule** (identical across Lab calendars, benchmark, pilot, and video): a month is paired-comparison-eligible only when both Aqua and VIIRS have complete daily files and 100% processed footprint coverage (**72 of 96** months in 2022–2025; **46 of 48** months in the sealed `2020–2021` holdout, where `2021-09` had missing Aqua days in both CA and BC). Residual AI weights and error scale $\hat{\sigma}$ were frozen strictly on `2016–2018` LOYO out-of-fold residuals with `a_H` recomputed inside every fold (`2019` is previously inspected development data excluded from current fitting).
 
@@ -114,7 +114,7 @@ Seasonal calibration had the lowest MAE in California. Residual AI had the lowes
 
 ### Does the same correction help in Morocco?
 
-[Seven of 21 Moroccan boxes](docs/MOROCCO_CITY_DIAGNOSTICS.md) supported local calibration. Across 231 eligible box-months, raw VIIRS had the lowest average error against Aqua. The residual model performed best in the Tetouan / Chefchaouen Rif box. The ranking changes when Kenitra is omitted, so these data support checking each location separately.
+Seven of 21 Moroccan boxes supported local calibration. Across 252 paired box-months in the [v2 city audit](docs/MOROCCO_CITY_DIAGNOSTICS.md), raw VIIRS had the lowest average error. In the separate [Rif and Middle Atlas study](docs/submission/REGIONAL_TRANSFER_PROTOCOL.md), local Residual AI issued three correct directions and withheld 25 of 28 eligible months. Fixed conversion had the lowest rate error. These findings apply to the tested areas.
 
 ### What can three recovered days tell us?
 

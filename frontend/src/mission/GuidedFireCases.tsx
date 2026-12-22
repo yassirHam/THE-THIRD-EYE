@@ -1,3 +1,5 @@
+import { cityStatus } from '../lab/globalCitiesLoader'
+import { CityScores } from '../lab/CityAudit'
 import MonthPicker from './MonthPicker'
 import { benchmarkMonth } from './monthOptions'
 import { coverageSummary, dateReplay } from './benchmarkLoader'
@@ -251,19 +253,19 @@ export default function GuidedFireCases({
       : 'Fire Cases checks whether an apparent fire trend still holds across a satellite switch and missing days.'
 
     if (placeScope === 'cities' && selectedCity) {
-      const isCal = selectedCity.status === 'calibrated_local'
+      const isCal = cityStatus(selectedCity) === 'calibrated_local'
       return {
         stepTitle: 'Explore 62 live NASA cities',
         nextPreview: 'Return to a 5-step statewide investigation',
         question: `What do real NASA satellites observe over ${selectedCity.name} (${selectedCity.country})?`,
         lines: [
-          isCal && selectedCity.calibration
-            ? `${selectedCity.name} is locally calibrated on its own 2016–2018 overlap (a_H = ${selectedCity.calibration.stage_a_variants.full_training.toFixed(2)}×, ${selectedCity.eval_2022_2025.n_paired_eligible} complete months).`
+          isCal
+            ? `${selectedCity.name} is locally calibrated on its own 2016–2018 overlap (${selectedCity.audit?.n_paired_eligible ?? selectedCity.eval_2022_2025.n_paired_eligible} paired months).`
             : `${selectedCity.name} shows raw NASA LP DAAC observations only — we never copy California or British Columbia factors here.`,
           'Pick another US or Morocco city on the right, or jump back to a step-by-step California or British Columbia case.',
         ],
         mood: (isCal ? 'explaining' : 'thinking') as ProfessorMood,
-        fromStoryNote: `62 cities extracted from NASA LP DAAC in the US and Morocco: ${globalCities?.progress.n_cities_calibrated ?? 41} calibrated locally (34 US + 7 Morocco) and ${globalCities?.progress.n_cities_raw_only ?? 21} raw-only (7 US + 14 Morocco).`,
+        fromStoryNote: `${globalCities?.auditSummary ? 'V2 city audit' : 'Historical V1 rates'} · ${globalCities?.auditSummary?.n_calibrated ?? globalCities?.progress.n_cities_calibrated} calibrated locally and ${globalCities?.auditSummary?.n_raw_only ?? globalCities?.progress.n_cities_raw_only} raw-only. No city inherits regional results.`,
         primaryAction: {
           label: 'Next: Step through British Columbia, Sep 2022 →',
           onClick: () => {
@@ -542,6 +544,7 @@ export default function GuidedFireCases({
     conclusion,
     finished,
     fromStory,
+    globalCities?.auditSummary,
     globalCities?.progress.n_cities_calibrated,
     globalCities?.progress.n_cities_raw_only,
     hasReplay,
@@ -671,7 +674,7 @@ export default function GuidedFireCases({
           <div className="ms__headrow">
             <div>
               <span className="ms__kicker">
-                NASA LP DAAC City Box · {selectedCity.status === 'calibrated_local' ? 'Locally calibrated (2016–2018 overlap)' : 'Raw observations only (zero cross-region transfer)'}
+                NASA LP DAAC City Box · {cityStatus(selectedCity) === 'calibrated_local' ? 'Locally calibrated (2016–2018 overlap)' : 'Raw observations only (zero cross-region transfer)'}
               </span>
               <h2 className="ms__title" style={{ marginTop: 4 }}>
                 {selectedCity.name} · {selectedCity.country}
@@ -687,7 +690,7 @@ export default function GuidedFireCases({
               >
                 {(globalCities?.cities ?? []).map((c) => (
                   <option key={c.city_id} value={c.city_id}>
-                    {c.name} ({c.country}) · {c.status === 'calibrated_local' ? 'calibrated' : 'raw only'}
+                    {c.name} ({c.country}) · {cityStatus(c) === 'calibrated_local' ? 'calibrated' : 'raw only'}
                   </option>
                 ))}
               </select>
@@ -708,6 +711,8 @@ export default function GuidedFireCases({
             ))}
           </div>
 
+          {selectedCity.audit && <CityScores audit={selectedCity.audit} />}
+          <strong>{globalCities?.monthlyVersion === 2 ? 'V2 monthly rates' : 'Historical V1 rates and calibration'}</strong>
           <dl className="ms__kv">
             <div>
               <dt>Local status &amp; cells</dt>

@@ -462,23 +462,23 @@ export default function ScienceBriefing() {
 
       {/* BEAT 5: GLOBAL SCOPE & HONEST LIMITS */}
       <section className="sfilm__panel sfilm__panel--5" aria-label="Global scope and honest limits">
-        <span className="sfilm__kicker">05 · Beyond Two Regions · 62 Live Cities &amp; Honest Limits</span>
+        <span className="sfilm__kicker">05 · City audit update · V2</span>
         <Line k="s5a" text="Fourth, we never copy one region’s calibration factor onto another place." className="sfilm__line--big" />
         <div className="sfilm__stats">
           <div className="sfilm__stat sfilm__stat--teal">
-            <strong>41 calibrated cities</strong>
-            <span>34 US + 7 Morocco · each on its own 2016–2018 overlap</span>
+            <strong>42 calibrated cities</strong>
+            <span>35 US + 7 Morocco · each on its own 2016–2018 overlap</span>
           </div>
           <div className="sfilm__stat">
-            <strong>21 raw-only cities</strong>
-            <span>7 US + 14 Morocco · too few overlap fires, no transfer</span>
+            <strong>20 raw-only cities</strong>
+            <span>6 US + 14 Morocco · too few overlap fires, no transfer</span>
           </div>
           <div className="sfilm__stat">
             <strong>Australia: 22 of 48</strong>
             <span>Months eligible · below the preregistered minimum of 24</span>
           </div>
         </div>
-        <Line k="s5b" text="We extracted 62 cities from NASA archives in the United States and Morocco — 41 had enough overlap to calibrate locally, and 21 stay raw-only." />
+        <Line k="s5b" text="The original V1 study found 41 calibrated and 21 raw-only cities. V2 adds New Orleans to the calibrated group." />
         <Line k="s5c" text="And in our Northern Australia savanna pilot, only 22 of 48 months passed coverage — below our preregistered 24-month gate — so its scores remain honestly closed." />
       </section>
 

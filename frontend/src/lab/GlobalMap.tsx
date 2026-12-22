@@ -1,3 +1,5 @@
+import { cityStatus } from './globalCitiesLoader'
+import { CityComparison } from './CityAudit'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import L from 'leaflet'
@@ -196,11 +198,11 @@ export default function GlobalMap({
       lat: c.lat,
       lon: c.lon,
       zoom: 10,
-      status: c.status,
+      status: cityStatus(c),
       cityRecord: c,
       bbox: c.bbox,
-      note: c.status === 'calibrated_local'
-        ? `Locally calibrated on 2016–2018 (${c.n_fp.toLocaleString()} 1 km cells, a_H = ${c.calibration?.stage_a_variants.full_training.toFixed(2)}×).`
+      note: cityStatus(c) === 'calibrated_local'
+        ? `Locally calibrated on 2016–2018 (${c.n_fp.toLocaleString()} 1 km cells, local overlap only).`
         : (c.raw_only_reason ?? 'NASA LP DAAC raw observations only.'),
     }))
     // Places still awaiting extraction (pending_colab) are not listed: only places with real data appear.
@@ -306,7 +308,7 @@ export default function GlobalMap({
     for (const c of globalCities?.cities ?? []) {
       const [w, s, e, n] = c.bbox
       const isSel = selectedCity?.city_id === c.city_id
-      const isCal = c.status === 'calibrated_local'
+      const isCal = cityStatus(c) === 'calibrated_local'
       const color = isCal ? '#38bdf8' : '#f59e0b'
 
       const rect = L.rectangle([[s, w], [n, e]], {
@@ -316,7 +318,7 @@ export default function GlobalMap({
         fillColor: color,
         fillOpacity: isSel ? 0.28 : 0.14,
       })
-      const ahTxt = isCal && c.calibration ? `calibrated locally, a_H = ${c.calibration.stage_a_variants.full_training.toFixed(2)}×` : 'raw observations only'
+      const ahTxt = isCal ? 'calibrated locally' : 'raw observations only'
       const tip = `${c.name} — NASA LP DAAC (${ahTxt}, ${c.n_fp.toLocaleString()} cells)`
       rect.bindTooltip(tip, { sticky: true })
       const onPick = () => {
@@ -597,6 +599,9 @@ export default function GlobalMap({
         </div>
       </div>
 
+      {!compact && globalCities && (globalCities.auditSummary
+        ? <CityComparison summary={globalCities.auditSummary} />
+        : <p>V2 city audit unavailable. Map colors and rates show the historical V1 archive.</p>)}
       {cityOverview && (
         <section className="gmap__overview" aria-label={`${cityOverview} calibration overview`}>
           <strong>{cityOverview} · {overviewPlaces.local.length + overviewPlaces.raw.length} study areas</strong>
@@ -627,7 +632,7 @@ export default function GlobalMap({
                   {overviewPlaces.raw.map(p => <button key={p.id} type="button" className="gmap__btn" onClick={() => jumpToPlace(p)}>{p.name.split(',')[0]}</button>)}
                 </div>
               </details>
-              <p>Each local calibration uses that area’s own 2016–2018 observations. These comparisons cover satellite rates, without a national trend verdict.</p>
+              <p>Each local calibration uses that area’s own 2016–2018 observations. The Rif and Middle Atlas study evaluates a separate region. Its results do not apply to individual cities or the whole country.</p>
             </>
           )}
         </section>
@@ -635,8 +640,8 @@ export default function GlobalMap({
       {selectedCity && (
         <div className="gmap__selection" role="status">
           <strong>{selectedCity.name}</strong>
-          <span className={`gmap__tag gmap__tag--${selectedCity.status === 'calibrated_local' ? 'city' : 'raw'}`}>
-            {selectedCity.status === 'calibrated_local' ? 'Calibrated locally' : 'Raw observations only'}
+          <span className={`gmap__tag gmap__tag--${cityStatus(selectedCity) === 'calibrated_local' ? 'city' : 'raw'}`}>
+            {cityStatus(selectedCity) === 'calibrated_local' ? 'Calibrated locally' : 'Raw observations only'}
           </span>
         </div>
       )}
@@ -716,6 +721,7 @@ export default function GlobalMap({
           <div className="gmap__cityhead">
             <div>
               <strong>{selectedCity.name}</strong>{' '}
+              <span>{globalCities?.monthlyVersion === 2 ? 'V2 monthly rates' : 'Historical V1 rates and calibration'} · </span>
               <span className={`gmap__tag ${selectedCity.status === 'calibrated_local' ? 'gmap__tag--city' : 'gmap__tag--raw'}`}>
                 {selectedCity.status === 'calibrated_local' ? 'NASA Colab · Calibrated locally' : 'NASA Colab · Raw observations only'}
               </span>
@@ -733,7 +739,7 @@ export default function GlobalMap({
               {selectedCity.january_rebuild_required && (
                 <details className="gmap__datanotes">
                   <summary>Data notes</summary>
-                  <p>This city uses the v1 tile extraction. January 1–3 tiles are ambiguous in v1, so January months are left out of this card until the v2 rebuild. No January value is filled in or guessed.</p>
+                  <p>The historical V1 rate chart excludes January because overlapping Aqua dates were ambiguous. The separate V2 audit uses repaired checkpoints.</p>
                 </details>
               )}
             </div>
@@ -935,14 +941,14 @@ export default function GlobalMap({
           <details>
             <summary>How to read this map</summary>
             <p>
-              Green outlines are the three evaluated regions (California, British Columbia, and Northern Morocco Rif &amp; Middle Atlas). Cyan boxes ({globalCities?.progress.n_cities_calibrated ?? 41})
-              are cities calibrated on their own 2016–2018 overlap; amber dashed boxes ({globalCities?.progress.n_cities_raw_only ?? 21}) had too few
+              Green outlines are the three evaluated regions (California, British Columbia, and Northern Morocco Rif &amp; Middle Atlas). Cyan boxes ({globalCities?.auditSummary?.n_calibrated ?? globalCities?.progress.n_cities_calibrated ?? '—'})
+              are cities calibrated on their own 2016–2018 overlap; amber dashed boxes ({globalCities?.auditSummary?.n_raw_only ?? globalCities?.progress.n_cities_raw_only ?? '—'}) had too few
               overlap fires and show raw data only. The rose box is the Northern Australia pilot, closed before scoring
               ({transferReports.find(r => r.region.id === 'AU-TOP-END-SAVANNA-V1')?.eligible_evaluation_months ?? 22} of 48 months eligible, minimum 24). No calibration is ever copied from one place to another.
             </p>
             {globalCities?.method_comparison_summary && (
               <p>
-                Across the {globalCities.method_comparison_summary.n_calibrated_cities_scored} calibrated cities, the lowest error comes from raw VIIRS in{' '}
+                In the {globalCities.monthlyVersion === 2 ? 'V2' : 'historical V1'} monthly archive, across the {globalCities.method_comparison_summary.n_calibrated_cities_scored} calibrated cities, the lowest error comes from raw VIIRS in{' '}
                 {globalCities.method_comparison_summary.lowest_mae_winner_counts.raw_handover}, single-factor calibration in{' '}
                 {globalCities.method_comparison_summary.lowest_mae_winner_counts.stage_a_point}, the seasonal baseline in{' '}
                 {globalCities.method_comparison_summary.lowest_mae_winner_counts.seasonal_ratio} and Residual AI in{' '}

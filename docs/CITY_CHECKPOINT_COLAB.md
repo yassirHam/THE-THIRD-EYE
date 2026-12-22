@@ -1,5 +1,13 @@
 # City Checkpoint Reuse & Unified Colab Workflow
 
+## How to interpret a rerun
+
+The original tile inventory and the repaired output folder describe different files. A run can find 17 legacy tiles in the original folder and still skip repair because all 17 repaired tiles already exist in `_open_tile_checkpoints_v2`. The v1 fold diagnostics explain the original 21 raw-only boxes. The v2 audit has 20 raw-only boxes after New Orleans qualified.
+
+Rerunning a phase invalidates its previous result and all later phases. Execute the remaining cells in order. The export includes only the current in-memory reports. For Northern Morocco, the qualification result `eligible_for_evaluation` authorizes scoring. The successful final action is `qualified_and_scored` for 28 months. A qualification file and a scored report serve different purposes.
+
+For a local website rebuild, retain the 17 open-only tile JSONs separately from the seven-report ZIP. The [validated rebuild procedure](CITY_DIRECTION_AUDIT.md) checks the monthly archive against the audited directions. Never use a raw Drive folder containing sealed dates as the open checkpoint directory.
+
 This workflow audits the existing 62-city Google Drive tile checkpoints **before** downloading any new NASA granules, runs the exploratory city direction audit on sanitized open-only copies, supports minimal January-only `v2` boundary repairs on priority tiles, and provides a preregistration-first template for new international regional pilots.
 
 - **Unified Notebook:** [`notebooks/THE_THIRD_EYE_City_Checkpoint_Audit_Colab.ipynb`](../notebooks/THE_THIRD_EYE_City_Checkpoint_Audit_Colab.ipynb)

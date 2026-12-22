@@ -1880,7 +1880,7 @@ export default function Mission() {
                     }}
                   />
                 )}
-                <p className="ms__note">In a separate city evaluation, raw VIIRS had the lowest error in {FACTS.cities.lowestMaeWinners.raw}/{FACTS.cities.calibrated} calibrated areas. <Link to="/methods#simpler">Where simpler methods win →</Link></p>
+                <p className="ms__note">In the historical V1 city evaluation, raw VIIRS had the lowest error in {FACTS.cities.lowestMaeWinners.raw}/{FACTS.cities.calibrated} calibrated areas. <Link to="/methods#simpler">Where simpler methods win →</Link></p>
               </section>
               )}
 

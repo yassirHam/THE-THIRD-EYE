@@ -218,6 +218,13 @@ def _audit(cohort, ckpt_dir=None):
             record, baselines = _local_record(c, tiles)
             cities.append(_city(record, None, baselines))
 
+    summary = summarize_cities(cities)
+    return {"scope": "retrospective_city_boxes", "tau": TAU,
+            "source": "published_summary" if ckpt_dir is None else "local_open_checkpoints",
+            "summary": summary, "cities": cities}
+
+
+def summarize_cities(cities):
     available = [c for c in cities if c["status"] != "unavailable"]
     calibrated = [c for c in available if c["status"] == "calibrated_local"]
     rates = [c for c in calibrated if c["n_paired_eligible"]]
@@ -240,9 +247,7 @@ def _audit(cohort, ckpt_dir=None):
         "n_boxes_with_matched_directions": sum(bool(c["scored_months"]) for c in calibrated),
         "uncertainty_gate": "unavailable_no_validated_city_direction_gate",
     }
-    return {"scope": "retrospective_city_boxes", "tau": TAU,
-            "source": "published_summary" if ckpt_dir is None else "local_open_checkpoints",
-            "summary": summary, "cities": cities}
+    return summary
 
 
 def run_audit(ckpt_dir=None):

@@ -5,6 +5,7 @@ import SiteHeader from '../components/SiteHeader'
 import { FACTS } from '../content/facts'
 import uncertaintyValidation from '../content/uncertaintyValidation.json'
 import regimeHarmonizer from '../content/regimeHarmonizer.json'
+import regimeHarmonizerV2 from '../content/regimeHarmonizerV2.json'
 import { NASA_BRANDING_RULE, SI_USE } from '../lib/credits'
 import './methods.css'
 import { setPageTitle } from '../content/pageTitles'
@@ -59,7 +60,7 @@ function MoroccoComparison() {
   return (
     <figure id="morocco" className="doc__comparison" aria-labelledby="morocco-title">
       <figcaption>
-        <span className="doc__kicker">Morocco &middot; {FACTS.open.period}</span>
+        <span className="doc__kicker">Morocco · Historical V1 rates (33 months/box) · {FACTS.open.period}</span>
         <h3 id="morocco-title">Which estimate comes closest to Aqua?</h3>
         <p>Local calibration was possible in {boxes.length} of {FACTS.cities.morocco.total} boxes.
           The other {FACTS.cities.morocco.rawOnly} have raw observations only.</p>
@@ -84,7 +85,8 @@ function MoroccoComparison() {
       <p role="status" aria-atomic="true"><b>{winners.join(' and ')}</b> {winners.length === 1 ? 'has' : 'share'} the lowest error
         {selected === 'mean' ? ' across ' + active.months + ' eligible box-months, weighting each box equally.'
           : ' in ' + active.name + ' across ' + active.months + ' eligible months.'}</p>
-      <p className="doc__comparison-note">Errors use fire cell-days per 1,000 usable land cell-days.
+      <p className="doc__comparison-note">Errors use fire cell-days per 1,000 usable land cell-days (historical V1, 33 months/box).
+        V2 monthly update ({regimeHarmonizerV2.morocco_7.total_eligible_months / regimeHarmonizerV2.morocco_7.n_geographies} months/box, {regimeHarmonizerV2.morocco_7.total_eligible_months} total): Raw {regimeHarmonizerV2.morocco_7.month_weighted_mae.raw.toFixed(6)} vs Residual AI {regimeHarmonizerV2.morocco_7.month_weighted_mae.residual_ai.toFixed(6)} (Tetouan 0.027732).
         These results measure agreement with Aqua in selected areas. They cannot establish national wildfire trends.</p>
     </figure>
   )
@@ -262,7 +264,8 @@ export default function Methods() {
             <li><b>Matching.</b> We sum detections and usable observations separately for each sensor over the region before dividing. The date replay restricts Aqua to shared UTC dates. The common-pixel check further requires both sensors to have a usable observation in the same grid cell on the same UTC day.</li>
             <li><b>Source</b>: NASA LP DAAC, extracted with Google Earth Engine and a Colab notebook (<code>notebooks/</code> in the repository).</li>
             <li><b>Regions</b>: California (FAO GAUL level 1, code 3218) and British Columbia (GAUL 826). {FACTS.cases.total} months are scored: {FACTS.cases.california} California + {FACTS.cases.britishColumbia} British Columbia (2019 development and 2022–2025 open).</li>
-            <li><b>Cities</b>: {c.total} city boxes ({c.us.total} US, {c.morocco.total} Morocco). {c.calibrated} had enough 2016–2018 overlap fires to calibrate locally ({c.us.calibrated} US + {c.morocco.calibrated} Morocco); {c.rawOnly} stay raw-only ({c.us.rawOnly} US + {c.morocco.rawOnly} Morocco). No factor is copied from one place to another.</li>
+            <li><b>V2 city audit.</b> Of 62 boxes, 42 were calibrated locally (35 US and 7 Moroccan), including New Orleans. The other 20 had raw observations only. No city inherits the separate regional result for the Rif and Middle Atlas.</li>
+            <li><b>Historical V1 rate archive.</b> {c.total} city boxes ({c.us.total} US, {c.morocco.total} Morocco). {c.calibrated} had enough 2016–2018 overlap fires to calibrate locally ({c.us.calibrated} US + {c.morocco.calibrated} Morocco); {c.rawOnly} were raw-only ({c.us.rawOnly} US + {c.morocco.rawOnly} Morocco). No factor is copied from one place to another.</li>
             <li><b>FIRMS hotspots</b> are shown only as a separate view. They are points, not cell-days, so they never enter D, O, baselines or verdicts.</li>
           </ul>
         </section>
@@ -368,36 +371,42 @@ export default function Methods() {
               ({f4(FACTS.aurc.raw)} vs {f4(FACTS.aurc.residualAI)} for Residual AI).
             </li>
             <li>
-              <b>Small city boxes.</b> Across {c.calibrated} calibrated cities, the lowest error comes from raw VIIRS in {c.lowestMaeWinners.raw}, a_H in {c.lowestMaeWinners.aH},
-              the seasonal baseline in {c.lowestMaeWinners.seasonal} and Residual AI in {c.lowestMaeWinners.residualAI}. City boxes have few fires, so calibration often adds noise.
+              <b>V2 monthly city rates (and archived historical V1 baseline).</b> Across 42 calibrated V2 boxes ({regimeHarmonizerV2.cities.total_eligible_months.toLocaleString('en-US')} paired months),
+              the lowest error comes from raw VIIRS in 22, single-factor a_H in 9, the seasonal baseline in 6 and Residual AI in 5
+              (archived historical V1 baseline across {c.calibrated} boxes: raw VIIRS {c.lowestMaeWinners.raw}, a_H {c.lowestMaeWinners.aH}, seasonal {c.lowestMaeWinners.seasonal}, Residual AI {c.lowestMaeWinners.residualAI}).
+              City boxes have few fires, so calibration often adds noise.
             </li>
             <li>
               <b>Choosing which 3 missing days to recover.</b> Over {FACTS.repairSelectors.trials} equal-budget trials, the model-assisted uncertainty-spread rule had the highest net score
               (net gain +{FACTS.repairSelectors.uncertaintySpreadNetGain}). The boundary-impact selector (+{FACTS.repairSelectors.aiSelectorNetGain}) tied random choice (+{FACTS.repairSelectors.randomNetGain}). Six days still lack observations after retrieval, so the public calendar would withhold these simulated decisions.
             </li>
           </ul>
+          <h3>V2 city directions · 2022–2025</h3>
+          <p>On 1,571 paired months in 42 calibrated boxes, raw VIIRS matched Aqua on 556 of 745 issued directions (74.6%). Residual AI matched 517 of 722 (71.6%). In 20 separate raw-only boxes, VIIRS matched 55 of 90 issued directions across 727 paired months. The city comparison uses a fixed margin of ±0.01 fire cell-days per 1,000 usable land cell-days. Two experimental retrospective city uncertainty filters (prior-years agreement and a training-only 80% discrepancy allowance; <code>docs/CITY_UNCERTAINTY.md</code>) were tested on V2, and neither eliminates false claims or directional reversals on small city boxes, so no city uncertainty gate is deployed.</p>
           <MoroccoComparison />
           <p className="doc__takeaway">
-            Leaving out Kenitra changes the lowest average error from raw VIIRS to Residual AI. That sensitivity makes local checks important before applying a correction elsewhere.
+            In the historical V1 Moroccan sample, leaving out Kenitra changes the lowest average error from raw VIIRS to Residual AI. That sensitivity makes local checks important before applying a correction elsewhere.
           </p>
-          <h3>When VIIRS records zero detections</h3>
+          <h3>V2 study · When VIIRS records zero detections</h3>
           <p>
-            VIIRS recorded zero in {regimeHarmonizer.zero_detection_audit.city_zero_viirs_box_months} of {regimeHarmonizer.cities_41.total_eligible_months.toLocaleString('en-US')} eligible city box-months.
-            Aqua still recorded detections in <b>{regimeHarmonizer.zero_detection_audit.zero_viirs_by_aqua.aqua_positive.months}</b> of those months.
-            Forcing the estimate to zero reduced average error in {regimeHarmonizer.zero_detection_audit.cities_improved_by_zero_gate} of 41 boxes overall,
-            but increased error in {regimeHarmonizer.zero_detection_audit.zero_viirs_by_aqua.aqua_positive.worse} of those disagreements.
+            VIIRS recorded zero in {regimeHarmonizerV2.zero_detection_audit.city_zero_viirs_box_months.toLocaleString('en-US')} of {regimeHarmonizerV2.cities.total_eligible_months.toLocaleString('en-US')} eligible V2 city box-months.
+            Aqua still recorded detections in <b>{regimeHarmonizerV2.zero_detection_audit.zero_viirs_by_aqua.aqua_positive.months}</b> of those months.
+            Forcing the estimate to zero reduced average error in {regimeHarmonizerV2.zero_detection_audit.cities_improved_by_zero_gate} of {regimeHarmonizerV2.cities.n_geographies} boxes overall,
+            but increased error in {regimeHarmonizerV2.zero_detection_audit.zero_viirs_by_aqua.aqua_positive.worse} of those disagreements
+            (archived historical V1 baseline across {regimeHarmonizer.cities_41.n_geographies} boxes: {regimeHarmonizer.zero_detection_audit.city_zero_viirs_box_months} of {regimeHarmonizer.cities_41.total_eligible_months.toLocaleString('en-US')} zero-VIIRS months, {regimeHarmonizer.zero_detection_audit.zero_viirs_by_aqua.aqua_positive.months} Aqua-positive, {regimeHarmonizer.zero_detection_audit.zero_viirs_by_aqua.aqua_positive.worse} worse).
           </p>
           <h3>Does switching methods by location help?</h3>
           <p>
             After examining the open results, we tried a rule based on the 2016–2018 calibration factor and its variation across training folds.
-            It selected the zero-adjusted model for both regions and four cities. All four selected city boxes had higher error than raw VIIRS.
-            Across all 41 boxes, raw VIIRS had a mean absolute error of {regimeHarmonizer.cities_41.month_weighted_mae.raw.toFixed(6)} versus {regimeHarmonizer.cities_41.month_weighted_mae.regime_adaptive.toFixed(6)} for the rule.
+            In V2, it selected the zero-adjusted model for both regions and {regimeHarmonizerV2.cities.selected_for_ai_count} cities (Detroit, Fresno and Sacramento).
+            Across all {regimeHarmonizerV2.cities.n_geographies} calibrated boxes, raw VIIRS had a mean absolute error of {regimeHarmonizerV2.cities.month_weighted_mae.raw.toFixed(6)} versus {regimeHarmonizerV2.cities.month_weighted_mae.regime_adaptive.toFixed(6)} for the adaptive rule
+            (archived historical V1 across {regimeHarmonizer.cities_41.n_geographies} boxes: {regimeHarmonizer.cities_41.month_weighted_mae.raw.toFixed(6)} vs {regimeHarmonizer.cities_41.month_weighted_mae.regime_adaptive.toFixed(6)}).
           </p>
           <p className="doc__takeaway">
-            Across the same {regimeHarmonizer.all_43.total_eligible_months.toLocaleString('en-US')} eligible geography-months,
+            Across the {regimeHarmonizerV2.all_geographies.total_eligible_months.toLocaleString('en-US')} eligible V2 geography-months ({regimeHarmonizerV2.all_geographies.n_geographies} geographies),
             keeping raw city estimates and applying Residual AI only to California and British Columbia gave the lowest error among these comparisons
-            (<b>{regimeHarmonizer.all_43.month_weighted_mae.raw_cities_regional_residual_ai.toFixed(6)}</b>).
-            A single regional factor also beat the adaptive rule ({regimeHarmonizer.all_43.month_weighted_mae.raw_cities_regional_a_h.toFixed(6)} versus {regimeHarmonizer.all_43.month_weighted_mae.regime_adaptive.toFixed(6)}).
+            (<b>{regimeHarmonizerV2.all_geographies.month_weighted_mae.raw_cities_regional_residual_ai.toFixed(6)}</b> vs {regimeHarmonizerV2.all_geographies.month_weighted_mae.regime_adaptive.toFixed(6)} for the adaptive rule;
+            archived historical V1 across {regimeHarmonizer.all_43.n_geographies} geographies / {regimeHarmonizer.all_43.total_eligible_months.toLocaleString('en-US')} months: {regimeHarmonizer.all_43.month_weighted_mae.raw_cities_regional_residual_ai.toFixed(6)} vs {regimeHarmonizer.all_43.month_weighted_mae.regime_adaptive.toFixed(6)}).
             These retrospective results leave the published models unchanged.
           </p>
         </section>

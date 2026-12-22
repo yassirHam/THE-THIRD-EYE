@@ -79,7 +79,7 @@ export default function AIContributionPanel({ cases, onInspectCase }: Props) {
         </div>
         <div>
           <span className="ai-contrib__kicker">3 · Where simpler methods win</span>
-          <strong>26 vs 25 sealed directions · 24/41 raw cities</strong>
+          <strong>26 vs 25 sealed directions · raw VIIRS led in 24/41 V1 city boxes</strong>
           <p>
             Removing the learned residual kept 1 more sealed direction (26/31 vs 25/31) and slightly lower MAE on the 38 open issued cases (0.01183 vs 0.01225).
           </p>
