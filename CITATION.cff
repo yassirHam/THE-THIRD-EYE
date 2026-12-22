@@ -11,8 +11,8 @@ authors:
     given-names: "Siham"
   - family-names: "Mazgout"
     given-names: "Rim"
-version: "1.1.0"
-date-released: 2026-12-16
+version: "1.2.0"
+date-released: 2026-12-22
 license: MIT
 repository-code: "https://github.com/yassirHam/THE-THIRD-EYE"
 url: "https://the-third-eye-redemption.vercel.app"
