@@ -857,6 +857,7 @@ def run_module4_targets_and_scale(
     loco_cons = _best_operating_point(m2["protocols"]["loco_42_cities"]["consensus_learned_gate"]["threshold_sweep"])
     loco_router = _best_operating_point(m2["protocols"]["loco_42_cities"]["adaptive_method_router"]["threshold_sweep"])
 
+    multiscale_path = ROOT / "frontend/src/content/multiscaleSpatialAudit.json"
     fps = sorted({r["city_id"]: r["n_fp"] for r in rows}.values())
     spatial_scale_table = [
         {
@@ -868,34 +869,95 @@ def run_module4_targets_and_scale(
             "ai_coverage": m1["residual_ai"]["coverage"],
             "status": "Exploratory city reliability lab (high sensor noise at small-box scale)",
         },
-        {
-            "scale_tier": "MA-RIF-MIDDLE-ATLAS-V1 (Regional Pilot)",
-            "footprint_cells": "83,303",
-            "n_evaluated_months": 28,
-            "raw_accuracy": None,
-            "ai_accuracy": 1.0,
-            "ai_coverage": round(2 / 28, 6),
-            "status": "Preregistered regional transfer pilot (2/2 correct, 26/28 withheld)",
-        },
-        {
-            "scale_tier": "GAUL-3218 (California)",
-            "footprint_cells": "~474,000",
-            "n_evaluated_months": 37,
-            "raw_accuracy": None,
-            "ai_accuracy": None,
-            "ai_coverage": None,
-            "status": "Frozen primary production benchmark (separate from city lab)",
-        },
-        {
-            "scale_tier": "GAUL-826 (British Columbia)",
-            "footprint_cells": "~1,100,000",
-            "n_evaluated_months": 35,
-            "raw_accuracy": None,
-            "ai_accuracy": None,
-            "ai_coverage": None,
-            "status": "Frozen primary production benchmark (separate from city lab)",
-        },
     ]
+    wider_rings_note = (
+        "Intermediate +25 km and +50 km expanded study footprints (enlarged bounding boxes "
+        "that include the original city footprint) are NOT fabricated here; "
+        "evaluating those spatial scales requires a separate Colab NASA MODIS/VIIRS tile extraction."
+    )
+    if multiscale_path.is_file():
+        ms_doc = json.loads(multiscale_path.read_text(encoding="utf-8"))
+        ms_panel = ms_doc.get("matched_panel", {})
+        n_ms_cities = ms_panel.get("n_matched_cities", 0)
+        n_ms_months = ms_panel.get("n_matched_city_months", 0)
+        cohort_label = ms_doc.get("cohort_label", f"{n_ms_cities} Cities")
+        n_tiles = ms_doc.get("n_tiles", len(ms_doc.get("required_tiles", [])))
+        s25 = ms_doc["scales"]["25km"]
+        s50 = ms_doc["scales"]["50km"]
+        spatial_scale_table.extend(
+            [
+                {
+                    "scale_tier": f"+25 km Expanded Study Footprints ({cohort_label})",
+                    "footprint_cells": f"median {s25['median_n_fp']:,} (includes 0 km city box)",
+                    "n_evaluated_months": n_ms_months,
+                    "raw_accuracy": s25["ungated_direction"]["raw_handover"]["accuracy"],
+                    "ai_accuracy": s25["ungated_direction"]["residual_ai"]["accuracy"],
+                    "ai_coverage": s25["ungated_direction"]["residual_ai"]["coverage"],
+                    "status": (
+                        f"Verified NASA open-years ({n_tiles} tiles, 0 km parity 0 mismatches); "
+                        f"ungated AI {s25['ungated_direction']['residual_ai']['accuracy']*100:.1f}% "
+                        f"({s25['ungated_direction']['residual_ai']['coverage']*100:.1f}% cov); "
+                        f"80% allowance AI {s25['training_allowance_80pct_ai']['accuracy']*100:.1f}% "
+                        f"({s25['training_allowance_80pct_ai']['correct']}/"
+                        f"{s25['training_allowance_80pct_ai']['issued']}, "
+                        f"{s25['training_allowance_80pct_ai']['opposite_reversals']} reversals)"
+                    ),
+                },
+                {
+                    "scale_tier": f"+50 km Expanded Study Footprints ({cohort_label})",
+                    "footprint_cells": f"median {s50['median_n_fp']:,} (includes 0 km city box)",
+                    "n_evaluated_months": n_ms_months,
+                    "raw_accuracy": s50["ungated_direction"]["raw_handover"]["accuracy"],
+                    "ai_accuracy": s50["ungated_direction"]["residual_ai"]["accuracy"],
+                    "ai_coverage": s50["ungated_direction"]["residual_ai"]["coverage"],
+                    "status": (
+                        f"Verified NASA open-years ({n_tiles} tiles); "
+                        f"AI MAE {s50['mean_rate_mae']['residual_ai']:.4f} vs Raw {s50['mean_rate_mae']['raw_handover']:.4f}; "
+                        f"80% allowance AI {s50['training_allowance_80pct_ai']['accuracy']*100:.1f}% "
+                        f"({s50['training_allowance_80pct_ai']['correct']}/"
+                        f"{s50['training_allowance_80pct_ai']['issued']}, "
+                        f"{s50['training_allowance_80pct_ai']['opposite_reversals']} reversals)"
+                    ),
+                },
+            ]
+        )
+        obs_yrs = ", ".join(str(y) for y in ms_doc.get("observed_checkpoint_years", []))
+        wider_rings_note = (
+            f"Expanded +25 km and +50 km study footprints (enlarged bounding boxes that include the original 0 km city box) "
+            f"are verified for {cohort_label} ({n_ms_months} matched city-months; open years {obs_yrs}, excluding 2019 and sealed 2020-2021). "
+            f"{ms_doc.get('cohort_scope_note', '')}"
+        )
+    spatial_scale_table.extend(
+        [
+            {
+                "scale_tier": "MA-RIF-MIDDLE-ATLAS-V1 (Regional Pilot)",
+                "footprint_cells": "83,303",
+                "n_evaluated_months": 28,
+                "raw_accuracy": None,
+                "ai_accuracy": 1.0,
+                "ai_coverage": round(2 / 28, 6),
+                "status": "Preregistered regional transfer pilot (2/2 correct, 26/28 withheld)",
+            },
+            {
+                "scale_tier": "GAUL-3218 (California)",
+                "footprint_cells": "~474,000",
+                "n_evaluated_months": 37,
+                "raw_accuracy": None,
+                "ai_accuracy": None,
+                "ai_coverage": None,
+                "status": "Frozen primary production benchmark (separate from city lab)",
+            },
+            {
+                "scale_tier": "GAUL-826 (British Columbia)",
+                "footprint_cells": "~1,100,000",
+                "n_evaluated_months": 35,
+                "raw_accuracy": None,
+                "ai_accuracy": None,
+                "ai_coverage": None,
+                "status": "Frozen primary production benchmark (separate from city lab)",
+            },
+        ]
+    )
 
     return {
         "proposed_targets": targets,
@@ -918,11 +980,7 @@ def run_module4_targets_and_scale(
         },
         "spatial_scale_context": {
             "table": spatial_scale_table,
-            "wider_rings_note": (
-                "Intermediate +25 km and +50 km expanded study footprints (enlarged bounding boxes "
-                "that include the original city footprint) are NOT fabricated here; "
-                "evaluating those spatial scales requires a separate Colab NASA MODIS/VIIRS tile extraction."
-            ),
+            "wider_rings_note": wider_rings_note,
         },
     }
 

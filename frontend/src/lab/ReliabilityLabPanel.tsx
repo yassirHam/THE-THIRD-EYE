@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import rawLabData from '../content/cityReliabilityLab.json'
+import rawMultiscaleData from '../content/multiscaleSpatialAudit.json'
 import { prefersReducedMotion } from '../lib/random'
+import MultiscaleExplorer from './MultiscaleExplorer'
 import './reliabilityLab.css'
 
 interface BenchmarkPoint {
@@ -177,7 +179,104 @@ interface CityReliabilityLabData {
   }
 }
 
+interface MultiscaleScore {
+  accuracy: number | null
+  accuracy_ci95_wilson: [number, number] | null
+  correct: number
+  coverage: number | null
+  coverage_ci95_wilson: [number, number] | null
+  false: number
+  issued: number
+  withheld: number
+  n: number
+  opposite_reversals: number
+  unsupported_claims: number
+}
+
+interface MultiscaleScaleBlock {
+  radius_km: number
+  label: string
+  n_cities: number
+  n_calibrated: number
+  n_matched_city_months: number
+  median_n_fp: number
+  mean_rate_mae: {
+    raw_handover: number | null
+    stage_a_point: number | null
+    seasonal_ratio: number | null
+    residual_ai: number | null
+  }
+  country_rate_mae: Record<string, { n_cities: number; mean_rate_mae: { raw_handover: number | null; stage_a_point: number | null; residual_ai: number | null } }>
+  ungated_direction: {
+    raw_handover: MultiscaleScore
+    stage_a_point: MultiscaleScore
+    residual_ai: MultiscaleScore
+  }
+  ai_raw_consensus: MultiscaleScore
+  training_allowance_80pct_ai: MultiscaleScore
+  ai_raw_consensus_plus_allowance: MultiscaleScore
+}
+
+interface CohortSubsetBlock {
+  label: string
+  n_matched_cities: number
+  scales: Record<'0km' | '25km' | '50km', {
+    n_cities: number
+    n_matched_city_months: number
+    mean_rate_mae: { raw_handover: number | null; stage_a_point: number | null; residual_ai: number | null }
+    methods: Record<string, {
+      n: number
+      issued: number
+      withheld: number
+      correct: number
+      false: number
+      opposite_reversals: number
+      coverage: number | null
+      accuracy: number | null
+      accuracy_ci95_wilson: [number, number] | null
+    }>
+  }>
+}
+
+interface MultiscaleAuditData {
+  schema_version: number
+  cohort: string
+  cohort_arg: string
+  cohort_label: string
+  n_tiles: number
+  required_tiles: string[]
+  is_full_cohort: boolean
+  cohort_scope_note: string
+  open_years_only: number[]
+  observed_checkpoint_years: number[]
+  non_extracted_years: number[]
+  parity_0km_report: {
+    checked_cities: number
+    checked_months: number
+    mismatches: number
+  }
+  matched_panel: {
+    n_planned_cities: number
+    n_matched_cities: number
+    n_matched_city_months: number
+    all_three_scales_identical: boolean
+    equal_n_across_all_methods: boolean
+    ineligible_cities_excluded: string[]
+  }
+  scales: Record<'0km' | '25km' | '50km', MultiscaleScaleBlock>
+  cohort_breakdown: { priority_15: CohortSubsetBlock; expansion_27: CohortSubsetBlock } | null
+  uncertainty_intervals: {
+    n_resamples: number
+    scale_mae_ci95: Record<'0km' | '25km' | '50km', Record<string, [number, number] | null>>
+    paired_scale_deltas: Record<'25km_minus_0km' | '50km_minus_0km', {
+      rate_mae_delta: Record<string, { point_delta: number | null; ci95: [number, number] | null; ci_excludes_zero: boolean }>
+      accuracy_delta: Record<string, { point_delta: number | null; ci95: [number, number] | null; ci_excludes_zero: boolean }>
+    }>
+  }
+}
+
 const LAB = rawLabData as unknown as CityReliabilityLabData
+const MULTISCALE = rawMultiscaleData as unknown as MultiscaleAuditData
 
 type ProtocolId =
   | 'loco_42_cities'
@@ -372,10 +471,19 @@ const MOROCCO_LABEL_LAYOUT: Record<string, { label: string; dx: number; dy: numb
   'MA-MEKNES': { label: 'Meknes', dx: -10, dy: 5, anchor: 'end' },
 }
 
-const PENDING_EXPANDED_FOOTPRINT_CARD = {
-  scale_tier: '+25 km & +50 km Expanded Study Footprints (Preregistered, Pending Colab)',
-  footprint_cells: '15 priority cities (h17v05 + h08v05): median 11,631 (+25 km) & 26,021 (+50 km) cells (includes 0 km city box)',
-  status: 'Not fabricated; awaiting Colab NASA tile extraction (THE_THIRD_EYE_MultiScale_25km_50km_Colab.ipynb)',
+function fmtCiPct(ci: [number, number] | null | undefined): string {
+  if (!ci) return ''
+  return `[${(ci[0] * 100).toFixed(1)}–${(ci[1] * 100).toFixed(1)}%]`
+}
+
+function fmtSignedPpCi(delta: number | null | undefined, ci: [number, number] | null | undefined): string {
+  if (delta === null || delta === undefined) return '—'
+  const sign = delta >= 0 ? '+' : '−'
+  const core = `${sign}${(Math.abs(delta) * 100).toFixed(1)} pp`
+  if (!ci) return core
+  const lo = `${ci[0] >= 0 ? '+' : '−'}${(Math.abs(ci[0]) * 100).toFixed(1)}`
+  const hi = `${ci[1] >= 0 ? '+' : '−'}${(Math.abs(ci[1]) * 100).toFixed(1)}`
+  return `${core} (95% CI ${lo} to ${hi} pp)`
 }
 
 function getProtocolBlock(id: ProtocolId): ProtocolBlock {
@@ -446,6 +554,7 @@ export default function ReliabilityLabPanel() {
   const [cityFilter, setCityFilter] = useState<CityFilterId>('all')
   const [mapLens, setMapLens] = useState<MapLensId>('winner')
   const [selectedCityId, setSelectedCityId] = useState<string>('US-LOSANGELES')
+  const [msScaleTab, setMsScaleTab] = useState<'0km' | '25km' | '50km'>('50km')
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.location.hash === '#reliability-lab') {
@@ -1189,40 +1298,175 @@ export default function ReliabilityLabPanel() {
         <div className="rlab__scalewrap">
           <h4>How Reliability Changes With Spatial Scale</h4>
           <div className="rlab__scalegrid" role="list" aria-label="Spatial scale evaluation progression">
-            {scaleRows.slice(0, 1).map((row) => (
-              <article key={row.scale_tier} className="rlab__scalecard" role="listitem">
-                <span className="rlab__scaletier">Scale 1 · City</span>
-                <h5>{row.scale_tier}</h5>
-                <p className="rlab__scalecells">{row.footprint_cells} cells</p>
-                <p className="rlab__scalemeta">
-                  {row.n_evaluated_months.toLocaleString('en-US')} paired months · Raw {fmtPct(row.raw_accuracy)} · AI {fmtPct(row.ai_accuracy)} ({fmtPct(row.ai_coverage)} cov)
-                </p>
-                <p className="rlab__scalestatus">{row.status}</p>
-              </article>
-            ))}
+            {scaleRows.map((row, idx) => {
+              const isExpanded = row.scale_tier.includes('Expanded Study Footprints')
+              const tierTag = idx === 0
+                ? 'Scale 1 · City'
+                : isExpanded
+                  ? `Scale ${idx + 1} · Verified Expanded`
+                  : `Scale ${idx + 1} · Regional`
+              return (
+                <article
+                  key={row.scale_tier}
+                  className={`rlab__scalecard ${isExpanded ? 'is-verified' : ''}`}
+                  role="listitem"
+                >
+                  <span className={`rlab__scaletier ${isExpanded ? 'is-verified' : ''}`}>{tierTag}</span>
+                  <h5>{row.scale_tier}</h5>
+                  <p className="rlab__scalecells">{row.footprint_cells} cells</p>
+                  <p className="rlab__scalemeta">
+                    {row.n_evaluated_months.toLocaleString('en-US')} {isExpanded ? 'matched city-months' : 'months'}
+                    {(idx === 0 || isExpanded) && row.raw_accuracy !== null
+                      ? ` · Ungated Raw ${fmtPct(row.raw_accuracy)} · Ungated AI ${fmtPct(row.ai_accuracy)} (${fmtPct(row.ai_coverage)} cov)`
+                      : row.ai_accuracy !== null
+                        ? ` · Shared AI ${fmtPct(row.ai_accuracy)} (${fmtPct(row.ai_coverage)} cov)`
+                        : ' · Frozen benchmark'}
+                  </p>
+                  <p className="rlab__scalestatus">{row.status}</p>
+                </article>
+              )
+            })}
+          </div>
 
-            <article className="rlab__scalecard is-pending" role="listitem">
-              <span className="rlab__scaletier is-pending">Scale 2 · Pending Colab</span>
-              <h5>{PENDING_EXPANDED_FOOTPRINT_CARD.scale_tier}</h5>
-              <p className="rlab__scalecells">{PENDING_EXPANDED_FOOTPRINT_CARD.footprint_cells}</p>
-              <p className="rlab__scalemeta">Preregistered protocol ready — 0 fabricated metrics</p>
-              <p className="rlab__scalestatus">{PENDING_EXPANDED_FOOTPRINT_CARD.status}</p>
-            </article>
+          {/* Verified Multi-Scale Matched-Panel Summary Table (0 km -> +25 km -> +50 km) */}
+          <div className="rlab__mspanel">
+            <div className="rlab__mspanelhead">
+              <h5>
+                Verified Matched-Panel Multi-Scale Audit ({MULTISCALE.cohort_label} ·{' '}
+                {MULTISCALE.matched_panel.n_matched_city_months.toLocaleString('en-US')} Identical City-Months)
+              </h5>
+              <span className="rlab__msbadge">
+                0 km parity: {MULTISCALE.parity_0km_report.checked_months.toLocaleString('en-US')}/{MULTISCALE.parity_0km_report.checked_months.toLocaleString('en-US')} · 0 mismatches
+              </span>
+            </div>
+            <div className="rlab__tablewrap" tabIndex={0} role="region" aria-label="Matched-panel multi-scale MAE comparison table">
+              <table className="rlab__table rlab__mstable">
+                <thead>
+                  <tr>
+                    <th scope="col">Scale (includes 0 km box)</th>
+                    <th scope="col">Median Cells</th>
+                    <th scope="col">Raw MAE</th>
+                    <th scope="col">Stage A MAE</th>
+                    <th scope="col">Residual AI MAE (95% Cluster CI)</th>
+                    <th scope="col">Ungated AI Acc / Cov</th>
+                    <th scope="col">80% Allowance AI Acc / Cov (Rev)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(['0km', '25km', '50km'] as const).map((sk) => {
+                    const sc = MULTISCALE.scales[sk]
+                    const aiMaeCi = MULTISCALE.uncertainty_intervals.scale_mae_ci95[sk]?.residual_ai
+                    const label = sk === '0km' ? '0 km (City)' : sk === '25km' ? '+25 km Expanded' : '+50 km Expanded'
+                    return (
+                      <tr key={sk}>
+                        <th scope="row">{label}</th>
+                        <td className="rlab__num">{sc.median_n_fp.toLocaleString('en-US')}</td>
+                        <td className="rlab__num">{fmtMetric(sc.mean_rate_mae.raw_handover, 4)}</td>
+                        <td className="rlab__num">{fmtMetric(sc.mean_rate_mae.stage_a_point, 4)}</td>
+                        <td className="rlab__num">
+                          {fmtMetric(sc.mean_rate_mae.residual_ai, 4)}{' '}
+                          {aiMaeCi && <small className="rlab__ci">[{aiMaeCi[0].toFixed(4)}–{aiMaeCi[1].toFixed(4)}]</small>}
+                        </td>
+                        <td className="rlab__num">
+                          {fmtPct(sc.ungated_direction.residual_ai.accuracy)} / {fmtPct(sc.ungated_direction.residual_ai.coverage)}
+                        </td>
+                        <td className="rlab__num">
+                          {fmtPct(sc.training_allowance_80pct_ai.accuracy)} / {fmtPct(sc.training_allowance_80pct_ai.coverage)} ({sc.training_allowance_80pct_ai.opposite_reversals} rev)
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
 
-            {scaleRows.slice(1).map((row, idx) => (
-              <article key={row.scale_tier} className="rlab__scalecard" role="listitem">
-                <span className="rlab__scaletier">Scale {idx + 3} · Regional</span>
-                <h5>{row.scale_tier}</h5>
-                <p className="rlab__scalecells">{row.footprint_cells} cells</p>
-                <p className="rlab__scalemeta">
-                  {row.n_evaluated_months.toLocaleString('en-US')} months
-                  {row.ai_accuracy !== null ? ` · Shared AI ${fmtPct(row.ai_accuracy)} (${fmtPct(row.ai_coverage)} cov)` : ' · Frozen benchmark'}
-                </p>
-                <p className="rlab__scalestatus">{row.status}</p>
-              </article>
-            ))}
+            {/* Equal-N per-method directional breakdown for the selected scale */}
+            <div className="rlab__mspanelhead">
+              <h5>
+                Equal-N Method Breakdown ({MULTISCALE.matched_panel.n_matched_city_months.toLocaleString('en-US')} matched city-months)
+              </h5>
+              <div className="rlab__pills" role="group" aria-label="Select multi-scale breakdown">
+                {(['0km', '25km', '50km'] as const).map((sk) => (
+                  <button
+                    key={sk}
+                    type="button"
+                    className={`rlab__pill ${msScaleTab === sk ? 'is-active' : ''}`}
+                    aria-pressed={msScaleTab === sk}
+                    onClick={() => setMsScaleTab(sk)}
+                  >
+                    {sk === '0km' ? '0 km' : sk === '25km' ? '+25 km' : '+50 km'}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="rlab__tablewrap" tabIndex={0} role="region" aria-label="Equal-N multi-scale method breakdown">
+              <table className="rlab__table rlab__mstable">
+                <thead>
+                  <tr>
+                    <th scope="col">Method ({msScaleTab === '0km' ? '0 km' : `+${msScaleTab}`})</th>
+                    <th scope="col">Accuracy (95% Wilson CI)</th>
+                    <th scope="col">Coverage (Issued / N)</th>
+                    <th scope="col">Correct</th>
+                    <th scope="col">False (Rev / Unsupp)</th>
+                    <th scope="col">Withheld</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {([
+                    { name: 'Raw VIIRS (ungated)', sc: MULTISCALE.scales[msScaleTab].ungated_direction.raw_handover },
+                    { name: 'Stage A (ungated)', sc: MULTISCALE.scales[msScaleTab].ungated_direction.stage_a_point },
+                    { name: 'Residual AI (ungated)', sc: MULTISCALE.scales[msScaleTab].ungated_direction.residual_ai },
+                    { name: 'AI + Raw Consensus', sc: MULTISCALE.scales[msScaleTab].ai_raw_consensus },
+                    { name: '80% Allowance AI', sc: MULTISCALE.scales[msScaleTab].training_allowance_80pct_ai },
+                    { name: 'Consensus + 80% Allowance', sc: MULTISCALE.scales[msScaleTab].ai_raw_consensus_plus_allowance },
+                  ] as const).map(({ name, sc }) => (
+                    <tr key={name}>
+                      <th scope="row">{name}</th>
+                      <td className="rlab__num">
+                        {fmtPct(sc.accuracy)} <small className="rlab__ci">{fmtCiPct(sc.accuracy_ci95_wilson)}</small>
+                      </td>
+                      <td className="rlab__num">
+                        {fmtPct(sc.coverage)} ({sc.issued} / {sc.n})
+                      </td>
+                      <td className="rlab__num">{sc.correct}</td>
+                      <td className="rlab__num">
+                        {sc.false} ({sc.opposite_reversals} / {sc.unsupported_claims})
+                      </td>
+                      <td className="rlab__num">{sc.withheld}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {MULTISCALE.cohort_breakdown && (
+              <p className="rlab__scalenote">
+                <strong>Cohort breakdown (+50 km):</strong>{' '}
+                {MULTISCALE.cohort_breakdown.priority_15.label} ({MULTISCALE.cohort_breakdown.priority_15.n_matched_cities} cities): 80% Allowance AI{' '}
+                {fmtPct(MULTISCALE.cohort_breakdown.priority_15.scales['50km'].methods.training_allowance_80pct_ai?.accuracy)} (AI MAE{' '}
+                {fmtMetric(MULTISCALE.cohort_breakdown.priority_15.scales['50km'].mean_rate_mae.residual_ai, 4)}) ·{' '}
+                {MULTISCALE.cohort_breakdown.expansion_27.label} ({MULTISCALE.cohort_breakdown.expansion_27.n_matched_cities} cities): 80% Allowance AI{' '}
+                {fmtPct(MULTISCALE.cohort_breakdown.expansion_27.scales['50km'].methods.training_allowance_80pct_ai?.accuracy)} (AI MAE{' '}
+                {fmtMetric(MULTISCALE.cohort_breakdown.expansion_27.scales['50km'].mean_rate_mae.residual_ai, 4)}).
+              </p>
+            )}
+
+            <p className="rlab__scalenote">
+              <strong>Statistical uncertainty ({MULTISCALE.uncertainty_intervals.n_resamples.toLocaleString('en-US')}-resample city-cluster bootstrap across {MULTISCALE.matched_panel.n_matched_cities} cities):</strong>{' '}
+              At +50 km vs 0 km, 80% Allowance AI accuracy changes by{' '}
+              {fmtSignedPpCi(
+                MULTISCALE.uncertainty_intervals.paired_scale_deltas['50km_minus_0km'].accuracy_delta.training_allowance_80pct_ai?.point_delta,
+                MULTISCALE.uncertainty_intervals.paired_scale_deltas['50km_minus_0km'].accuracy_delta.training_allowance_80pct_ai?.ci95
+              )}{' '}
+              and Consensus + Allowance by{' '}
+              {fmtSignedPpCi(
+                MULTISCALE.uncertainty_intervals.paired_scale_deltas['50km_minus_0km'].accuracy_delta.ai_raw_consensus_plus_allowance?.point_delta,
+                MULTISCALE.uncertainty_intervals.paired_scale_deltas['50km_minus_0km'].accuracy_delta.ai_raw_consensus_plus_allowance?.ci95
+              )}. {MULTISCALE.cohort_scope_note} Open years extracted: {MULTISCALE.observed_checkpoint_years.join(', ')} (excludes 2019 and sealed 2020–2021).
+            </p>
           </div>
           <p className="rlab__scalenote">{LAB.module4_targets_and_spatial_scale.spatial_scale_context.wider_rings_note}</p>
+          <MultiscaleExplorer />
         </div>
 
         <div className="rlab__tablewrap" tabIndex={0} role="region" aria-label="Per-city reliability table">

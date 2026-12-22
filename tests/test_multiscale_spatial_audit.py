@@ -106,12 +106,20 @@ def test_synthetic_evaluate_end_to_end_and_rejects_sealed_years(tmp_path: Path) 
 
     res = msa.evaluate_multiscale(good_dir, cohort="priority", verify_0km_parity=False)
     assert res["cohort"] == "PRIORITY_2_TILES"
+    assert res["open_years_only"] == [2016, 2017, 2018, 2022, 2023, 2024, 2025]
+    assert res["observed_checkpoint_years"] == [2016, 2017, 2018, 2022, 2023, 2024, 2025]
+    assert 2019 not in res["open_years_only"]
+    assert res["non_extracted_years"] == [2019, 2020, 2021]
     assert res["sealed_years_excluded"] == [2020, 2021]
+    assert res["matched_panel"]["all_three_scales_identical"] is True
+    assert res["matched_panel"]["n_matched_cities"] == 15
+    assert res["uncertainty_intervals"]["n_resamples"] == msa.BOOTSTRAP_RESAMPLES
     for label in ("0km", "25km", "50km"):
         s = res["scales"][label]
         assert s["n_cities"] == 15
         assert s["n_calibrated"] == 15
         assert s["ungated_direction"]["residual_ai"]["n"] > 0
+        assert s["ungated_direction"]["residual_ai"]["accuracy_ci95_wilson"] is not None
         assert s["ai_raw_consensus"]["n"] > 0
         assert s["training_allowance_80pct_ai"]["n"] > 0
 
@@ -139,10 +147,16 @@ def test_colab_notebook_ast_and_guardrails() -> None:
     assert "'checkpoint_schema_version': 2" in all_source
     assert "'aqua_dates_deduplicated': True" in all_source
     assert "'viirs_dates_deduplicated': True" in all_source
-    assert "multiscale_25km_50km_bundle.zip" in all_source
+    assert "multiscale_25km_50km_bundle_{COHORT}.zip" in all_source
     assert "verify_0km_parity=True" in all_source
     assert "remaining_tile_years_for_footprints" in all_source
     assert "'completed_years_by_key'" in all_source
+    assert "hf.visititems(" in all_source
+    assert "(qa & 3) == 2" in all_source
+    assert "search_with_retry(" in all_source
+    assert "download_with_retry(" in all_source
+    assert "VNP_Grid_Fire" not in all_source
+    assert "VALID_OBS_VALUES" not in all_source
 
 
 def test_checkpoint_completeness_prevents_priority_to_all_skip() -> None:
@@ -205,3 +219,119 @@ def test_checkpoint_completeness_prevents_priority_to_all_skip() -> None:
     rem_full, miss_full = msa.remaining_tile_years_for_footprints(full_doc, all_h08, open_years)
     assert rem_full == []
     assert miss_full == []
+
+
+def test_expansion_cohort_disjoint_from_priority_and_unions_to_all() -> None:
+    prio = msa.build_multiscale_plan(cohort="priority")
+    exp = msa.build_multiscale_plan(cohort="expansion")
+    full = msa.build_multiscale_plan(cohort="all")
+    prio_ids = {c["city_id"] for c in prio["cities"]}
+    exp_ids = {c["city_id"] for c in exp["cities"]}
+    full_ids = {c["city_id"] for c in full["cities"]}
+    assert len(prio_ids) == 15
+    assert len(exp_ids) == 27
+    assert prio_ids.isdisjoint(exp_ids)
+    assert prio_ids | exp_ids == full_ids
+
+
+def test_checked_in_multiscale_artifact_integrity() -> None:
+    """Cohort-aware check for multiscaleSpatialAudit.json (works for priority, expansion, or all)."""
+    assert msa.FRONTEND_OUT_PATH.is_file()
+    doc = json.loads(msa.FRONTEND_OUT_PATH.read_text(encoding="utf-8"))
+    assert doc["cohort"] in ("PRIORITY_2_TILES", "EXPANSION_27_CITIES", "ALL_42_CALIBRATED")
+    assert doc["cohort_label"]
+    assert doc["open_years_only"] == [2016, 2017, 2018, 2022, 2023, 2024, 2025]
+    assert doc["observed_checkpoint_years"] == [2016, 2017, 2018, 2022, 2023, 2024, 2025]
+    assert 2019 not in doc["open_years_only"]
+    assert 2019 not in doc["observed_checkpoint_years"]
+    assert doc["parity_0km_report"]["mismatches"] == 0
+    assert doc["parity_0km_report"]["checked_cities"] == doc["matched_panel"]["n_planned_cities"]
+    assert doc["matched_panel"]["equal_n_across_all_methods"] is True
+    n_matched = doc["matched_panel"]["n_matched_city_months"]
+    assert n_matched > 0
+    for sk in ("0km", "25km", "50km"):
+        sc = doc["scales"][sk]
+        assert sc["mean_rate_mae"]["seasonal_ratio"] is not None
+        # Every method must be evaluated on the exact same N matched city-months
+        for block in (
+            sc["ungated_direction"]["raw_handover"],
+            sc["ungated_direction"]["stage_a_point"],
+            sc["ungated_direction"]["residual_ai"],
+            sc["ai_raw_consensus"],
+            sc["training_allowance_80pct_ai"],
+            sc["ai_raw_consensus_plus_allowance"],
+        ):
+            assert block["n"] == n_matched
+            assert block["issued"] + block["withheld"] == n_matched
+            assert block["accuracy_ci95_wilson"] is not None
+    if doc["cohort"] == "ALL_42_CALIBRATED":
+        assert doc["cohort_breakdown"] is not None
+        assert "priority_15" in doc["cohort_breakdown"]
+        assert "expansion_27" in doc["cohort_breakdown"]
+
+    # Pillar A: Adaptive spatial resolution
+    asr = doc["adaptive_spatial_resolution"]
+    assert "fixed_scales_local_0km_reference" in asr
+    for sk in ("25km", "50km"):
+        assert asr["fixed_scales_local_0km_reference"][sk]["n"] == n_matched
+    for v_key in ("allowance_ai", "consensus_plus_allowance"):
+        v_blk = asr["variants"][v_key]
+        assert v_blk["own_scale_reference"]["n"] == n_matched
+        assert v_blk["local_0km_reference"]["n"] == n_matched
+        esc_n = v_blk["scale_selection_counts"]["25km"] + v_blk["scale_selection_counts"]["50km"]
+        assert v_blk["escalated_only_own_scale"]["n"] == esc_n
+        assert v_blk["escalated_only_local_0km"]["n"] == esc_n
+        assert sum(v_blk["scale_selection_counts"].values()) == n_matched
+
+    # Pillar D: Spatial dependence & non-overlapping sensitivity
+    sd = doc["spatial_dependence"]
+    assert sd["spatial_clusters_50km"]["n_clusters"] >= 1
+    assert "all_pairs" in sd["overlap_by_scale"]["50km"]
+    assert len(sd["overlap_by_scale"]["50km"]["all_pairs"]) == sd["overlap_by_scale"]["50km"]["n_overlapping_pairs"]
+    assert "cross_cohort_overlap_50km" in sd
+    assert sd["cross_cohort_overlap_50km"]["n_pairs"] >= 1
+    no_ov = sd["non_overlapping_sensitivity_50km"]
+    assert no_ov["n_cities"] >= 1
+    assert set(no_ov["city_ids"]).isdisjoint(set(no_ov["excluded_due_to_overlap"]))
+    assert sd["country_breakdown"]
+
+    # Pillar C: Diagnostic cases across all 5 categories
+    dc = doc["diagnostic_cases"]
+    for cat in ("ai_corrects_raw", "ai_introduces_error", "expansion_helps", "expansion_hurts", "all_must_abstain"):
+        assert cat in dc and isinstance(dc[cat], list) and len(dc[cat]) >= 1
+
+
+def test_adaptive_spatial_resolution_logic_and_scope_divergence() -> None:
+    """Deterministic unit test for target-free 0 -> 25 -> 50 -> Abstain escalation and scope divergence."""
+    matched_cities = ["TEST-CITY"]
+    matched_by_city = {"TEST-CITY": ["2024-07", "2024-08", "2024-09"]}
+
+    def _rec(allow: float, rows: dict[str, tuple[int, int, int, float]]) -> dict:
+        # rows: ym -> (ref, raw_dir, ai_dir, r_ai); baseline=0.10
+        return {
+            "allowance": allow,
+            "baselines": {7: {"rate": 0.10}, 8: {"rate": 0.10}, 9: {"rate": 0.10}},
+            "monthly_by_ym": {ym: {"r_ai": r_ai} for ym, (_, _, _, r_ai) in rows.items()},
+            "scored_by_ym": {
+                ym: {"reference": ref, "raw_handover": r_dir, "residual_ai": a_dir}
+                for ym, (ref, r_dir, a_dir, _) in rows.items()
+            },
+        }
+
+    # Month 07: clears 0km (+1, ref=+1)
+    # Month 08: fails 0km (ref=0), clears +25km (+1, ref_25km=+1 -> own-scale right, local 0km wrong!)
+    # Month 09: fails all 3 scales -> Abstain
+    raw_records = {
+        "0km": {"TEST-CITY": _rec(0.05, {"2024-07": (1, 1, 1, 0.25), "2024-08": (0, 1, 1, 0.12), "2024-09": (1, 1, 1, 0.11)})},
+        "25km": {"TEST-CITY": _rec(0.05, {"2024-07": (1, 1, 1, 0.25), "2024-08": (1, 1, 1, 0.22), "2024-09": (1, 1, 1, 0.12)})},
+        "50km": {"TEST-CITY": _rec(0.05, {"2024-07": (1, 1, 1, 0.25), "2024-08": (1, 1, 1, 0.22), "2024-09": (1, 1, 1, 0.12)})},
+    }
+    res = msa._evaluate_adaptive_spatial_resolution(matched_cities, matched_by_city, raw_records)
+    blk = res["variants"]["allowance_ai"]
+    assert blk["scale_selection_counts"] == {"0km": 1, "25km": 1, "50km": 0, "abstain": 1}
+    assert blk["own_scale_reference"]["correct"] == 2
+    assert blk["own_scale_reference"]["issued"] == 2
+    assert blk["local_0km_reference"]["correct"] == 1
+    assert blk["local_0km_reference"]["false"] == 1
+    assert blk["escalated_only_own_scale"]["correct"] == 1
+    assert blk["escalated_only_local_0km"]["correct"] == 0

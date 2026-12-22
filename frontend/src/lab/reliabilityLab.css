@@ -686,6 +686,11 @@
   background: rgba(229, 164, 59, 0.06);
 }
 
+.rlab__scalecard.is-verified {
+  border: 1.5px solid rgba(107, 224, 154, 0.55);
+  background: rgba(107, 224, 154, 0.05);
+}
+
 .rlab__scaletier {
   font-size: 0.7rem;
   text-transform: uppercase;
@@ -696,6 +701,53 @@
 
 .rlab__scaletier.is-pending {
   color: #e5a43b;
+}
+
+.rlab__scaletier.is-verified {
+  color: #6be09a;
+}
+
+.rlab__mspanel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.25rem;
+  min-width: 0;
+}
+
+.rlab__mspanelhead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.rlab__mspanelhead h5 {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #e5d9bc;
+}
+
+.rlab__msbadge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #6be09a;
+  background: rgba(107, 224, 154, 0.12);
+  border: 1px solid rgba(107, 224, 154, 0.35);
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rlab__mstable tbody tr {
+  cursor: default;
+}
+
+.rlab__ci {
+  color: #9aa6b5;
+  font-weight: 400;
+  font-size: 0.74rem;
 }
 
 .rlab__scalecard h5 {

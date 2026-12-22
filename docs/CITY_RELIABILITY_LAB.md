@@ -85,9 +85,11 @@ At `p_min = 0.75` under LOCO, `adaptive_method_router` selects `stage_a_point` 1
 
 | Scale Tier | Footprint Cells | Evaluated Months | Status |
 | :--- | :--- | ---: | :--- |
-| 42 Calibrated Small Cities (US + Morocco) | ~1,000 – 8,000 | 1,571 | Exploratory city reliability lab |
+| 42 Calibrated Small Cities (US + Morocco) | 898 – 7,985 (median 2,861) | 1,571 | Exploratory city reliability lab |
+| +25 km Expanded Study Footprints (42 Calibrated Cities) | median 11,552 (includes 0 km box) | 1,562 | Verified NASA open-years (`13` tiles); 80% allowance AI `88.4%` (`21` rev), Cons+Allow `90.7%` (`14` rev) |
+| +50 km Expanded Study Footprints (42 Calibrated Cities) | median 25,823 (includes 0 km box) | 1,562 | Verified NASA open-years (`13` tiles); AI MAE `0.0193` beats Raw `0.0206`; 80% allowance AI `89.5%` (`15` rev), Cons+Allow `91.9%` (`8` rev) |
 | `MA-RIF-MIDDLE-ATLAS-V1` (Regional Pilot) | 83,303 | 28 | Preregistered regional transfer pilot (`2/2` correct, `26` withheld) |
 | `GAUL-3218` (California) | ~474,000 | 37 | Frozen primary production benchmark |
 | `GAUL-826` (British Columbia) | ~1,100,000 | 35 | Frozen primary production benchmark |
 
-> **Expanded Study Footprints (`+25 km` / `+50 km`):** Intermediate expanded bounding-box footprints (which include the original city interior) are **not** fabricated here; they require a separate Colab NASA MODIS/VIIRS tile extraction.
+> **Expanded Study Footprints (`+25 km` / `+50 km`):** Enlarged bounding boxes (including the original `0 km` city interior) are verified across all `42` calibrated cities (`1,562` matched city-months, `13` tiles, `0 km` parity `0` mismatches, open years `2016–2018` & `2022–2025`, excluding `2019` and sealed `2020–2021`). Under target-free adaptive escalation, Adaptive Consensus + Allowance reaches `86.0%` own-scale accuracy at `37.0%` coverage (`81` false calls), while `227/253` (`89.7%`) of escalated calls match the wider area vs `67/253` (`26.5%`) for the `0 km` interior.

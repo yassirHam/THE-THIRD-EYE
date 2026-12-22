@@ -4045,6 +4045,24 @@
           "status": "Exploratory city reliability lab (high sensor noise at small-box scale)"
         },
         {
+          "ai_accuracy": 0.743309,
+          "ai_coverage": 0.526248,
+          "footprint_cells": "median 11,552 (includes 0 km city box)",
+          "n_evaluated_months": 1562,
+          "raw_accuracy": 0.75,
+          "scale_tier": "+25 km Expanded Study Footprints (42 Calibrated Cities (13 tiles))",
+          "status": "Verified NASA open-years (13 tiles, 0 km parity 0 mismatches); ungated AI 74.3% (52.6% cov); 80% allowance AI 88.4% (327/370, 21 reversals)"
+        },
+        {
+          "ai_accuracy": 0.742206,
+          "ai_coverage": 0.533931,
+          "footprint_cells": "median 25,823 (includes 0 km city box)",
+          "n_evaluated_months": 1562,
+          "raw_accuracy": 0.749686,
+          "scale_tier": "+50 km Expanded Study Footprints (42 Calibrated Cities (13 tiles))",
+          "status": "Verified NASA open-years (13 tiles); AI MAE 0.0193 vs Raw 0.0206; 80% allowance AI 89.5% (315/352, 15 reversals)"
+        },
+        {
           "ai_accuracy": 1.0,
           "ai_coverage": 0.071429,
           "footprint_cells": "83,303",
@@ -4072,7 +4090,7 @@
           "status": "Frozen primary production benchmark (separate from city lab)"
         }
       ],
-      "wider_rings_note": "Intermediate +25 km and +50 km expanded study footprints (enlarged bounding boxes that include the original city footprint) are NOT fabricated here; evaluating those spatial scales requires a separate Colab NASA MODIS/VIIRS tile extraction."
+      "wider_rings_note": "Expanded +25 km and +50 km study footprints (enlarged bounding boxes that include the original 0 km city box) are verified for 42 Calibrated Cities (13 tiles) (1562 matched city-months; open years 2016, 2017, 2018, 2022, 2023, 2024, 2025, excluding 2019 and sealed 2020-2021). 42 of 42 calibrated cities across 13 NASA tiles (15 priority cities + 27-city US extension, with cross-cohort overlap sensitivity reported)."
     },
     "target_assessment": {
       "honest_verdict": "No strictly out-of-sample gate simultaneously meets all three targets (>=85% accuracy, >=35% coverage, <=90 false directions) on the 1,571 small-box city-months. Accuracy >=85% with <=90 false directions IS achievable out-of-sample at higher probability thresholds (e.g. p_min >= 0.75), but only at lower coverage under the tested models and 15 features on small ~2k-8k cell city footprints. These experiments establish that the tested methods did not close the coverage gap at city scale; they do not prove the disagreement is irreducible or preclude improvement at wider spatial scales.",

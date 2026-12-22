@@ -67,13 +67,42 @@ All 42 V2 calibrated cities across `['h03v06', 'h08v04', 'h08v05', 'h09v04', 'h0
 
 ---
 
-## 5. Reproduction Commands
+## 5. Verified Results — Full `ALL_42_CALIBRATED` Cohort (`42` Cities, `13` Tiles, `1,562` Matched City-Months)
+
+Extracted from NASA LP DAAC (`MYD14A1.061` + `VNP14A1.002`) across all `13` sinusoidal tiles for open years `[2016, 2017, 2018, 2022, 2023, 2024, 2025]` (`2019` and sealed `2020–2021` excluded). Checked into `frontend/src/content/multiscaleSpatialAudit.json`, with separate cohort archives preserved in `multiscaleSpatialAudit_priority15.json` (`15` priority cities) and `multiscaleSpatialAudit_expansion27.json` (`27` US extension cities).
+
+- **`0 km` parity gate:** `42/42` cities, `1,571/1,571` scored months, **`0` mismatches** against `city_direction_audit_open_v2.json`.
+- **Matched city-month panel:** All three scales (`0 km`, `+25 km`, `+50 km`) are evaluated on the exact identical set of `1,562` calibrated `(city_id, ym)` pairs across all `42` cities (`9` unmatched months dropped at `0 km`, `5` at `+25 km`, `0` at `+50 km`; equal `N = 1,562` across all 6 methods).
+
+| Scale (includes `0 km` box) | Median Cells | Raw MAE | Stage A MAE | Residual AI MAE | Ungated AI Acc (Cov) | AI+Raw Consensus Acc (Cov) | 80% Allowance AI Acc (Cov / Rev) | Consensus + Allowance Acc (Cov / Rev) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `0 km` (City) | 2,861 | 0.018373 | 0.020775 | 0.022565 | 71.59% (`45.97%`) | 77.39% (`40.20%`) | 82.14% (`21.51%` / `21`) | 83.08% (`20.81%` / `19`) |
+| `+25 km` Expanded | 11,552 | 0.021578 | 0.020950 | 0.022502 | 74.33% (`52.62%`) | 80.26% (`44.43%`) | **88.38%** (`23.69%` / `21`) | **90.72%** (`22.09%` / `14`) |
+| `+50 km` Expanded | 25,823 | 0.020569 | **0.019057** | **0.019314** | 74.22% (`53.39%`) | **81.87%** (`42.38%`) | **89.49%** (`22.54%` / `15`) | **91.90%** (`20.55%` / **`8`**) |
+
+- **Statistically significant directional gains (`+50 km − 0 km`, `2,000`-resample bootstrap):**
+  - `AI + Raw Consensus`: `+4.48 pp` (city-cluster 95% CI `[+0.01, +9.58 pp]`, excludes zero).
+  - `80% Allowance AI`: `+7.35 pp` (city-cluster 95% CI `[+1.77, +14.23 pp]`; `28`-cluster geometric-overlap 95% CI `[+1.40, +14.44 pp]`, excludes zero).
+  - `Consensus + 80% Allowance`: `+8.82 pp` (city-cluster 95% CI `[+3.49, +15.86 pp]`; `28`-cluster geometric-overlap 95% CI `[+3.40, +15.94 pp]`, excludes zero).
+  - Residual AI MAE delta (`-0.003251`, city-cluster 95% CI `[-0.008755, +0.002402]`) still straddles zero.
+- **Cohort replication & overlap sensitivity:**
+  - `Priority 15` (`556` mo): 80% Allow AI `83.64% → 91.38%`; Consensus + Allow `83.81% → 92.92%`.
+  - `27-City US Extension` (`1,006` mo, all USA): 80% Allow AI `81.42% → 88.56%`; Consensus + Allow `82.73% → 91.35%` (`15 → 7` rev).
+  - `US Extension excl. cross-cohort overlap` (`26` cities, excluding `US-PARADISE`, `968` mo): 80% Allow AI `80.20% → 88.07%`; Consensus + Allow `81.63% → 91.05%` (`15 → 6` rev).
+  - `Greedy mutually non-overlapping subset` (`31` cities with zero `+50 km` overlap): Residual AI MAE `0.02243 → 0.01907` (beating Raw `0.02052`); 80% Allow AI `81.33% → 89.49% → 89.88%` (`17 → 10` rev).
+- **Adaptive Spatial Resolution (`0 km → +25 km → +50 km → Abstain`, target-free):**
+  - `Adaptive Consensus + Allowance` reaches **`85.99%` own-scale accuracy**, **`37.00%` coverage** (`578/1,562`), and **`81` false calls** (`30` reversals)—simultaneously satisfying `>=85%` accuracy, `>=35%` coverage, and `<=90` false calls **for own-scale broader-area conclusions**.
+  - **Attribution boundary:** Across the `253` additional wider-area calls (`167` at `+25 km`, `86` at `+50 km`), **`227/253` (`89.7%`)** matched the wider geographical area whereas only **`67/253` (`26.5%`)** agreed with the original `0 km` city interior (`58.3%` overall local-`0 km` accuracy), empirically proving mandatory geographic scope disclosure.
+
+---
+
+## 6. Reproduction Commands
 
 ```bash
 # Inspect preregistered plan
 python -m benchmark.multiscale_spatial_audit --plan --cohort priority
 python -m benchmark.multiscale_spatial_audit --plan --cohort all
 
-# Evaluate completed open V2 multi-scale checkpoints from Colab
-python -m benchmark.multiscale_spatial_audit --evaluate /path/to/_multiscale_checkpoints_v2 --cohort priority
+# Evaluate completed open V2 multi-scale checkpoints from Colab and update frontend artifact
+python -m benchmark.multiscale_spatial_audit --evaluate /path/to/_multiscale_checkpoints_v2 --cohort priority --write-frontend
 ```
