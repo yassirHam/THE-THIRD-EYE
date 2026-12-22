@@ -1,6 +1,6 @@
 # Preregistered Multi-Scale Spatial Evaluation Protocol (`0 km` vs `+25 km` vs `+50 km` vs `Regional`)
 
-> **Scope & Separation Notice:** Wider `+25 km` and `+50 km` city rings are strictly **separate study footprints**. They **never** alter published `0 km` city badges, never modify frozen California (`GAUL-3218`) or British Columbia (`GAUL-826`) production models, and never touch sealed `2020–2021` observations.
+> **Scope & Separation Notice:** Expanded `+25 km` and `+50 km` study footprints (enlarged rectangular bounding boxes that include the original `0 km` city footprint) are strictly **separate study footprints**. They **never** alter published `0 km` city badges, never modify frozen California (`GAUL-3218`) or British Columbia (`GAUL-826`) production models, and never touch sealed `2020–2021` observations.
 
 ---
 
@@ -10,7 +10,7 @@ Stage 2A (`docs/CITY_RELIABILITY_LAB.md`) established that the tested models and
 
 This protocol tests how rate MAE, ungated directional accuracy, `AI + Raw` consensus accuracy/coverage, and training-only 80% discrepancy allowance accuracy/coverage evolve as spatial footprint size increases:
 
-$$\text{City Box (0 km)} \;\longrightarrow\; \text{+25 km Ring} \;\longrightarrow\; \text{+50 km Ring} \;\longrightarrow\; \text{Regional (83k–1.1M cells)}$$
+$$\text{City Box (0 km)} \;\longrightarrow\; \text{+25 km Expanded Footprint} \;\longrightarrow\; \text{+50 km Expanded Footprint} \;\longrightarrow\; \text{Regional (83k–1.1M cells)}$$
 
 ---
 

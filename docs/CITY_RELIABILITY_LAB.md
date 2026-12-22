@@ -90,4 +90,4 @@ At `p_min = 0.75` under LOCO, `adaptive_method_router` selects `stage_a_point` 1
 | `GAUL-3218` (California) | ~474,000 | 37 | Frozen primary production benchmark |
 | `GAUL-826` (British Columbia) | ~1,100,000 | 35 | Frozen primary production benchmark |
 
-> **Wider City Rings (`25 km` / `50 km`):** Intermediate surrounding-ring evaluations are **not** fabricated here; they require a separate Colab NASA MODIS/VIIRS tile extraction.
+> **Expanded Study Footprints (`+25 km` / `+50 km`):** Intermediate expanded bounding-box footprints (which include the original city interior) are **not** fabricated here; they require a separate Colab NASA MODIS/VIIRS tile extraction.

@@ -7,7 +7,7 @@ Guardrails:
   - Strictly open years only: [2016, 2017, 2018, 2022, 2023, 2024, 2025].
   - Strictly rejects sealed 2020-2021 dates and legacy v1 checkpoints.
   - Never fabricates 25 km or 50 km satellite observations.
-  - Wider rings are separate study footprints and never alter published city badges.
+  - Expanded study footprints (+25 km, +50 km) include the original city box and never alter published city badges.
 """
 
 from __future__ import annotations
@@ -32,8 +32,8 @@ AUDIT_V2_PATH = ROOT / "frontend/public/artifacts/global_cities/city_direction_a
 SCALES_KM: tuple[int, ...] = (0, 25, 50)
 SCALE_LABELS: dict[int, str] = {
     0: "city",
-    25: "ring_25km",
-    50: "ring_50km",
+    25: "expanded_25km",
+    50: "expanded_50km",
 }
 PRIORITY_TILES: frozenset[str] = frozenset({"h17v05", "h08v05"})
 OPEN_YEARS_SET: frozenset[int] = frozenset(builder.OPEN_YEARS)
@@ -67,6 +67,67 @@ def buffer_bbox_km(
 
 def scale_key(city_id: str, radius_km: int) -> str:
     return f"{city_id}__{radius_km}km"
+
+
+def remaining_tile_years_for_footprints(
+    doc: dict[str, Any] | None,
+    required_scale_keys: set[str],
+    open_years: list[int],
+) -> tuple[list[int], list[str]]:
+    """Determine which open years must still be extracted for a tile checkpoint.
+
+    Verifies V2 deduplication metadata AND that every required (city, scale)
+    footprint key for the current cohort is present and complete for each open
+    year. Prevents skipping a tile cached under the 15-city priority cohort
+    when running the 42-city cohort (e.g., h08v05 missing El Paso, Paradise,
+    or Redding masks).
+    """
+    if not doc or not required_scale_keys:
+        return list(open_years), sorted(required_scale_keys)
+
+    if (
+        doc.get("checkpoint_schema_version") != 2
+        or doc.get("aqua_dates_deduplicated") is not True
+        or doc.get("viirs_dates_deduplicated") is not True
+    ):
+        return list(open_years), sorted(required_scale_keys)
+
+    cities_map = doc.get("cities")
+    if not isinstance(cities_map, dict):
+        return list(open_years), sorted(required_scale_keys)
+
+    completed_years = {int(y) for y in doc.get("completed_years", [])}
+    by_key_raw = doc.get("completed_years_by_key")
+    by_key: dict[str, set[int]] = (
+        {str(k): {int(y) for y in v} for k, v in by_key_raw.items() if isinstance(v, list)}
+        if isinstance(by_key_raw, dict)
+        else {}
+    )
+
+    missing_keys: set[str] = set()
+    remaining_years: list[int] = []
+    for y in open_years:
+        y_prefix = f"{y}-"
+        year_complete_for_all = True
+        for skey in required_scale_keys:
+            dates_map = cities_map.get(skey)
+            if not isinstance(dates_map, dict):
+                missing_keys.add(skey)
+                year_complete_for_all = False
+                continue
+            if skey in by_key:
+                has_year = y in by_key[skey]
+            else:
+                has_year = (y in completed_years) and any(
+                    isinstance(d, str) and d.startswith(y_prefix) for d in dates_map
+                )
+            if not has_year:
+                missing_keys.add(skey)
+                year_complete_for_all = False
+        if not year_complete_for_all:
+            remaining_years.append(y)
+
+    return remaining_years, sorted(missing_keys)
 
 
 def load_calibrated_cities(summary_path: Path = SUMMARY_V2_PATH) -> list[dict[str, Any]]:

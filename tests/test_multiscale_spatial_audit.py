@@ -141,3 +141,67 @@ def test_colab_notebook_ast_and_guardrails() -> None:
     assert "'viirs_dates_deduplicated': True" in all_source
     assert "multiscale_25km_50km_bundle.zip" in all_source
     assert "verify_0km_parity=True" in all_source
+    assert "remaining_tile_years_for_footprints" in all_source
+    assert "'completed_years_by_key'" in all_source
+
+
+def test_checkpoint_completeness_prevents_priority_to_all_skip() -> None:
+    """Switching from priority (15 cities) to all (42 cities) must NOT skip h08v05."""
+    open_years = [2016, 2017, 2018, 2022, 2023, 2024, 2025]
+    prio_plan = msa.build_multiscale_plan(cohort="priority")
+    all_plan = msa.build_multiscale_plan(cohort="all")
+
+    def keys_for_tile(plan: dict, tile: str) -> set[str]:
+        return {
+            s_info["scale_key"]
+            for c in plan["cities"]
+            for s_info in c["scales"].values()
+            if tile in s_info["tile_counts"]
+        }
+
+    prio_h08 = keys_for_tile(prio_plan, "h08v05")
+    all_h08 = keys_for_tile(all_plan, "h08v05")
+    extra_h08 = all_h08 - prio_h08
+    assert extra_h08, "Expected additional cities (e.g., El Paso, Paradise, Redding) on h08v05 in all cohort"
+    assert any(k.startswith("US-ELPASO__") for k in extra_h08)
+    assert any(k.startswith("US-PARADISE__") for k in extra_h08)
+    assert any(k.startswith("US-REDDING__") for k in extra_h08)
+
+    # Simulate a completed priority checkpoint for h08v05
+    prio_doc = {
+        "checkpoint_schema_version": 2,
+        "tile_tag": "h08v05",
+        "aqua_dates_deduplicated": True,
+        "viirs_dates_deduplicated": True,
+        "completed_years": open_years,
+        "cities": {
+            skey: {f"{y}-07-01": {"aqua_present": 1, "viirs_present": 1} for y in open_years}
+            for skey in prio_h08
+        },
+    }
+    # Under priority cohort, h08v05 is complete and can be skipped
+    rem_prio, miss_prio = msa.remaining_tile_years_for_footprints(prio_doc, prio_h08, open_years)
+    assert rem_prio == []
+    assert miss_prio == []
+
+    # Under all cohort, h08v05 is incomplete and must NOT be skipped
+    rem_all, miss_all = msa.remaining_tile_years_for_footprints(prio_doc, all_h08, open_years)
+    assert rem_all == open_years
+    assert set(miss_all) == extra_h08
+
+    # Once all keys are populated with completed_years_by_key, h08v05 can be skipped
+    full_doc = {
+        "checkpoint_schema_version": 2,
+        "tile_tag": "h08v05",
+        "aqua_dates_deduplicated": True,
+        "viirs_dates_deduplicated": True,
+        "completed_years": open_years,
+        "completed_years_by_key": {skey: open_years for skey in all_h08},
+        "cities": {
+            skey: {f"{y}-07-01": {"aqua_present": 1} for y in open_years}
+            for skey in all_h08
+        },
+    }
+    rem_full, miss_full = msa.remaining_tile_years_for_footprints(full_doc, all_h08, open_years)
+    assert rem_full == []
+    assert miss_full == []

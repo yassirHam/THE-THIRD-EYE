@@ -372,9 +372,9 @@ const MOROCCO_LABEL_LAYOUT: Record<string, { label: string; dx: number; dy: numb
   'MA-MEKNES': { label: 'Meknes', dx: -10, dy: 5, anchor: 'end' },
 }
 
-const PENDING_RING_CARD = {
-  scale_tier: '+25 km & +50 km Surrounding Rings (Preregistered, Pending Colab)',
-  footprint_cells: '15 priority cities (h17v05 + h08v05): median 11,631 (+25 km) & 26,021 (+50 km) cells',
+const PENDING_EXPANDED_FOOTPRINT_CARD = {
+  scale_tier: '+25 km & +50 km Expanded Study Footprints (Preregistered, Pending Colab)',
+  footprint_cells: '15 priority cities (h17v05 + h08v05): median 11,631 (+25 km) & 26,021 (+50 km) cells (includes 0 km city box)',
   status: 'Not fabricated; awaiting Colab NASA tile extraction (THE_THIRD_EYE_MultiScale_25km_50km_Colab.ipynb)',
 }
 
@@ -1203,10 +1203,10 @@ export default function ReliabilityLabPanel() {
 
             <article className="rlab__scalecard is-pending" role="listitem">
               <span className="rlab__scaletier is-pending">Scale 2 · Pending Colab</span>
-              <h5>{PENDING_RING_CARD.scale_tier}</h5>
-              <p className="rlab__scalecells">{PENDING_RING_CARD.footprint_cells}</p>
+              <h5>{PENDING_EXPANDED_FOOTPRINT_CARD.scale_tier}</h5>
+              <p className="rlab__scalecells">{PENDING_EXPANDED_FOOTPRINT_CARD.footprint_cells}</p>
               <p className="rlab__scalemeta">Preregistered protocol ready — 0 fabricated metrics</p>
-              <p className="rlab__scalestatus">{PENDING_RING_CARD.status}</p>
+              <p className="rlab__scalestatus">{PENDING_EXPANDED_FOOTPRINT_CARD.status}</p>
             </article>
 
             {scaleRows.slice(1).map((row, idx) => (

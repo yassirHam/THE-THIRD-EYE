@@ -919,7 +919,8 @@ def run_module4_targets_and_scale(
         "spatial_scale_context": {
             "table": spatial_scale_table,
             "wider_rings_note": (
-                "Intermediate 25 km and 50 km surrounding city rings are NOT fabricated here; "
+                "Intermediate +25 km and +50 km expanded study footprints (enlarged bounding boxes "
+                "that include the original city footprint) are NOT fabricated here; "
                 "evaluating those spatial scales requires a separate Colab NASA MODIS/VIIRS tile extraction."
             ),
         },

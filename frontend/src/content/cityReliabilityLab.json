@@ -4072,7 +4072,7 @@
           "status": "Frozen primary production benchmark (separate from city lab)"
         }
       ],
-      "wider_rings_note": "Intermediate 25 km and 50 km surrounding city rings are NOT fabricated here; evaluating those spatial scales requires a separate Colab NASA MODIS/VIIRS tile extraction."
+      "wider_rings_note": "Intermediate +25 km and +50 km expanded study footprints (enlarged bounding boxes that include the original city footprint) are NOT fabricated here; evaluating those spatial scales requires a separate Colab NASA MODIS/VIIRS tile extraction."
     },
     "target_assessment": {
       "honest_verdict": "No strictly out-of-sample gate simultaneously meets all three targets (>=85% accuracy, >=35% coverage, <=90 false directions) on the 1,571 small-box city-months. Accuracy >=85% with <=90 false directions IS achievable out-of-sample at higher probability thresholds (e.g. p_min >= 0.75), but only at lower coverage under the tested models and 15 features on small ~2k-8k cell city footprints. These experiments establish that the tested methods did not close the coverage gap at city scale; they do not prove the disagreement is irreducible or preclude improvement at wider spatial scales.",
