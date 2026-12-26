@@ -105,7 +105,7 @@ export const CHAPTERS: Chapter[] = [
       {
         id: 'start',
         art: { kind: 'field', view: 'ground', toggles: true },
-        text: ['Here is real land in eastern Angola from orbit. Each glowing dot is a sample fire we placed to test both cameras.'],
+        text: ['This is an illustration. The land is real (eastern Angola, from orbit). We placed the glowing dots to test both cameras. Our real cases come from California and British Columbia.'],
         choices: [{ label: 'Look through the older eye (MODIS).', to: 'modis' }],
       },
       {
@@ -432,7 +432,7 @@ export const CHAPTERS: Chapter[] = [
         choices: [
           { label: 'Try a real Fire Case.', to: '/mission?view=case&from=story' },
           { label: 'Explore Maps & Research Lab.', to: '/lab?from=story' },
-          { label: 'Try the Blind Pilot challenge.', to: '/pilot' },
+          { label: 'Solve the Case of the Phantom Fire.', to: '/play' },
         ],
       },
     ],

@@ -21,6 +21,8 @@ export interface SpotlightTourProps {
   /** External trigger counter — increment to replay the tour on demand. */
   replayNonce: number
   onFinish?: () => void
+  /** Tours open on request (“? Tour”). Only the Trend Passport opens one by itself, on a first visit. */
+  autoOpen?: boolean
 }
 
 interface BoxRect {
@@ -59,8 +61,8 @@ export default function SpotlightTour({
   ready = true,
   replayNonce,
   onFinish,
-  autoOpen = true,
-}: SpotlightTourProps & { autoOpen?: boolean }) {
+  autoOpen = false,
+}: SpotlightTourProps) {
   const [open, setOpen] = useState(false)
   const [stepIdx, setStepIdx] = useState(0)
   const [rect, setRect] = useState<BoxRect | null>(null)

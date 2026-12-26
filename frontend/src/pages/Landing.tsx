@@ -19,7 +19,7 @@ import { prefetchRoutes } from '../routes'
 import { blink } from '../lib/pointer'
 import { LabPreview, MissionPreview, StoryPreview } from '../components/ModePreviews'
 import { Animated } from '../components/Keep'
-import { NAV } from '../content/nav'
+import { GROUPS } from '../content/nav'
 import './landing.css'
 import { setPageTitle } from '../content/pageTitles'
 
@@ -43,19 +43,19 @@ const MODES: Mode[] = [
     key: 'story', to: '/?mode=story', hotkey: '1', name: 'Start the Story',
     what: 'Meet Professor Orez and see in 3 minutes how a satellite switch can fake a fire trend.',
     action: 'Start here', state: 'Best first step',
-    secondary: { to: '/methods#judges', label: 'Judges: 3-min tour' },
+    secondary: { to: '/play', label: 'Or solve the Phantom Fire' },
   },
   {
-    key: 'mission', to: '/mission?view=case', hotkey: '2', name: 'Try a Fire Case',
-    what: 'Audit real California & BC fire months, flip satellites, and stress-test claims in 3D orbit.',
-    action: 'Try a case', state: 'Interactive',
-    secondary: { to: '/mission?view=case&check=1', label: 'Test a headline' },
+    key: 'mission', to: '/passport', hotkey: '2', name: 'Check a Headline',
+    what: 'Type a fire headline. Get a verdict, the reasons and a sentence you can defend.',
+    action: 'Get a passport', state: 'Tool',
+    secondary: { to: '/mission?view=case', label: 'Try a Fire Case' },
   },
   {
     key: 'lab', to: '/lab', hotkey: '3', name: 'Research Lab',
     what: 'Inspect 23-year calendars, 62 US & Morocco cities, and verify your own CSV records.',
     action: 'Open the Lab', state: 'Data',
-    secondary: { to: '/methods', label: 'Methods' },
+    secondary: { to: '/methods#judges', label: 'Judges: 3-min tour' },
   },
 ]
 
@@ -186,7 +186,7 @@ export default function Landing() {
       if (document.querySelector('.stour')) return
       if (e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === '1') chooseStory()
-      else if (e.key === '2') { playSfx('mode'); navigate('/mission?view=case') }
+      else if (e.key === '2') { playSfx('mode'); navigate('/passport') }
       else if (e.key === '3') { playSfx('mode'); navigate('/lab') }
     }
     window.addEventListener('keydown', onKey)
@@ -246,11 +246,12 @@ export default function Landing() {
           <span translate="no" className="notranslate">The Third Eye</span>
         </Link>
         <nav className="topbar__nav" aria-label="Site">
-          {NAV.filter((n) => n.id !== 'home').map((n) => (
+          {GROUPS.map((n) => (
             <Link
               key={n.id}
-              to={n.to}
-              aria-current={n.id === 'story-scroll' && chosen ? 'page' : undefined}
+              to={n.pages[0].to}
+              title={n.hint}
+              aria-current={n.id === 'discover' && chosen ? 'page' : undefined}
               data-cursor={n.label}
               onClick={() => playSfx('mode')}
             >

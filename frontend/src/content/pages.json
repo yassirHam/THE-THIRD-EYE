@@ -68,6 +68,18 @@
                       "description":  "An 8-case decision study: would you publish this fire trend?"
                   },
                   {
+                      "path":  "/passport",
+                      "file":  "passport.html",
+                      "title":  "Trend Passport — The Third Eye",
+                      "description":  "Can you publish this fire headline? Get a verdict, the reasons, a sentence you can defend and its sources."
+                  },
+                  {
+                      "path":  "/play",
+                      "file":  "play.html",
+                      "title":  "The Case of the Phantom Fire — The Third Eye",
+                      "description":  "A five-minute investigation with real satellite data, a headline of the day and a duel against the AI."
+                  },
+                  {
                       "path":  "/methods",
                       "file":  "methods.html",
                       "title":  "Methods — The Third Eye",

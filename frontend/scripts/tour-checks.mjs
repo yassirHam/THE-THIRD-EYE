@@ -9,7 +9,12 @@ page.on('pageerror', e => errors.push(e.message))
 const card = page.locator('.stour__card')
 const replay = page.locator('button[title="Replay interactive walkthrough"]')
 const visit = async (path) => page.goto(base + path, { waitUntil: 'domcontentloaded' })
+// Tours never open by themselves here: the visitor asks for one.
 const check = async (key) => {
+  await replay.waitFor({ timeout: 25000 })
+  await page.waitForTimeout(500)
+  assert.equal(await card.count(), 0, key + ' tour opened without being asked')
+  await replay.click()
   await card.waitFor({ timeout: 25000 })
   assert.equal(await card.count(), 1)
   await page.waitForFunction(k => localStorage.getItem('the-third-eye-tour-seen-' + k + '-v1') === '1', key, { timeout: 5000 })
@@ -26,6 +31,11 @@ const check = async (key) => {
       assert.match(await card.innerText(), /mode, month or lens starts free play/)
       assert.ok(await page.locator('.cf-settings').isVisible())
     }
+    // The card is placed again once its new text has been measured.
+    await page.waitForFunction(() => {
+      const r = document.querySelector('.stour__card')?.getBoundingClientRect()
+      return r && r.top >= 0 && r.bottom <= window.innerHeight + 1
+    }, null, { timeout: 2000 }).catch(() => {})
     const box = await card.boundingBox()
     assert.ok(box && box.x >= 0 && box.x + box.width <= 391 && box.y >= 0 && box.y + box.height <= 845, key + ' step ' + step + ' card overflow ' + JSON.stringify(box))
     await card.locator('.stour__btn--primary').click()
@@ -54,7 +64,7 @@ try {
   await page.reload()
   await page.locator('#res-risk').waitFor()
   await page.waitForTimeout(450)
-  assert.equal(await card.count(), 0, 'completed tour reopened')
+  assert.equal(await card.count(), 0, 'tour opened after a reload')
   for (const view of ['failures', 'reproduce']) {
     await visit('/mission?view=' + view + '&mode=expert')
     await check('mission-' + view)

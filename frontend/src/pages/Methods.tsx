@@ -1,6 +1,7 @@
 import PageTour from '../components/PageTour'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import PlainWords from '../components/PlainWords'
 import SiteHeader from '../components/SiteHeader'
 import { FACTS } from '../content/facts'
 import uncertaintyValidation from '../content/uncertaintyValidation.json'
@@ -271,6 +272,12 @@ export default function Methods() {
           This page lists the data, the formulas, every result (including the ones where our model loses) and the limits.
         </p>
 
+        <PlainWords />
+        <p>
+          <Link className="chip" to="/passport">Check a headline</Link>{' '}
+          <Link className="chip chip--quiet" to="/pilot">Take part in the blind study</Link>
+        </p>
+
         <nav className="doc__toc" aria-label="On this page">
           {[
             ['judges', 'Judges: 3-minute tour'], ['question', 'Question and unit'], ['data', 'Data'], ['split', 'Time split'],
@@ -284,7 +291,7 @@ export default function Methods() {
           <h2>Judges: a 3-minute tour</h2>
           <ol className="doc__tour">
             <li><Link to="/story/two-eyes">Professor Orez, chapter 2</Link>: why two satellites disagree (1 minute).</li>
-            <li><Link to="/mission?view=case&check=1&claim=British%20Columbia%20fire%20activity%20rose%20in%20September%202022">Test a headline</Link>: type any sentence about a California or British Columbia month.</li>
+            <li><Link to="/passport?claim=British%20Columbia%20fire%20activity%20rose%20in%20September%202022">Trend Passport</Link>: type any sentence about a California or British Columbia month. Get a verdict, the reasons and a sentence you can defend.</li>
             <li><Link to="/mission?view=case&mode=expert&case=GAUL-826%3A2022-09">British Columbia, September 2022</Link>: raw VIIRS calls it flat; Aqua and Residual AI both see a rise in detection rate.</li>
             <li><Link to="/mission?view=results&mode=expert#counterfactual-sim">Overall score &amp; counterfactual simulator</Link>: all methods on the same {o.eligible} months, plus interactive outage &amp; k* tipping-point tests across all 96 open months.</li>
             <li><Link to="/mission?view=reproduce&mode=expert">Reproduce</Link>: commands and the benchmark hash.</li>

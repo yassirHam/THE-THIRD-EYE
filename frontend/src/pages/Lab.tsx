@@ -45,6 +45,8 @@ export default function Lab() {
   const [mode, setMode] = useExperienceMode(location.search)
   const [fromStory] = useState(() => arrivedFromStory(location.search))
   const [guideStep, setGuideStep] = useState(1)
+  // A direct link to the annex opens it; otherwise it stays folded and loads nothing.
+  const [researchOpen, setResearchOpen] = useState(() => location.hash === '#reliability-lab')
   const [guidePaused, setGuidePaused] = useState(false)
   const [experimentId, setExperimentId] = useState<LabExperimentId>('sensor-eye')
   const [tourNonce, setTourNonce] = useState(0)
@@ -625,9 +627,15 @@ export default function Lab() {
               <Composition evidence={liveView.evidence ?? []} />
             </div>
             <div id="reliability-lab-anchor">
-              <Suspense fallback={<p role="status">Loading Reliability Lab…</p>}>
-                <ReliabilityLabPanel />
-              </Suspense>
+              <details className="foldout" open={researchOpen} onToggle={(e) => setResearchOpen(e.currentTarget.open)}>
+                <summary>Research annex: city reliability experiments</summary>
+                <p>Exploratory studies on 42 cities, made after the open results were known. They are not used for the verdicts on this site.</p>
+                {researchOpen && (
+                  <Suspense fallback={<p role="status">Loading Reliability Lab…</p>}>
+                    <ReliabilityLabPanel />
+                  </Suspense>
+                )}
+              </details>
             </div>
           </div>
         )}

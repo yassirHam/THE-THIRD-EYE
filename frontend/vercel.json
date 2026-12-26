@@ -16,6 +16,10 @@
     { "source": "/lab/", "destination": "/lab.html" },
     { "source": "/pilot", "destination": "/pilot.html" },
     { "source": "/pilot/", "destination": "/pilot.html" },
+    { "source": "/passport", "destination": "/passport.html" },
+    { "source": "/passport/", "destination": "/passport.html" },
+    { "source": "/play", "destination": "/play.html" },
+    { "source": "/play/", "destination": "/play.html" },
     { "source": "/methods", "destination": "/methods.html" },
     { "source": "/methods/", "destination": "/methods.html" }
   ],

@@ -15,7 +15,7 @@ import '@fontsource/ibm-plex-sans/500.css'
 import './styles/global.css'
 
 import Landing from './pages/Landing'
-import { Intro, Lab, Methods, Mission, NotFound, Pilot, ScienceBriefing, StoryShell } from './routes'
+import { Intro, Lab, Methods, Mission, NotFound, PassportPage, Pilot, PlayPage, ScienceBriefing, StoryShell } from './routes'
 
 gsap.registerPlugin(useGSAP)
 
@@ -38,6 +38,8 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/mission" element={<Mission />} />
           <Route path="/pilot" element={<Pilot />} />
           <Route path="/methods" element={<Methods />} />
+          <Route path="/passport" element={<PassportPage />} />
+          <Route path="/play" element={<PlayPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

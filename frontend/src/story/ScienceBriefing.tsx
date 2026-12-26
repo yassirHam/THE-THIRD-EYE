@@ -1,4 +1,3 @@
-import { hasSeenTour } from '../components/SpotlightTour'
 import PageTour from '../components/PageTour'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -76,9 +75,8 @@ export default function ScienceBriefing() {
   const [params] = useSearchParams()
   const reduced = useMemo(prefersReducedMotion, [])
   const [ready, setReady] = useState(false)
-  const [startPaused] = useState(() => !hasSeenTour('briefing'))
-  const resumeAfterTour = useRef(startPaused)
-  const [playing, setPlaying] = useState(!startPaused)
+  const resumeAfterTour = useRef(false)
+  const [playing, setPlaying] = useState(true)
   const [done, setDone] = useState(false)
   const [activeChap, setActiveChap] = useState(0)
   const [sound, setSound] = useState({ muted: scienceNarrator.muted, blocked: false })
@@ -124,7 +122,6 @@ export default function ScienceBriefing() {
       if (!ready) return
       const setChap = contextSafe!((idx: number) => setActiveChap(idx))
       const t = gsap.timeline({
-        paused: startPaused,
         defaults: { ease: 'power3.inOut' },
         onComplete: contextSafe!(() => {
           setDone(true)

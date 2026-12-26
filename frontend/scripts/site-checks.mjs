@@ -7,7 +7,7 @@ import { checkSimulator } from './simulator-checks.mjs'
 
 const BASE = process.argv[2] ?? 'http://localhost:4173'
 const ROUTES = ['/?arrival=0', '/?mode=story&arrival=0', '/story/third-eye', '/briefing', '/mission?view=case', '/mission?view=results&mode=expert',
-  '/mission?view=reproduce&mode=expert', '/lab', '/lab?mode=expert', '/pilot', '/methods']
+  '/mission?view=reproduce&mode=expert', '/lab', '/lab?mode=expert', '/pilot', '/methods', '/passport', '/play']
 const FORBIDDEN = [/Professor Oz\b/i, /Prof\. Oz\b/i, /remains pending/i, /22\s*\/\s*24/, /Legacy v1/i, /Pending Colab/i,
   /not shown until (it is|they are) approved/i, /38\s*\/\s*38/, /twice as much fire/i, /41 US cities/i, /41 locally calibrated US/i]
 
@@ -41,6 +41,7 @@ for (const r of ROUTES) {
 }
 
 // Check all local comparisons against the public source, independently of generated facts.
+await page.goto(BASE + '/methods', { waitUntil: 'domcontentloaded' })
 const study = page.locator('#morocco-box')
 await study.waitFor({ timeout: 20000 })
 const bundle = await (await page.request.get(BASE + '/artifacts/global_cities/global_cities_summary.json')).json()

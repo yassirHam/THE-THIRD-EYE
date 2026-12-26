@@ -10,7 +10,11 @@
 .doc__brand { font-family: var(--display); font-size: 20px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ivory); text-decoration: none; }
 .doc__nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .doc__nav a { font-family: var(--ui); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ivory-dim); text-decoration: none; padding: 8px 0; }
-.doc__nav a:hover, .doc__nav a[aria-current='page'] { color: var(--amber); }
+.doc__nav a:hover, .doc__nav a[aria-current] { color: var(--amber); }
+.doc__subnav { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 2px 18px; border-top: 1px solid var(--ivory-faint); padding-top: 4px; }
+.doc__subnav a { font-family: var(--ui); font-size: 13.5px; color: var(--ivory-dim); text-decoration: none; padding: 5px 0; }
+.doc__subnav a:hover { color: var(--ivory); }
+.doc__subnav a[aria-current] { color: var(--ivory); text-decoration: underline; text-decoration-color: var(--amber); text-underline-offset: 6px; }
 @media (max-width: 640px) {
   .doc__header { position: static; }
   .doc__header { flex-wrap: wrap; }

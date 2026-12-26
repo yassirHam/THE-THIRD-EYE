@@ -38,6 +38,8 @@ export default function NotFound() {
             ]} />
             <Link className="chip" to="/">Home</Link>
             <Link className="chip chip--quiet" to="/story/third-eye">Professor Orez</Link>
+            <Link className="chip chip--quiet" to="/passport">Check a Headline</Link>
+            <Link className="chip chip--quiet" to="/play">Phantom Fire</Link>
             <Link className="chip chip--quiet" to="/mission?view=case">Fire Cases</Link>
             <Link className="chip chip--quiet" to="/lab">Research Lab</Link>
             <Link className="chip chip--quiet" to="/methods">Methods</Link>

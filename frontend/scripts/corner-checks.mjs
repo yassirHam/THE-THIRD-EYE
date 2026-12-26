@@ -1,0 +1,137 @@
+// Trend Passport and Phantom Fire: verdicts, languages, the five episodes, the daily headline, the duel,
+// class mode, tours, accessibility and phone width.
+// Usage: npm run build && npx vite preview --port 4173   (in another terminal)
+//        node scripts/corner-checks.mjs [baseUrl]
+import assert from 'node:assert/strict'
+import { chromium, devices } from 'playwright'
+import { AxeBuilder } from '@axe-core/playwright'
+
+const base = process.argv[2] ?? 'http://localhost:4173'
+const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }))
+const errors = []
+let failures = 0
+
+async function open(options = {}, seen = true) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', ...options })
+  await ctx.addInitScript((s) => {
+    localStorage.setItem('the-third-eye.arrival.seen', '1')
+    localStorage.setItem('the-third-eye.science-briefing.seen', '1')
+    if (s) localStorage.setItem('the-third-eye-tour-seen-passport-v1', '1')
+  }, seen)
+  const page = await ctx.newPage()
+  page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`))
+  return page
+}
+async function check(name, run) {
+  try { await run(); console.log('ok  ', name) } catch (e) { failures += 1; console.log('FAIL', name, '\n    ', String(e.message).split('\n').slice(0, 6).join('\n     ')) }
+}
+const go = (page, path) => page.goto(base + path, { waitUntil: 'domcontentloaded' })
+const claim = (text, lang = 'en') => `/passport?claim=${encodeURIComponent(text)}&lang=${lang}`
+
+const checks = [
+  ['passport: a supported and a contradicted headline', async () => {
+    const page = await open()
+    await go(page, claim('British Columbia fire activity rose in September 2022'))
+    await page.locator('.pp__card--supported').waitFor()
+    await page.locator('.pp__pickers select').last().selectOption({ label: 'Fires fell' })
+    await page.locator('.pp__card--contradicted').waitFor()
+    assert.match(page.url(), /say=decrease/)
+    // The link must reopen the same passport.
+    const id = await page.locator('.pp__id').innerText()
+    await page.reload()
+    await page.locator('.pp__card--contradicted').waitFor()
+    assert.equal(await page.locator('.pp__id').innerText(), id)
+  }],
+  ['passport: a sealed year gets no verdict', async () => {
+    const page = await open()
+    await go(page, claim('California fires rose in August 2020'))
+    await page.locator('.pp__notice').waitFor()
+    assert.equal(await page.locator('.pp__card').count(), 0)
+  }],
+  ['passport: another place is not evaluated', async () => {
+    const page = await open()
+    await go(page, '/passport')
+    const area = { type: 'Polygon', coordinates: [[[-5.5, 35], [-5, 35], [-5, 35.5], [-5.5, 35.5], [-5.5, 35]]] }
+    await page.locator('input[type=file]').setInputFiles({ name: 'area.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify(area)) })
+    await page.locator('.pp__unevaluated').waitFor()
+    assert.match(await page.locator('.pp__unevaluated').innerText(), /Not evaluated here/i)
+  }],
+  ['passport: the tour opens once, on the first visit only', async () => {
+    const page = await open({}, false)
+    await go(page, claim('British Columbia fire activity rose in September 2022'))
+    await page.locator('.stour__card').waitFor()
+    await page.keyboard.press('Escape')
+    await page.reload()
+    await page.locator('.pp__card').waitFor()
+    await page.waitForTimeout(800)
+    assert.equal(await page.locator('.stour__card').count(), 0)
+  }],
+  ['play: five episodes, the name reveal and the certificate', async () => {
+    const page = await open()
+    await go(page, '/play')
+    for (let step = 0; step < 5; step++) {
+      const choices = page.locator('.pl__choices button')
+      await choices.first().waitFor()
+      for (let i = 0; i < await choices.count(); i++) {
+        await choices.nth(i).click()
+        if (await page.locator('.pl__choices button.is-right').count()) break
+      }
+      assert.equal(await page.locator('.pl__choices button.is-right').count(), 1, `episode ${step + 1} has no right answer`)
+      await page.locator('.pl__reply p').waitFor()
+      await page.locator('.pl__panel > .pp__go').click()
+    }
+    assert.equal(await page.locator('.pl__name').innerText(), 'OREZ')
+    await page.locator('.pl__panel .pp__go').first().click()
+    assert.equal(await page.locator('.pl__name').innerText(), 'ZERO')
+    await page.fill('#pl-name', 'Test')
+    assert.match(await page.locator('.pl__cert').innerText(), /Test/)
+  }],
+  ['play: the daily headline is scored once a day', async () => {
+    const page = await open()
+    await go(page, '/play?mode=daily')
+    await page.locator('.pl__choices button').first().click()
+    await page.locator('.pl__panel > .pp__go').click()
+    await page.locator('.pl__outcome').waitFor()
+    await page.reload()
+    await page.locator('.pl__outcome').waitFor()
+    await page.locator('.pl__golink').click()
+    await page.locator('.pp__card').waitFor()
+  }],
+  ['play: a duel of six months against the AI', async () => {
+    const page = await open()
+    await go(page, '/play?mode=duel')
+    for (let i = 0; i < 6; i++) await page.locator('.pl__choices button').first().click()
+    await page.locator('#pl-result').waitFor()
+    assert.ok(await page.locator('.doc__tablewrap').count() === 2)
+  }],
+  ['play: a class code gives everyone the same months', async () => {
+    const seen = []
+    for (let i = 0; i < 2; i++) {
+      const page = await open()
+      await go(page, '/play?mode=class&code=ATLAS7')
+      seen.push(await page.locator('#pl-round').innerText())
+    }
+    assert.equal(seen[0], seen[1])
+  }],
+  ...['/passport?claim=British%20Columbia%20fire%20activity%20rose%20in%20September%202022', '/play?', '/play?mode=daily', '/play?mode=duel', '/play?mode=class&code=ATLAS7'].flatMap((path) =>
+    ['en', 'fr', 'ar'].map((lang) => [`${path} ${lang}: direction, axe, phone width`, async () => {
+      const page = await open({ ...devices['iPhone SE'], defaultBrowserType: undefined })
+      await go(page, `${path}&lang=${lang}`)
+      await page.locator('.pp__card, .pl__panel').first().waitFor()
+      await page.waitForTimeout(500)
+      assert.equal(await page.locator('.doc').getAttribute('dir'), lang === 'ar' ? 'rtl' : 'ltr')
+      const width = devices['iPhone SE'].viewport.width
+      const wide = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, window.innerWidth))
+      assert.ok(wide <= width + 1, `page is ${wide}px wide on a ${width}px phone`)
+      const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+      const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+      assert.equal(bad.length, 0, bad.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`).join('; '))
+    }])),
+]
+// Each check has its own browser context, so four can run at once.
+const queue = [...checks]
+await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await check(...queue.shift()) }))
+for (const e of errors) { failures += 1; console.log('FAIL page error', e) }
+await browser.close()
+console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed')
+process.exit(failures ? 1 : 0)

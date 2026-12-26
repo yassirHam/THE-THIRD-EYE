@@ -300,6 +300,9 @@ html.is-eye-hover:not(.has-cursor) { cursor: pointer; }
   border-color: rgba(229, 217, 188, 0.42);
   color: var(--ivory);
 }
+.sitenav__pages { display: inline-flex; align-items: center; gap: 6px; padding-left: 12px; margin-left: 6px; border-left: 1px solid var(--ivory-faint); }
+.sitenav__link--page { border-color: transparent; text-transform: none; letter-spacing: 0.02em; font-size: 13px; }
+.sitenav__link--page.is-here { color: var(--amber); border-color: transparent; text-decoration: underline; text-underline-offset: 5px; }
 .sitenav__check {
   font-size: 11px;
   color: var(--amber);
@@ -310,6 +313,17 @@ html.is-eye-hover:not(.has-cursor) { cursor: pointer; }
   .sitenav__here-label { display: none; }
   .sitenav__link { padding: 3px 8px; font-size: 11px; }
 }
+
+/* Glossary and folded research sections */
+.plainwords { margin: 14px 0; font-family: var(--sans); font-size: 15px; }
+.plainwords summary, .foldout > summary { cursor: pointer; min-height: 32px; color: var(--amber); font-weight: 500; }
+.plainwords dl { margin: 8px 0 0; }
+.plainwords dl > div { display: grid; grid-template-columns: minmax(9em, 15em) minmax(0, 1fr); gap: 4px 18px; padding: 8px 0; border-top: 1px solid var(--ivory-faint); }
+.plainwords dt { font-weight: 500; }
+.plainwords dd { margin: 0; color: var(--ivory-dim); }
+@media (max-width: 560px) { .plainwords dl > div { grid-template-columns: 1fr; } }
+.foldout > summary { font-size: 17px; padding: 12px 0; }
+.foldout > p { margin: 0 0 14px; max-width: 70ch; font-family: var(--sans); font-size: 15px; color: var(--ivory-dim); }
 
 /* "New here?" Science Film banner on Fire Cases and the Research Lab (replaces the forced redirect) */
 .ms__filmbanner {

@@ -5,6 +5,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom'
 import { markScienceBriefingSeen, wantsScienceBriefing } from '../lib/firstVisit'
 import Hud from '../components/Hud'
+import PlainWords from '../components/PlainWords'
 import SiteNav from '../components/SiteNav'
 import { ModeSwitch, arrivedFromStory, useExperienceMode } from '../components/OrezGuide'
 import SpotlightTour, { type TourStep } from '../components/SpotlightTour'
@@ -45,9 +46,9 @@ const LABEL_PLAIN: Record<DirectionLabel, string> = {
 
 const METHOD_NAMES: Record<string, string> = {
   baseline_a_raw_handover: 'Raw handover (VIIRS − Aqua)',
-  baseline_b_point_a_h: 'Single-factor Stage A (a_H)',
+  baseline_b_point_a_h: 'Simple correction (single factor a_H)',
   baseline_seasonal_ratio: 'Seasonal-factor competitor (per-month)',
-  baseline_d_stage_a_finite_audit: 'Stage A finite-factor audit',
+  baseline_d_stage_a_finite_audit: 'Simple correction, all tested factors (Stage A)',
   baseline_e_residual_ai: 'Residual AI (seasonal + coverage)',
   baseline_e_residual_ablation: 'Residual AI ablation (no residual)',
 }
@@ -1564,6 +1565,7 @@ export default function Mission() {
                         {primaryAiSummary.n_answered_directional} calls agreed with Aqua
                       </h2>
                       <p className="res-chapter__lead">Across {primaryAiSummary.n_total_cases} eligible months, the model withheld {primaryAiSummary.abstention_count} calls. Aqua is a satellite reference, not ground truth.</p>
+                      <PlainWords />
                       <Link to={resultLink('#counterfactual-sim')}>Try removing a week of observations →</Link>
                     </div>
                     <div className="res-strip" aria-label="Eligible months grouped by decision">
