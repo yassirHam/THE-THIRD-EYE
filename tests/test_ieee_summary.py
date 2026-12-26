@@ -90,11 +90,11 @@ def test_appendix_matches_city_and_year_evidence():
 
 def test_stage_a_decisions():
     counts = load("benchmark/reproduced_eval_summary.json")["baseline_d_stage_a_finite_audit"]["confusion_breakdown"]
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    details = (ROOT / "docs/DETAILED_RESULTS.md").read_text(encoding="utf-8")
     correct = counts["correct_directional"]
     wrong = counts["opposite_direction_reversals"]
-    assert f"answered `{correct + wrong}` of 48 decisive cases, with **{correct} correct directions**" in readme
-    assert f"`{wrong}` opposite reversal" in readme
+    assert f"answered `{correct + wrong}` of 48 decisive cases, with **{correct} correct directions**" in details
+    assert f"`{wrong}` opposite reversal" in details
 
 
 def test_sensor_product_labels_and_footprints():

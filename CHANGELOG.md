@@ -33,6 +33,9 @@ written on 2026-12-06 as a separate pilot. It is fixed before that pilot's score
 
 ## Site
 
+- 2026-12-26 · Trend Passport (`/passport`), the Phantom Fire game (`/play`), a four-group menu, tours only on request,
+  a glossary, corrected number formats and withheld labels. Added the `third_eye` audit tool, an open benchmark table,
+  the Aqua drift study, a city table and a draft NOAA-20 protocol. No model, factor, margin or published score changed.
 - 2026-12-07 · Methods page, honest scorecard, single source of truth for numbers (`frontend/src/content/facts.ts`),
   Blind Pilot consent, randomisation and automatic collection, clearer Fire Cases and Research Lab.
 - 2026-12-16 · Regional evidence profiles & Morocco 7-calibrated / 14-raw-only map separation (`447571f`, `94ed9b3`, `a58584c`),
