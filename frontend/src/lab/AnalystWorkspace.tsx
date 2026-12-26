@@ -20,7 +20,7 @@ function Ledger({ data }: { data: Analysis }) {
         <div>
           <span className="csv-audit__kicker">{data.example ? 'Synthetic demonstration' : 'User data · origin unverified'}</span>
           <h3>{data.region}</h3>
-          <p>{data.rows} sensor-day rows · {data.footprint.toLocaleString()} declared footprint cells</p>
+          <p>{data.rows} sensor-day rows · {data.footprint.toLocaleString('en-US')} declared footprint cells</p>
         </div>
         <button className="chip" type="button" onClick={() => download('third-eye-evidence.html', evidenceReport(data), 'text/html')}>Download HTML report</button>
       </div>
@@ -38,7 +38,7 @@ function Ledger({ data }: { data: Analysis }) {
                 <b>{r.sensor === 'MYD14A1.061' ? 'Aqua' : 'Suomi NPP VIIRS'}</b>
                 <strong>{r.rate?.toFixed(6) ?? 'Unavailable'}</strong>
                 <p>{r.supplied}/{m.days} days supplied</p>
-                {r.supplied > 0 && <p>D {r.d.toLocaleString()} · O {r.o.toLocaleString()} · P {r.p.toLocaleString()}</p>}
+                {r.supplied > 0 && <p>D {r.d.toLocaleString('en-US')} · O {r.o.toLocaleString('en-US')} · P {r.p.toLocaleString('en-US')}</p>}
                 <p>{gaps(r)}</p>
               </div>
             ))}

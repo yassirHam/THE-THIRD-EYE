@@ -128,7 +128,7 @@ export function transferEvidence(t: RegionalTransferReport): LocationEvidence | 
     name: t.region.name,
     ...counts,
     kind: 'eval',
-    detail: `Rates and trend directions were checked against Aqua across ${t.footprint_cells.toLocaleString()} native 1 km cells. Local Residual AI issued ${local.correct} correct direction${local.correct === 1 ? '' : 's'} with ${local.wrong} wrong and withheld ${local.withheld}; shared CA+BC donors issued ${shared.correct} with ${shared.wrong} wrong.`,
+    detail: `Rates and trend directions were checked against Aqua across ${t.footprint_cells.toLocaleString('en-US')} native 1 km cells. Local Residual AI issued ${local.correct} correct direction${local.correct === 1 ? '' : 's'} with ${local.wrong} wrong and withheld ${local.withheld}; shared CA+BC donors issued ${shared.correct} with ${shared.wrong} wrong.`,
     regimeNote: `2022–2025 MAE: Direct VIIRS ${raw.mae.toFixed(4)} · Fixed conversion ${fixed.mae.toFixed(4)} (${fixed.wrong} errors, 1 unsupported) · Shared residual ${shared.mae.toFixed(4)} · Local Residual AI ${local.mae.toFixed(4)} (0 false claims).`,
   }
 }

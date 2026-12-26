@@ -63,12 +63,12 @@ export default function EnvironmentalComparison() {
                 <p className="env-check__burned">
                   {record.region_id === 'GAUL-3218' ? (
                     <>
-                      <strong>Official SRA burned area · {caBurnedArea.total_burned_acres.toLocaleString()} acres (2022–2025)</strong>
+                      <strong>Official SRA burned area · {caBurnedArea.total_burned_acres.toLocaleString('en-US')} acres (2022–2025)</strong>
                       All VIIRS series matched SRA burned-acres direction in {caBurnedArea.summary_all.residual_ai.same}/{caBurnedArea.paired_contrasts} contrasts ({caBurnedArea.summary_peak_may_oct.residual_ai.same}/{caBurnedArea.peak_season_contrasts} peak May–Oct vs {caBurnedArea.summary_all.aqua.same}/{caBurnedArea.paired_contrasts} Aqua). Across {caBurnedArea.eligible_months} eligible months, Spearman ρ = {caBurnedArea.spearman_vs_burned_acres.residual_ai.toFixed(4)} vs {caBurnedArea.spearman_vs_burned_acres.raw_handover.toFixed(4)} raw (SRA counts ρ = {caBurnedArea.spearman_vs_sra_counts.residual_ai.toFixed(4)}).
                     </>
                   ) : (
                     <>
-                      <strong>Official burned area · {bcBurnedArea.total_burned_ha.toLocaleString(undefined, { maximumFractionDigits: 0 })} ha across {bcBurnedArea.total_fires.toLocaleString()} fires (0 nulls)</strong>
+                      <strong>Official burned area · {bcBurnedArea.total_burned_ha.toLocaleString('en-US', { maximumFractionDigits: 0 })} ha across {bcBurnedArea.total_fires.toLocaleString('en-US')} fires (0 nulls)</strong>
                       Peak season (May–Oct): all VIIRS series matched burned-hectare direction in {bcBurnedArea.summary_peak_may_oct.residual_ai.same}/{bcBurnedArea.peak_season_contrasts} contrasts ({bcBurnedArea.summary_all.residual_ai.same}/{bcBurnedArea.paired_contrasts} all months). Across 35 eligible months, Residual AI led Spearman rank correlation against burned hectares (ρ = {bcBurnedArea.spearman_vs_burned_ha.residual_ai.toFixed(4)} vs {bcBurnedArea.spearman_vs_burned_ha.raw_handover.toFixed(4)} raw) and ignition counts (ρ = {bcBurnedArea.spearman_vs_ignition_counts.residual_ai.toFixed(4)}).
                     </>
                   )}

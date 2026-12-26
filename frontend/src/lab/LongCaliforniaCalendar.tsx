@@ -115,12 +115,12 @@ export default function LongCaliforniaCalendar({ initialEra = 'all' }: { initial
     const md = [
       `# THE THIRD EYE — California Historical Month Evidence (${m.label})`,
       ``,
-      `- **Region:** ${data.region_name} (\`${data.region_id}\`, ${data.n_fp_cells.toLocaleString()} 1 km land cells)`,
+      `- **Region:** ${data.region_name} (\`${data.region_id}\`, ${data.n_fp_cells.toLocaleString('en-US')} 1 km land cells)`,
       `- **Period:** ${m.label} (\`${m.period}\`, ${m.days_in_month} calendar days)`,
       `- **Historical Era:** ${m.era_label}`,
       `- **Calibrated Cross-Sensor Comparisons Available:** ${m.calibrated_comparisons_available ? 'Yes (complete dual-sensor month, 2022–2025)' : m.sealed ? 'Sealed holdout (2020–2021)' : 'No (single-sensor / pre-calibration / partial month)'}`,
-      `- **MODIS Aqua (MYD14A1):** ${m.sealed ? 'Sealed' : `${m.aqua_rate ?? 'Unavailable'} (${m.aqua_days}/${m.days_in_month} days · D=${m.aqua_d?.toLocaleString()} · O=${m.aqua_o?.toLocaleString()} · status=${m.aqua_status})`}`,
-      `- **VIIRS SNPP (VNP14A1):** ${m.sealed ? 'Sealed' : m.viirs_status === 'pre_launch' ? 'Pre-launch (VIIRS began 2012)' : `${m.viirs_rate ?? 'Unavailable'} (${m.viirs_days}/${m.days_in_month} days · D=${m.viirs_d?.toLocaleString()} · O=${m.viirs_o?.toLocaleString()} · status=${m.viirs_status})`}`,
+      `- **MODIS Aqua (MYD14A1):** ${m.sealed ? 'Sealed' : `${m.aqua_rate ?? 'Unavailable'} (${m.aqua_days}/${m.days_in_month} days · D=${m.aqua_d?.toLocaleString('en-US')} · O=${m.aqua_o?.toLocaleString('en-US')} · status=${m.aqua_status})`}`,
+      `- **VIIRS SNPP (VNP14A1):** ${m.sealed ? 'Sealed' : m.viirs_status === 'pre_launch' ? 'Pre-launch (VIIRS began 2012)' : `${m.viirs_rate ?? 'Unavailable'} (${m.viirs_days}/${m.days_in_month} days · D=${m.viirs_d?.toLocaleString('en-US')} · O=${m.viirs_o?.toLocaleString('en-US')} · status=${m.viirs_status})`}`,
       `- **Unit:** ${data.unit}`,
       `- **Source Parquet SHA-256:** \`${data.source_parquet_sha256}\``,
       ``,
@@ -225,7 +225,7 @@ export default function LongCaliforniaCalendar({ initialEra = 'all' }: { initial
               </div>
               <div>
                 <dt>Exact Aqua D / O cell-days</dt>
-                <dd>{selected.aqua_d?.toLocaleString() ?? '—'} / {selected.aqua_o?.toLocaleString() ?? '—'}</dd>
+                <dd>{selected.aqua_d?.toLocaleString('en-US') ?? '—'} / {selected.aqua_o?.toLocaleString('en-US') ?? '—'}</dd>
               </div>
             </dl>
           )}

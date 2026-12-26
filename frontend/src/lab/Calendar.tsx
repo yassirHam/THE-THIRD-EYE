@@ -12,7 +12,7 @@ function availabilityText(entry: CalendarEntry): string {
 
 function observationText(entry: CalendarEntry): string {
   if (entry.availability === 'sealed') return 'Sealed, not shown'
-  return entry.availability === 'available' && entry.value !== null && Number.isFinite(entry.value) ? `${entry.value.toLocaleString()} ${entry.unit}` : 'Unavailable'
+  return entry.availability === 'available' && entry.value !== null && Number.isFinite(entry.value) ? `${entry.value.toLocaleString('en-US')} ${entry.unit}` : 'Unavailable'
 }
 
 function labelsText(entry: CalendarEntry): string {

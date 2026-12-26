@@ -2,7 +2,7 @@
 // Run: node --experimental-strip-types --test scripts/contract-adapter.test.ts
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { cityEvidence, regionalEvidence, transferEvidence } from '../src/lab/locationEvidence.ts'
 import { CSV_HEADER, analyzeBytes, MAX_BYTES, parseDailyCsv, sampleCsv } from '../src/lab/analystCsv.ts'
@@ -543,4 +543,13 @@ test('V2 monthly summary, manifest_v2, and city_direction_audit_open_v2 pair cle
       assert.match(ev.regimeNote ?? '', /V2 monthly archive/)
     }
   }
+})
+
+test('numbers never depend on the visitor computer language', () => {
+  const src = new URL('../src/', import.meta.url)
+  const offenders = readdirSync(src, { recursive: true })
+    .map(String)
+    .filter((name) => /\.tsx?$/.test(name))
+    .filter((name) => /\.toLocale(?:Date|Time)?String\(\s*(?:\)|undefined)/.test(readFileSync(new URL(name.replaceAll('\\', '/'), src), 'utf8')))
+  assert.deepEqual(offenders, [])
 })

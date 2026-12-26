@@ -238,7 +238,7 @@ export default function GuidedFireCases({
     const ar = revealedBlock.after_reveal
     return [
       { label: 'Simulated gap', value: `${activeReplay.mask_label} (${activeReplay.before_masked.visible_days_count}/${activeReplay.days_in_month} visible days before reveal)` },
-      { label: 'Revealed 3-day block', value: `${blockDateLabel(activeReplay.period_label, revealedBlock.days)} · ${revealedBlock.revealed_viirs_d.toLocaleString()} fire / ${revealedBlock.revealed_viirs_o.toLocaleString()} clear cell-days (VIIRS ${revealedBlock.revealed_viirs_rate.toFixed(4)})` },
+      { label: 'Revealed 3-day block', value: `${blockDateLabel(activeReplay.period_label, revealedBlock.days)} · ${revealedBlock.revealed_viirs_d.toLocaleString('en-US')} fire / ${revealedBlock.revealed_viirs_o.toLocaleString('en-US')} clear cell-days (VIIRS ${revealedBlock.revealed_viirs_rate.toFixed(4)})` },
       { label: 'Updated 24-day estimate', value: `VIIRS ${ar.combined_viirs_rate.toFixed(4)} → Residual AI ${ar.ai_pred_rate.toFixed(4)} (Δ ${ar.ai_effect_vs_baseline >= 0 ? '+' : ''}${ar.ai_effect_vs_baseline.toFixed(4)})` },
       { label: 'Decision gate', value: `Practical margin ±${activeReplay.practical_margin_tau} + OOF σ (${ar.ai_sigma.toFixed(4)}) = ±${ar.ai_gate_threshold.toFixed(4)}` },
       { label: 'Full-month Aqua reference', value: `${LABEL_PLAIN[activeReplay.aqua_reference_direction]} (${activeReplay.aqua_full_target_rate.toFixed(4)} vs. baseline ${activeReplay.aqua_baseline_rate.toFixed(4)})` },
@@ -298,7 +298,7 @@ export default function GuidedFireCases({
           'So test scores stay closed instead of cherry-picking partial savanna months.',
         ],
         mood: 'thinking' as ProfessorMood,
-        fromStoryNote: `Preregistered regional transfer pilot (${transferReport.footprint_cells.toLocaleString()} native 1 km cells · ${transferReport.protocol_version}).`,
+        fromStoryNote: `Preregistered regional transfer pilot (${transferReport.footprint_cells.toLocaleString('en-US')} native 1 km cells · ${transferReport.protocol_version}).`,
         primaryAction: {
           label: 'Next: Investigate California missing-days case →',
           onClick: () => {
@@ -717,7 +717,7 @@ export default function GuidedFireCases({
             <div>
               <dt>Local status &amp; cells</dt>
               <dd>
-                <strong>{selectedCity.status === 'calibrated_local' ? 'Locally calibrated' : 'Raw observations only'}</strong> · {selectedCity.n_fp.toLocaleString()} native 1 km cells
+                <strong>{selectedCity.status === 'calibrated_local' ? 'Locally calibrated' : 'Raw observations only'}</strong> · {selectedCity.n_fp.toLocaleString('en-US')} native 1 km cells
               </dd>
             </div>
             <div>
@@ -778,7 +778,7 @@ export default function GuidedFireCases({
         <section className="ms__card ms__card--main" aria-label="Northern Australia Top End transfer pilot">
           <div className="ms__card-meta">
             <span className="ms__id">{transferReport.region.id}</span>
-            <span>{transferReport.footprint_cells.toLocaleString()} native 1 km cells</span>
+            <span>{transferReport.footprint_cells.toLocaleString('en-US')} native 1 km cells</span>
             <span className="ms__tag ms__tag--warn">Insufficient overlap · Scores withheld</span>
           </div>
           <h2 className="ms__title">{transferReport.region.name}</h2>
@@ -1070,7 +1070,7 @@ export default function GuidedFireCases({
                 </div>
 
                 <WhyThisResult
-                  summary={`Revealing ${dateRange} added ${revealedBlock.revealed_viirs_d.toLocaleString()} fire cell-days across ${revealedBlock.revealed_viirs_o.toLocaleString()} clear cell-days, moving the Residual AI shift from ${activeReplay.before_masked.ai_effect_vs_baseline.toFixed(4)} to ${ar.ai_effect_vs_baseline.toFixed(4)} against the ±${ar.ai_gate_threshold.toFixed(4)} gate.`}
+                  summary={`Revealing ${dateRange} added ${revealedBlock.revealed_viirs_d.toLocaleString('en-US')} fire cell-days across ${revealedBlock.revealed_viirs_o.toLocaleString('en-US')} clear cell-days, moving the Residual AI shift from ${activeReplay.before_masked.ai_effect_vs_baseline.toFixed(4)} to ${ar.ai_effect_vs_baseline.toFixed(4)} against the ±${ar.ai_gate_threshold.toFixed(4)} gate.`}
                   details={replayWhyDetails}
                   note="This simulated 9-day outage replay is separate from the 2019 historical calibration-week diagnostic in Expert mode."
                 />

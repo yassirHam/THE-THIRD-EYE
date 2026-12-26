@@ -202,7 +202,7 @@ export default function GlobalMap({
       cityRecord: c,
       bbox: c.bbox,
       note: cityStatus(c) === 'calibrated_local'
-        ? `Locally calibrated on 2016–2018 (${c.n_fp.toLocaleString()} 1 km cells, local overlap only).`
+        ? `Locally calibrated on 2016–2018 (${c.n_fp.toLocaleString('en-US')} 1 km cells, local overlap only).`
         : (c.raw_only_reason ?? 'NASA LP DAAC raw observations only.'),
     }))
     // Places still awaiting extraction (pending_colab) are not listed: only places with real data appear.
@@ -222,7 +222,7 @@ export default function GlobalMap({
         bbox: report.region.bbox_wsen,
         note: isInsuff
           ? `Preregistered transfer pilot excluded before scoring: ${report.eligible_evaluation_months} of 48 months eligible, below the preregistered minimum of 24 (${Object.keys(report.excluded_months).length} months excluded).`
-          : `Evaluated regional transfer study (${report.eligible_evaluation_months}/48 paired months, ${report.footprint_cells.toLocaleString()} native 1 km cells; Local Residual AI 0 false claims).`,
+          : `Evaluated regional transfer study (${report.eligible_evaluation_months}/48 paired months, ${report.footprint_cells.toLocaleString('en-US')} native 1 km cells; Local Residual AI 0 false claims).`,
       }
     })
     return [
@@ -319,7 +319,7 @@ export default function GlobalMap({
         fillOpacity: isSel ? 0.28 : 0.14,
       })
       const ahTxt = isCal ? 'calibrated locally' : 'raw observations only'
-      const tip = `${c.name} — NASA LP DAAC (${ahTxt}, ${c.n_fp.toLocaleString()} cells)`
+      const tip = `${c.name} — NASA LP DAAC (${ahTxt}, ${c.n_fp.toLocaleString('en-US')} cells)`
       rect.bindTooltip(tip, { sticky: true })
       const onPick = () => {
         setCityOverview(null)
@@ -734,7 +734,7 @@ export default function GlobalMap({
                 </>
               )}
               <small>
-                {selectedCity.city_id} · {selectedCity.n_fp.toLocaleString()} 1 km sinusoidal cells · Tile{selectedCity.tiles.length > 1 ? 's' : ''} {selectedCity.tiles.join(', ')} · 2020–2021 sealed excluded
+                {selectedCity.city_id} · {selectedCity.n_fp.toLocaleString('en-US')} 1 km sinusoidal cells · Tile{selectedCity.tiles.length > 1 ? 's' : ''} {selectedCity.tiles.join(', ')} · 2020–2021 sealed excluded
               </small>
               {selectedCity.january_rebuild_required && (
                 <details className="gmap__datanotes">
@@ -847,7 +847,7 @@ export default function GlobalMap({
                   {isEvaluated ? `Locally evaluated · ${selectedTransfer.eligible_evaluation_months}/48 complete months` : 'Insufficient overlap · Scores withheld'}
                 </span>
                 <small>
-                  {selectedTransfer.region.id} · {selectedTransfer.footprint_cells.toLocaleString()} native 1 km cells · {selectedTransfer.products.aqua} + {selectedTransfer.products.viirs}{selectedTransfer.protocol_version ? ` · ${selectedTransfer.protocol_version}` : ''}
+                  {selectedTransfer.region.id} · {selectedTransfer.footprint_cells.toLocaleString('en-US')} native 1 km cells · {selectedTransfer.products.aqua} + {selectedTransfer.products.viirs}{selectedTransfer.protocol_version ? ` · ${selectedTransfer.protocol_version}` : ''}
                 </small>
               </div>
               <button type="button" className="gmap__btn" onClick={fitEvaluated}>Close</button>

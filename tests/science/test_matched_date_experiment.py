@@ -84,3 +84,31 @@ def test_missing_aqua_and_absent_calendar_rows():
             + v["viirs_calendar_shift"]) == pytest.approx(diag["total_raw_gap_viirs_minus_aqua"], abs=3e-6)
     with pytest.raises(ValueError, match="Duplicate"):
         compute_matched_date_diagnostic(rows + rows[:1], **args)
+
+
+class TestMissingDayGateIsComputed:
+    """The gate counts must come from the rule, not from constants."""
+
+    def _run(self, monkeypatch, dropped, aqua_target_rate):
+        import science.methods.matched_date_experiment as mde
+
+        monkeypatch.setattr(mde, "FROZEN_MISSING_DAY_PATTERNS", {"p": {"label": "p", "dropped_days": dropped}})
+        # Prediction = VIIRS rate, with a fixed error allowance.
+        monkeypatch.setattr(mde, "predict_from_spec", lambda _m, r, _u, _p: (r, 0.0, 0.001))
+        case = {
+            "case_id": "GAUL-3218:2024-06", "region_id": "GAUL-3218", "year": 2024, "month": 6,
+            "observations": {"aqua_baseline_rate": 0.5, "aqua_target_rate": aqua_target_rate,
+                             "viirs_target_rate": 1.2, "viirs_usable_fraction": 1.0},
+        }
+        out = mde.run_missing_day_stress_test(
+            _synth_month_rows(2024, 6, set()), [case], {3218: 1.0}, {"GAUL-3218": {"abstention_z": 1.0}})
+        row = out["by_pattern"]["p"]
+        return row["third_eye_coverage_gate_withheld"], row["third_eye_false_verdicts_issued"]
+
+    def test_one_missing_day_withholds(self, monkeypatch) -> None:
+        assert self._run(monkeypatch, (12,), 1.2) == (1, 0)
+
+    def test_complete_month_can_be_correct_or_false(self, monkeypatch) -> None:
+        assert self._run(monkeypatch, (), 1.2) == (0, 0)
+        # Aqua fell while the prediction rose: the counter must report the false verdict.
+        assert self._run(monkeypatch, (), 0.1) == (0, 1)

@@ -280,6 +280,8 @@ def run_missing_day_stress_test(
         complete_ah_aes: list[float] = []
         masked_ah_aes: list[float] = []
         example_flips: list[dict[str, Any]] = []
+        gate_withheld = 0
+        gate_false_verdicts = 0
 
         for c in eligible_cases:
             rid = str(c["region_id"])
@@ -313,6 +315,7 @@ def run_missing_day_stress_test(
             r_viirs_m = _safe_rate(dv_m, ov_m)
             r_aqua_m = _safe_rate(da_m, oa_m)
             if r_viirs_m is None or r_aqua_m is None:
+                gate_withheld += 1  # no usable rate, so no verdict
                 continue
 
             masked_raw_dir = _direction(r_viirs_m - base_r, tau)
@@ -326,9 +329,20 @@ def run_missing_day_stress_test(
             u_m = min(1.0, max(0.0, ov_m / (float(n_fp) * len(kept))))
             phase = (mo - 0.5) / 12.0
             comp_ai_r, _, _ = predict_from_spec(rmodel, comp_viirs_r, float(c["observations"]["viirs_usable_fraction"]), phase)
-            mask_ai_r, _, _ = predict_from_spec(rmodel, r_viirs_m, u_m, phase)
+            mask_ai_r, _, mask_ai_sigma = predict_from_spec(rmodel, r_viirs_m, u_m, phase)
             if _direction(comp_ai_r - base_r, tau) != _direction(mask_ai_r - base_r, tau):
                 ai_unguarded_dir_changed += 1
+
+            # Published rule: every calendar day needs a VIIRS file, then the change
+            # must clear the practical margin plus the model's error allowance.
+            if len({r["_date"] if "_date" in r else str(r["date"])[:10] for r in kept}) < monthrange(yr, mo)[1]:
+                gate_withheld += 1
+            else:
+                gated_dir = _direction(mask_ai_r - base_r, tau + float(rmodel["abstention_z"]) * mask_ai_sigma)
+                if gated_dir == 0:
+                    gate_withheld += 1
+                elif gated_dir != true_ref_dir:
+                    gate_false_verdicts += 1
 
             if masked_aqua_dir != true_ref_dir:
                 date_only_aqua_dir_changed += 1
@@ -364,8 +378,8 @@ def run_missing_day_stress_test(
             "stage_a_total_mismatches_under_mask": ah_unsupported_or_missed,
             "stage_a_mae_complete": round(sum(complete_ah_aes) / max(len(complete_ah_aes), 1), 5),
             "stage_a_mae_under_mask": round(sum(masked_ah_aes) / max(len(masked_ah_aes), 1), 5),
-            "third_eye_coverage_gate_withheld": n_tested,
-            "third_eye_false_verdicts_issued": 0,
+            "third_eye_coverage_gate_withheld": gate_withheld,
+            "third_eye_false_verdicts_issued": gate_false_verdicts,
             "example_flips": example_flips,
         }
 

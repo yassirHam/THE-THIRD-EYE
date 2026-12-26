@@ -381,7 +381,7 @@ export default function RiskCoverageCard({
                         </div>
                         <div>
                           <dt>Initial masked VIIRS rate</dt>
-                          <dd>{activeReplay.before_masked.viirs_rate.toFixed(4)} ({activeReplay.before_masked.viirs_d.toLocaleString()} / {activeReplay.before_masked.viirs_o.toLocaleString()})</dd>
+                          <dd>{activeReplay.before_masked.viirs_rate.toFixed(4)} ({activeReplay.before_masked.viirs_d.toLocaleString('en-US')} / {activeReplay.before_masked.viirs_o.toLocaleString('en-US')})</dd>
                         </div>
                         <div>
                           <dt>Residual AI vs. Aqua ({activeReplay.aqua_baseline_rate.toFixed(4)})</dt>
@@ -437,7 +437,7 @@ export default function RiskCoverageCard({
                         <div className="ms__replay-after" role="region" aria-label="Post-reveal verdict update">
                           <div className="ms__headrow">
                             <strong>
-                              Revealed {activeRevealedBlock.label} ({activeRevealedBlock.revealed_viirs_d.toLocaleString()} fire / {activeRevealedBlock.revealed_viirs_o.toLocaleString()} clear · VIIRS {activeRevealedBlock.revealed_viirs_rate.toFixed(4)})
+                              Revealed {activeRevealedBlock.label} ({activeRevealedBlock.revealed_viirs_d.toLocaleString('en-US')} fire / {activeRevealedBlock.revealed_viirs_o.toLocaleString('en-US')} clear · VIIRS {activeRevealedBlock.revealed_viirs_rate.toFixed(4)})
                             </strong>
                             <span className={`ms__tag ${out.cls}`}>{out.text}</span>
                           </div>

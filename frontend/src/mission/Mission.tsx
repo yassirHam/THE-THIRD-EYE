@@ -684,7 +684,7 @@ export default function Mission() {
         { id: 'archive', selector: '#replay-3day-gap', title: 'Try a limited recovery budget', body: 'Choose which missing dates to retrieve and compare the outcome with other choices. These are constructed outages.' },
       ]
       return [
-        { id: 'summary', selector: '.res-outcomes', title: 'What happened in 72 months?', body: 'Each mark represents one eligible month. Green shows agreement with Aqua. Amber marks a clear change the model missed. Grey marks changes too small to call.' },
+        { id: 'summary', selector: '.res-outcomes', title: 'What happened in 72 months?', body: 'Each mark represents one eligible month. Green shows agreement with Aqua. Amber marks a clear Aqua change where the model withheld its call. Grey marks changes too small to call.' },
         { id: 'metric', selector: '#res-scores .res-seg', title: 'Choose your question', body: 'Start with rate error to compare estimates. Try Missing days to see what incomplete records change, or AI contribution to see where simpler methods win.' },
         { id: 'explore', selector: '.res-chapternav', title: 'Test a conclusion yourself', body: 'Open Orbital game to remove a week of observations. Ground records compares the results with local reports. Risk & archive explores the cost of making more calls.' },
       ]
@@ -1406,7 +1406,7 @@ export default function Mission() {
                               <span className="ms__vlabel">View 3 · Same dates &amp; common pixels</span>
                               <strong>VIIRS minus Aqua on shared dates</strong>
                               <p>
-                                Shared-date gap before matching pixels: {fmtSigned(md.view_3_same_date_sensor_and_common_pixel.sensor_shift_on_shared_dates)}. On {md.view_3_same_date_sensor_and_common_pixel.common_pixel_o_total.toLocaleString()} mutually usable cell-days: Aqua {fmtRate(md.view_3_same_date_sensor_and_common_pixel.common_pixel_aqua_rate)} vs VIIRS {fmtRate(md.view_3_same_date_sensor_and_common_pixel.common_pixel_viirs_rate)} (ratio {md.view_3_same_date_sensor_and_common_pixel.common_pixel_ratio_aqua_over_viirs?.toFixed(2) ?? '—'}×).
+                                Shared-date gap before matching pixels: {fmtSigned(md.view_3_same_date_sensor_and_common_pixel.sensor_shift_on_shared_dates)}. On {md.view_3_same_date_sensor_and_common_pixel.common_pixel_o_total.toLocaleString('en-US')} mutually usable cell-days: Aqua {fmtRate(md.view_3_same_date_sensor_and_common_pixel.common_pixel_aqua_rate)} vs VIIRS {fmtRate(md.view_3_same_date_sensor_and_common_pixel.common_pixel_viirs_rate)} (ratio {md.view_3_same_date_sensor_and_common_pixel.common_pixel_ratio_aqua_over_viirs?.toFixed(2) ?? '—'}×).
                               </p>
                             </div>
                           </div>
@@ -1473,9 +1473,9 @@ export default function Mission() {
                           <strong>Audit ledger:</strong> exact fire cell-days (D), usable land cell-days (O), and 2016–2018 out-of-fold error scale for {activeCase.case_id}.
                         </p>
                         <dl className="ms__kv">
-                          <div><dt>Aqua baseline (D / O)</dt><dd>{activeCase.observations.aqua_baseline_d.toLocaleString()} / {activeCase.observations.aqua_baseline_o.toLocaleString()}</dd></div>
-                          <div><dt>VIIRS target (D / O)</dt><dd>{activeCase.observations.viirs_target_d.toLocaleString()} / {activeCase.observations.viirs_target_o.toLocaleString()}</dd></div>
-                          <div><dt>Aqua target (D / O)</dt><dd>{activeCase.observations.aqua_target_d?.toLocaleString() ?? '—'} / {activeCase.observations.aqua_target_o?.toLocaleString() ?? '—'}</dd></div>
+                          <div><dt>Aqua baseline (D / O)</dt><dd>{activeCase.observations.aqua_baseline_d.toLocaleString('en-US')} / {activeCase.observations.aqua_baseline_o.toLocaleString('en-US')}</dd></div>
+                          <div><dt>VIIRS target (D / O)</dt><dd>{activeCase.observations.viirs_target_d.toLocaleString('en-US')} / {activeCase.observations.viirs_target_o.toLocaleString('en-US')}</dd></div>
+                          <div><dt>Aqua target (D / O)</dt><dd>{activeCase.observations.aqua_target_d?.toLocaleString('en-US') ?? '—'} / {activeCase.observations.aqua_target_o?.toLocaleString('en-US') ?? '—'}</dd></div>
                           <div><dt>2016–2018 LOYO OOF σ_hat</dt><dd>{fmtRate(activeCase.predictions.residual_ai.sigma_hat)}</dd></div>
                         </dl>
                         {activeRegionModel && (
@@ -1569,7 +1569,7 @@ export default function Mission() {
                     <div className="res-strip" aria-label="Eligible months grouped by decision">
                       {[
                         { count: primaryAiSummary.n_answered_directional, label: 'Agreed with Aqua' },
-                        { count: primaryConf.abstentions_on_decisive_ref, label: 'Missed change' },
+                        { count: primaryConf.abstentions_on_decisive_ref, label: 'Aqua changed, call withheld' },
                         { count: primaryConf.abstentions_on_within_margin_ref, label: 'Within ±0.01, withheld' },
                       ].map(({ count, label }) => (
                         <div key={label} style={{ flexGrow: count }}>
@@ -1714,7 +1714,7 @@ export default function Mission() {
                             <th>Stage A flips</th>
                             <th>Stage A MAE (full → masked)</th>
                             <th>Unguarded AI</th>
-                            <th>Third Eye errors</th>
+                            <th>The Third Eye</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -1725,12 +1725,13 @@ export default function Mission() {
                               <td className="is-bad">{row.stage_a_direction_changed} / {row.n_complete_months_tested}</td>
                               <td>{fmtRate(row.stage_a_mae_complete, 5)} → <strong className="is-bad">{fmtRate(row.stage_a_mae_under_mask, 5)}</strong></td>
                               <td className="is-bad">{row.ai_unguarded_direction_changed} / {row.n_complete_months_tested}</td>
-                              <td className="is-good"><strong>{row.third_eye_false_verdicts_issued}</strong> ({row.third_eye_coverage_gate_withheld} withheld)</td>
+                              <td>{row.third_eye_coverage_gate_withheld} / {row.n_complete_months_tested} withheld</td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
                     </div>
+                    <p className="ms__note">The Third Eye withholds every incomplete month by rule, so it issues no direction under these masks. This shows the rule working. It is not an accuracy score.</p>
                   </div>
                 )}
 

@@ -2,8 +2,8 @@ import type { CounterexampleView } from './model'
 
 /** Numbers appear as the artifact gives them. Percentages are shown to two decimals for
  * reading; a real 0 stays 0 and an absent value is "Unavailable", never 0. */
-const value = (n: number | undefined) => (n === undefined ? 'Unavailable' : n.toLocaleString(undefined, { maximumSignificantDigits: 6 }))
-const percent = (n: number | undefined) => (n === undefined ? 'Unavailable' : `${n > 0 ? '+' : ''}${n.toLocaleString(undefined, { maximumFractionDigits: 2 })}%`)
+const value = (n: number | undefined) => (n === undefined ? 'Unavailable' : n.toLocaleString('en-US', { maximumSignificantDigits: 6 }))
+const percent = (n: number | undefined) => (n === undefined ? 'Unavailable' : `${n > 0 ? '+' : ''}${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}%`)
 
 const KIND_TEXT: Record<CounterexampleView['kind'], string> = {
   illustration: 'Hand-computed illustration, not observed data',

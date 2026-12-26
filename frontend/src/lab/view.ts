@@ -22,7 +22,7 @@ export const byPeriod = (a: CalendarEntry, b: CalendarEntry): number => (orderKe
 export const yearOf = (entry: CalendarEntry): number => Number(orderKey(entry).slice(0, 4))
 
 export function formatValue(value: number): string {
-  return value.toLocaleString(undefined, { maximumSignificantDigits: 4 })
+  return value.toLocaleString('en-US', { maximumSignificantDigits: 4 })
 }
 
 /** The state a period is drawn in. Sealed is its own state: withheld from public evaluation,
