@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "third-eye"
+version = "0.1.0"
+description = "Check whether a monthly fire-rate change survives a change of satellite"
+readme = "third_eye/README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+[tool.setuptools]
+packages = ["third_eye"]

@@ -11,13 +11,15 @@
 When NASA's fire record moves from MODIS Aqua to VIIRS, charts can jump up or down even when the fires did not change.
 The Third Eye estimates a comparable fire-detection rate and flags comparisons too uncertain to publish.
 
-**What the AI adds.** Across 46 eligible holdout months, the learned correction reduced mean absolute rate error by 10.3%. It issued 25 correct directional claims. The same decision rule without the correction issued 26. Neither issued an incorrect or unsupported claim in this sample.
+**What the AI adds.** Across 46 eligible holdout months, the learned correction reduced mean absolute rate error by 10.3%. It issued 25 correct directional claims. The same decision rule without the correction issued 26. Neither issued an incorrect or unsupported claim in this sample. Zero errors in 25 claims still allows a true error rate of up to 11.3% (one-sided 95% bound, treating months as independent).
 
 [Read the one-page results](docs/submission/ONE_PAGE_RESULTS.md) · [Reproduce the public numbers](docs/submission/REPRODUCTION_AUDIT_GUIDE.md)
 
 [Related work and originality](docs/RELATED_WORK.md) · [Student team and mentor](docs/TEAM.md) · [Recruitment status](docs/submission/PILOT_STUDY_PROTOCOL.md)
 
 The open rate advantage depends on the years included. Leaving 2022 out reverses the sign of the average gain. [Year-by-year sensitivity and limits](docs/SCIENTIFIC_APPENDIX.md#statistical-interpretation).
+
+The Aqua reference has also been moving. Its overpass began drifting later in July 2021, so every open month from 2022 to 2025 falls inside the drift. We measured a delay of 3 minutes in 2022 and 67 minutes in 2025. Its effect on the comparison is unproven. [Drift study](docs/REFERENCE_DRIFT.md).
 
 ## Quick start (3 commands)
 
@@ -94,11 +96,13 @@ Executed one-shot with frozen `2016–2018` models via `eval/run_eval.py` (offic
 ### Table 2 · Flagship Matched-Date Missing-Day Stress Test (`n = 72` Complete Months)
 In California July 2024 (`Aqua 31/31d`, `VIIRS 20/31d`), restricting Aqua strictly to VIIRS's 20 dates shifts Aqua from `0.3022` to `0.2093` (`-0.0929`, **59.3%** of the total `-0.1566` gap) before switching sensors; sensor shift accounts for the remaining **40.7%** (`O_common` ratio `1.4314` across `9,177,265` cell-days). Applying three frozen missing-day gaps to all 72 complete months:
 
-| Frozen missing-day mask (`n = 72`) | Aqua flips (dates alone) | Stage A flips | Stage A MAE (complete → masked) | Unguarded AI flips | THE THIRD EYE false verdicts |
+| Frozen missing-day mask (`n = 72`) | Aqua flips (dates alone) | Stage A flips | Stage A MAE (complete → masked) | Unguarded AI flips | THE THIRD EYE |
 |---|---:|---:|---:|---:|---:|
-| CA Jul 2024 real pattern (11 days missing) | 10 / 72 | 15 / 72 | `0.00952` → `0.01572` | 10 / 72 | **0** (all 72 withheld) |
-| 7-day mid-month outage (days 12–18) | 4 / 72 | 5 / 72 | `0.00952` → `0.01208` | 3 / 72 | **0** (all 72 withheld) |
-| 10-day late-month gap (days 20–29) | 8 / 72 | 9 / 72 | `0.00952` → `0.02168` | 10 / 72 | **0** (all 72 withheld) |
+| CA Jul 2024 real pattern (11 days missing) | 10 / 72 | 15 / 72 | `0.00952` → `0.01572` | 10 / 72 | 72 / 72 withheld |
+| 7-day mid-month outage (days 12–18) | 4 / 72 | 5 / 72 | `0.00952` → `0.01208` | 3 / 72 | 72 / 72 withheld |
+| 10-day late-month gap (days 20–29) | 8 / 72 | 9 / 72 | `0.00952` → `0.02168` | 10 / 72 | 72 / 72 withheld |
+
+The Third Eye withholds every incomplete month by rule, so it issues no direction under these masks. The last column shows the rule working. It is not an accuracy score.
 
 ### Table 3 · Continuous Rate MAE (All Numeric Predictions, Including Peer Seasonal Competitor)
 | Open-data scope (2022–2025) | Raw handover | Single-factor `a_H` | Seasonal competitor (LMA-style) | Residual AI (seasonal + coverage) |

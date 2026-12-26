@@ -37,11 +37,13 @@ Counts every numeric prediction, including months where the system withheld a pu
   3. **View 3 (Same-date sensor & verified `O_common` pixels)**: Remaining sensor shift = `-0.0637` (**40.7%**). On `9,177,265` mutually usable cell-days across shared dates, `Aqua_common = 0.2093`, `VIIRS_common = 0.1462` (`ratio = 1.4314`, closely matching California's `1.473` factor).
 - **Frozen Missing-Day Stress Test across all 72 complete paired-eligible 2022–2025 months**:
 
-| Frozen Missing-Day Mask (`n = 72`) | Aqua Flips (Dates Alone) | Stage A Flips | Stage A MAE (Complete → Masked) | Unguarded AI Flips | THE THIRD EYE False Verdicts |
+| Frozen Missing-Day Mask (`n = 72`) | Aqua Flips (Dates Alone) | Stage A Flips | Stage A MAE (Complete → Masked) | Unguarded AI Flips | THE THIRD EYE |
 |---|---:|---:|---:|---:|---:|
-| CA Jul 2024 real pattern (11 days: 10–15, 24–28) | 10 / 72 | 15 / 72 | `0.00952` → `0.01572` | 10 / 72 | **0** (72 / 72 withheld) |
-| 7-day mid-month outage (days 12–18) | 4 / 72 | 5 / 72 | `0.00952` → `0.01208` | 3 / 72 | **0** (72 / 72 withheld) |
-| 10-day late-month gap (days 20–29) | 8 / 72 | 9 / 72 | `0.00952` → `0.02168` | 10 / 72 | **0** (72 / 72 withheld) |
+| CA Jul 2024 real pattern (11 days: 10–15, 24–28) | 10 / 72 | 15 / 72 | `0.00952` → `0.01572` | 10 / 72 | 72 / 72 withheld |
+| 7-day mid-month outage (days 12–18) | 4 / 72 | 5 / 72 | `0.00952` → `0.01208` | 3 / 72 | 72 / 72 withheld |
+| 10-day late-month gap (days 20–29) | 8 / 72 | 9 / 72 | `0.00952` → `0.02168` | 10 / 72 | 72 / 72 withheld |
+
+The Third Eye withholds every incomplete month by rule, so it issues no direction under these masks. The last column shows the rule working. It is not an accuracy score.
 
 ---
 
@@ -96,11 +98,19 @@ The risk comparison integrates the fraction of incorrect or unsupported claims a
 
 The frozen rule issued 25 correct directions among 31 decisive holdout cases (80.6% coverage) and 38 among 48 decisive open cases (79.2%). No issued direction disagreed with Aqua in either sample. These small samples share seasonal patterns, geography and measurement errors. Treating each decision as independent would overstate precision. Aqua itself can miss fires.
 
+Zero observed errors does not mean a zero error rate. With no error in n claims, the one-sided 95% upper bound is 1 − 0.05^(1/n): 11.3% for the 25 holdout claims and 7.6% for the 38 open claims. These bounds assume independent months, so the real uncertainty is wider.
+
 **How sensitive is the rate improvement to the years observed?** Run `python benchmark/year_block_sensitivity.py`. For each of the 72 eligible open region-months, including abstentions, we subtract Residual AI absolute error from single-factor absolute error against Aqua. The mean reduction is 0.000427 detected fire cell-days per thousand usable land cell-days using the published rounded predictions.
 
 We exhaustively resampled four calendar years with replacement (256 ordered draws). Each block keeps both regions, all eligible months and both methods together. Each draw weights region-months equally. The central 95% of resampled mean differences spans **−0.000547 to +0.001402**. Omitting 2022 alone changes the estimate to −0.000019, a small advantage for the single factor.
 
 This exploratory range crosses zero. Four blocks cannot establish reliable interval coverage or capture dependence across years. This analysis describes the open cohort only. The sealed 10.3% reduction is a point estimate from two years. The public summaries lack paired monthly errors for a comparable holdout analysis. No model or threshold changed.
+
+## Aqua reference drift
+
+Aqua began drifting to a later overpass time in July 2021 and stopped routine orbit maneuvers in January 2022 ([NSIDC notice](https://nsidc.org/data/user-resources/data-announcements/ongoing-changes-terra-and-aqua-orbits-impacting-modis-snow-and-sea-ice-products)). Our factors were learned on 2016–2018, before the drift. All 72 open months from 2022 to 2025 fall inside it, while the sealed 2020–2021 window lies mostly before it.
+
+Fire activity changes through the afternoon, so a later overpass can sample a different part of the day. The drift could therefore change the Aqua-to-VIIRS relationship without any change in fires. We measured the delay: about 3 minutes in 2022 and 67 minutes in 2025 in both regions. The Aqua/VIIRS ratio fell in California and rose in British Columbia, with overlapping ranges, so the effect on fire rates is unproven. Read open-period agreement and error as agreement with a moving reference. [The drift study](REFERENCE_DRIFT.md) gives the method and the sensitivity checks. [QUAL-002](QUALITY_REGISTRY.md) records the working hypothesis.
 
 ## Observation limits and future validation
 

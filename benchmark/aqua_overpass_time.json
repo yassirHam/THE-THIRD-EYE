@@ -1,0 +1,187 @@
+{
+  "schema_version": "tte-aqua-overpass-v1",
+  "quantity": "local solar time of Aqua daytime overpasses with a detection, hours",
+  "not_read": "2020-2021 (sealed)",
+  "by_region": {
+    "GAUL-3218": {
+      "2013": {
+        "n_overpasses": 476,
+        "median_solar_hour": 13.161,
+        "p10": 12.57,
+        "p90": 13.725,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2013/modis_2013_United_States.csv",
+        "source_sha256": "2ce080c702a7381bba6a9d0b2926e608da8b37db8e1b5a1ce8b905499a8aecc7"
+      },
+      "2014": {
+        "n_overpasses": 417,
+        "median_solar_hour": 13.127,
+        "p10": 12.585,
+        "p90": 13.741,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2014/modis_2014_United_States.csv",
+        "source_sha256": "655279188cce2caa6668f4c671fb5e6ae36259e01c4e9aaa6f0499621c8f96eb"
+      },
+      "2015": {
+        "n_overpasses": 502,
+        "median_solar_hour": 13.16,
+        "p10": 12.585,
+        "p90": 13.747,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2015/modis_2015_United_States.csv",
+        "source_sha256": "67d731cc9e42d4279421040c33f7d23a6458ae5196b0aa445fa3115866390b5b"
+      },
+      "2016": {
+        "n_overpasses": 484,
+        "median_solar_hour": 13.145,
+        "p10": 12.564,
+        "p90": 13.739,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2016/modis_2016_United_States.csv",
+        "source_sha256": "55f87d1248deb753f3076633809004b136f5937aeab5bb39872b13aad2f03b3a"
+      },
+      "2017": {
+        "n_overpasses": 576,
+        "median_solar_hour": 13.103,
+        "p10": 12.504,
+        "p90": 13.744,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2017/modis_2017_United_States.csv",
+        "source_sha256": "d5256d2c936c4cc0cf84fc8fdc4aedc3ed5e7bd00e6080e4c377da51fa6b7009"
+      },
+      "2018": {
+        "n_overpasses": 604,
+        "median_solar_hour": 13.125,
+        "p10": 12.543,
+        "p90": 13.727,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2018/modis_2018_United_States.csv",
+        "source_sha256": "5e6bf58957d2735abde985f9bbc205973f2dd5cea8705968b70c6e60afe23855"
+      },
+      "2019": {
+        "n_overpasses": 453,
+        "median_solar_hour": 13.117,
+        "p10": 12.612,
+        "p90": 13.689,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2019/modis_2019_United_States.csv",
+        "source_sha256": "a478e23cd205e1367aaa3d543da00f15036ee5e0d81071c530ee78cd1368555e"
+      },
+      "2022": {
+        "n_overpasses": 461,
+        "median_solar_hour": 13.185,
+        "p10": 12.587,
+        "p90": 13.792,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2022/modis_2022_United_States.csv",
+        "source_sha256": "20710b0b6c1630ca44d39c537abb7c10f9c0050f66770b936edc412ef0e4be76"
+      },
+      "2023": {
+        "n_overpasses": 479,
+        "median_solar_hour": 13.378,
+        "p10": 12.81,
+        "p90": 13.961,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2023/modis_2023_United_States.csv",
+        "source_sha256": "8f693b80488414db0494deac1081f4c658769618100e402a830fb823f8f6ec1f"
+      },
+      "2024": {
+        "n_overpasses": 493,
+        "median_solar_hour": 13.71,
+        "p10": 13.156,
+        "p90": 14.286,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2024/modis_2024_United_States.csv",
+        "source_sha256": "26c5f22e9d41bd8d5d22402eaf5293dc7a5bc7415d37da42cd2e0a3b78b95ca4"
+      },
+      "2025": {
+        "n_overpasses": 482,
+        "median_solar_hour": 14.249,
+        "p10": 13.696,
+        "p90": 14.815,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2025/modis_2025_United_States.csv",
+        "source_sha256": "2b66bf1932202eaa9ddbdf408e2ec590de2bd84abd6c634d68952d4d196c8730"
+      }
+    },
+    "GAUL-826": {
+      "2013": {
+        "n_overpasses": 409,
+        "median_solar_hour": 12.857,
+        "p10": 12.111,
+        "p90": 13.683,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2013/modis_2013_Canada.csv",
+        "source_sha256": "34e60cce1398bcc868495101a63a561c70bbeb2c6bcf23c739764feaa86bb91b"
+      },
+      "2014": {
+        "n_overpasses": 481,
+        "median_solar_hour": 12.891,
+        "p10": 11.977,
+        "p90": 13.696,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2014/modis_2014_Canada.csv",
+        "source_sha256": "0216eed22eca119524a02ae0c558204dc52f905ea26657fd48c52ac372400c7c"
+      },
+      "2015": {
+        "n_overpasses": 571,
+        "median_solar_hour": 12.812,
+        "p10": 11.927,
+        "p90": 13.657,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2015/modis_2015_Canada.csv",
+        "source_sha256": "f2b49962fd036ac9449f1068f576de7f68245eeab973ca5a08fb8a067f7aa626"
+      },
+      "2016": {
+        "n_overpasses": 396,
+        "median_solar_hour": 12.84,
+        "p10": 11.93,
+        "p90": 13.612,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2016/modis_2016_Canada.csv",
+        "source_sha256": "68b9318ef41c77fa7454132fc7e8d497befee680ceedbbac1ff4575a71476a19"
+      },
+      "2017": {
+        "n_overpasses": 516,
+        "median_solar_hour": 12.835,
+        "p10": 11.955,
+        "p90": 13.68,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2017/modis_2017_Canada.csv",
+        "source_sha256": "e8a06ea8e0888b990e8cc95f4a6f257ecff1d2a6170530588dee6a0710551415"
+      },
+      "2018": {
+        "n_overpasses": 589,
+        "median_solar_hour": 12.838,
+        "p10": 11.945,
+        "p90": 13.653,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2018/modis_2018_Canada.csv",
+        "source_sha256": "370edfecd99b6f0c8c5a02aa88b853ccdb5cd6936a27702e2f933de644fb4051"
+      },
+      "2019": {
+        "n_overpasses": 327,
+        "median_solar_hour": 12.905,
+        "p10": 12.086,
+        "p90": 13.551,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2019/modis_2019_Canada.csv",
+        "source_sha256": "7d19031505dc8eb015814a928bcbf3c603a5d5e288762b5909e26cc7b76f0036"
+      },
+      "2022": {
+        "n_overpasses": 424,
+        "median_solar_hour": 12.912,
+        "p10": 12.129,
+        "p90": 13.66,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2022/modis_2022_Canada.csv",
+        "source_sha256": "57dbc5d8396b62a6212acbd5cbaf1ba4044eab9149b788bb5bf2aad44a058313"
+      },
+      "2023": {
+        "n_overpasses": 836,
+        "median_solar_hour": 13.077,
+        "p10": 12.07,
+        "p90": 13.977,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2023/modis_2023_Canada.csv",
+        "source_sha256": "5abc5b1a8962888b36e3cae22296a9a4d701fc1765ca0a833f9a2ac76e271137"
+      },
+      "2024": {
+        "n_overpasses": 525,
+        "median_solar_hour": 13.41,
+        "p10": 12.406,
+        "p90": 14.261,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2024/modis_2024_Canada.csv",
+        "source_sha256": "6b9a9202ba19f89ec089072dc08a09eca8a7ab0a4c27d8434e169e7fc589a079"
+      },
+      "2025": {
+        "n_overpasses": 527,
+        "median_solar_hour": 13.963,
+        "p10": 12.99,
+        "p90": 14.785,
+        "source_url": "https://firms.modaps.eosdis.nasa.gov/data/country/modis/2025/modis_2025_Canada.csv",
+        "source_sha256": "436a845a818fdfec02e7e70a8b01e0321ff8a906e3a7d45d585b9676343dff8c"
+      }
+    }
+  }
+}

@@ -5,12 +5,15 @@ import SiteHeader from '../components/SiteHeader'
 import { FACTS } from '../content/facts'
 import uncertaintyValidation from '../content/uncertaintyValidation.json'
 import regimeHarmonizer from '../content/regimeHarmonizer.json'
+import referenceDrift from '../content/referenceDrift.json'
 import regimeHarmonizerV2 from '../content/regimeHarmonizerV2.json'
 import { NASA_BRANDING_RULE, SI_USE } from '../lib/credits'
 import './methods.css'
 import { setPageTitle } from '../content/pageTitles'
 
 const f4 = (v: number) => v.toFixed(4)
+/** One-sided 95% upper bound, in percent, on the error rate when n claims had no error. */
+const zeroErrorUpperBound = (n: number) => (100 * (1 - 0.05 ** (1 / n))).toFixed(1)
 const REPO = FACTS.repoUrl
 
 type Row = { method: string; correct: number; of: number; reversals: number; missed: number; unsupported: number; withheld: number; mae: number; note?: string }
@@ -89,6 +92,56 @@ function MoroccoComparison() {
         V2 monthly update ({regimeHarmonizerV2.morocco_7.total_eligible_months / regimeHarmonizerV2.morocco_7.n_geographies} months/box, {regimeHarmonizerV2.morocco_7.total_eligible_months} total): Raw {regimeHarmonizerV2.morocco_7.month_weighted_mae.raw.toFixed(6)} vs Residual AI {regimeHarmonizerV2.morocco_7.month_weighted_mae.residual_ai.toFixed(6)} (Tetouan 0.027732).
         These results measure agreement with Aqua in selected areas. They cannot establish national wildfire trends.</p>
     </figure>
+  )
+}
+
+const DRIFT_YEARS = ['2022', '2023', '2024', '2025'] as const
+
+function ReferenceDrift() {
+  const d = referenceDrift
+  const ca = d.ratio.California
+  const bc = d.ratio['British Columbia']
+  return (
+    <section id="drift" className="doc__section">
+      <h2>8c. Is the reference still a fixed ruler?</h2>
+      <p>
+        No. Aqua now passes later in the day. We measured the delay from the time stamps of NASA FIRMS detections.
+        This is an exploratory check, made after the open results were known. It changes no score.
+      </p>
+      <div className="doc__tablewrap" tabIndex={0} role="region" aria-label="Aqua delay and ratio by year (scrolls sideways on small screens)">
+        <table className="doc__table">
+          <caption className="sr-only">Aqua overpass delay and Aqua to VIIRS ratio by year</caption>
+          <thead>
+            <tr><th scope="col">Year</th><th scope="col">Aqua delay, CA</th><th scope="col">Aqua delay, BC</th><th scope="col">Aqua/VIIRS, CA</th><th scope="col">CA range 2013–2019</th><th scope="col">Aqua/VIIRS, BC</th></tr>
+          </thead>
+          <tbody>
+            {DRIFT_YEARS.map((y) => (
+              <tr key={y}>
+                <th scope="row">{y}</th>
+                <td>+{d.overpass.California.delay_minutes[y]} min</td>
+                <td>+{d.overpass['British Columbia'].delay_minutes[y]} min</td>
+                <td>{ca[y].ratio.toFixed(2)}</td>
+                <td>{ca[y].same_months_2013_2019.min.toFixed(2)}–{ca[y].same_months_2013_2019.max.toFixed(2)}</td>
+                <td>{bc[y].ratio.toFixed(2)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        If the delay changed what Aqua sees, the ratio should move. In California it fell. In British Columbia it rose.
+        The California ranges also overlap once months are resampled. So the delay is real, and its effect on fire rates is unproven.
+      </p>
+      <h3>Would other choices change the answers?</h3>
+      <ul>
+        <li>With a change margin from 0.005 to 0.04, the method gives {d.margin['0.005'].issued}, {d.margin['0.010'].issued}, {d.margin['0.020'].issued} or {d.margin['0.040'].issued} directions. All agree with Aqua.</li>
+        <li>With older or longer Aqua baselines in California, it gives {d.california_baseline['2003-2011'].issued} or {d.california_baseline['2012-2019'].issued} directions in place of {d.california_baseline['2016-2018 (published)'].issued}. All agree with Aqua.</li>
+        <li>Always answering “fire fell” would match {d.naive_always_decrease.correct} of the {d.naive_always_decrease.clear_aqua_changes} clear changes, and be wrong on {d.naive_always_decrease.wrong} of all {FACTS.open.eligible} months.</li>
+      </ul>
+      <p className="doc__takeaway">
+        Each answer compares one month with the same month in 2016–2018. It is a difference from those three years. It does not show a long-term trend.
+      </p>
+    </section>
   )
 }
 
@@ -222,7 +275,7 @@ export default function Methods() {
           {[
             ['judges', 'Judges: 3-minute tour'], ['question', 'Question and unit'], ['data', 'Data'], ['split', 'Time split'],
             ['methods', 'Methods'], ['metrics', 'Metrics'], ['results', 'Results'], ['simpler', 'Where simpler methods win'],
-            ['morocco', 'Morocco'], ['sealed', 'Sealed test'], ['uncertainty', 'Uncertainty validation'], ['limits', 'Limits'], ['prereg', 'Fixed in advance'], ['reproduce', 'Reproduce'],
+            ['morocco', 'Morocco'], ['sealed', 'Sealed test'], ['uncertainty', 'Uncertainty validation'], ['drift', 'Moving reference'], ['limits', 'Limits'], ['prereg', 'Fixed in advance'], ['reproduce', 'Reproduce'],
             ['cite', 'Cite and license'], ['ai', 'Use of AI'],
           ].map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
         </nav>
@@ -350,7 +403,7 @@ export default function Methods() {
           <div className="doc__scorecard">
             <p><b>What did the uncertainty check change?</b> With only the practical margin, the model issued {FACTS.marginOnly.issued} directions.
               Adding the error allowance withheld {FACTS.marginOnly.unsupported - o.unsupported} unsupported directions and {FACTS.marginOnly.correct - o.correct} that agreed with Aqua.</p>
-            <p>All {o.issued} remaining directions agreed with Aqua. Of the {o.withheld} months withheld overall, {o.withheldRealTrends} had a clear reference change.</p>
+            <p>All {o.issued} remaining directions agreed with Aqua. Zero errors in {o.issued} claims still allows a true error rate of up to {zeroErrorUpperBound(o.issued)}% (one-sided 95% bound, treating months as independent). Of the {o.withheld} months withheld overall, {o.withheldRealTrends} had a clear reference change.</p>
             <p>Residual AI had the lowest pooled rate error ({f4(FACTS.maeByRegion.residualAI.pooled_72)}).
               In California the seasonal estimate was closer to Aqua
               ({f4(FACTS.maeByRegion.seasonal['GAUL-3218'])} vs {f4(FACTS.maeByRegion.residualAI['GAUL-3218'])}).</p>
@@ -419,7 +472,7 @@ export default function Methods() {
           </p>
           <ul>
             <li>n = {s.months} eligible months, {s.realTrends} with a change beyond the Aqua margin.</li>
-            <li>Residual AI + gate: {s.residualAI.correct} correct directions, {s.residualAI.reversals} reversals, {s.residualAI.unsupported} unsupported claims. MAE {f4(s.residualAI.mae)}.</li>
+            <li>Residual AI + gate: {s.residualAI.correct} correct directions, {s.residualAI.reversals} reversals, {s.residualAI.unsupported} unsupported claims. MAE {f4(s.residualAI.mae)}. By the same bound, the true error rate could be as high as {zeroErrorUpperBound(s.residualAI.correct)}%.</li>
             <li>a_H + gate: {s.aHGated.correct} correct directions, {s.aHGated.reversals} reversals, {s.aHGated.unsupported} unsupported. MAE {f4(s.aHGated.mae)}.</li>
             <li>Stage A finite audit: {s.stageAAudit.correct} correct directions but {s.stageAAudit.unsupported} unsupported claims.</li>
           </ul>
@@ -431,6 +484,7 @@ export default function Methods() {
         </section>
 
         <UncertaintyValidation />
+        <ReferenceDrift />
 
         <section id="limits" className="doc__section">
           <h2>9. Limits</h2>
@@ -439,7 +493,8 @@ export default function Methods() {
             <li>Clouds and missing observations can coincide with different fire conditions. Dividing by usable observations cannot remove that bias.</li>
             <li>Exploratory comparisons against external incident counts (CAL FIRE SRA across 45 California contrasts and BC Wildfire Service across 7,173 fires / 41 contrasts) appear in <Link to="/mission?view=results">Results</Link> and show no ordering advantage for the learned correction. Fire perimeter polygons, burned-area validation, and external coverage remain unverified.</li>
             <li>The out-of-fold error scale is estimated from three training years; it cannot cover every source of error.</li>
-            <li>Aqua's orbit has drifted in recent years, and Suomi NPP data ended on November 2, 2026. NOAA-20 is a separate platform and inherits nothing.</li>
+            <li>Aqua's overpass has drifted later since July 2021. All open months fall inside that drift, while the factors were learned before it. We measured the delay, but <a href="#drift">its effect on the comparison is unproven</a>.</li>
+            <li>Suomi NPP data ended on November 2, 2026. NOAA-20 is a separate platform and inherits nothing.</li>
             <li>The sample is small: {o.eligible} open months and {s.months} sealed months in two regions.</li>
             <li>Northern Australia was tested as a transfer pilot: only {FACTS.australia.eligible} of {FACTS.australia.total} months were eligible, below the minimum of {FACTS.australia.required}, so no scores were opened.</li>
             <li>2019 was inspected by an earlier release, so it is reported as development data only.</li>

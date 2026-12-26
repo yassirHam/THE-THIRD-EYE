@@ -23,6 +23,10 @@ jobs:
         run: python benchmark/run_risk_coverage.py --check
       - name: Verify city reliability & conformal lab parity
         run: python -m benchmark.city_reliability_lab --check
+      - name: Verify the reference drift study and the benchmark table
+        run: |
+          python benchmark/reference_drift.py --check
+          python benchmark/leaderboard.py --check
 
   frontend:
     runs-on: ubuntu-latest
