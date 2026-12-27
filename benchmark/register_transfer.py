@@ -17,6 +17,7 @@ from benchmark.run_regional_transfer import ROOT, file_digest
 FROZEN = (
     "benchmark/residual_model.json",
     "benchmark/run_regional_transfer.py",
+    "benchmark/run_sealed_transfer.py",
     "benchmark/regional_transfer_repair.py",
     "science/methods/residual_ai.py",
     "science/methods/masked_repair_benchmark.py",

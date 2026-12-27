@@ -20,6 +20,8 @@ PRODUCTS = {
     "viirs": ("VNP14A1", "002", "C2545314541-LPCLOUD", ".h5"),
 }
 REGISTERED_YEARS = (2016, 2017, 2018, 2022, 2023, 2024, 2025)
+# Downloaded only after the open report is published (see benchmark/run_sealed_transfer.py).
+SEALED_YEARS = (2020, 2021)
 REGISTERED_BOUNDS = (132.0, -14.0, 134.0, -12.5)
 # Region ID: study rectangle, native grid tiles that hold it, output file prefix.
 REGIONS = {
@@ -231,7 +233,7 @@ def main(argv: list[str] | None = None) -> None:
             or tuple(protocol["region"]["bbox_wsen"]) != REGIONS[protocol["region"]["id"]][0]
             or tuple(protocol["training_years"] + protocol["evaluation_years"]) != REGISTERED_YEARS
             or protocol["products"] != {"aqua": "MODIS/061/MYD14A1", "viirs": "NASA/VIIRS/002/VNP14A1"}
-            or not set(args.years) <= set(REGISTERED_YEARS)
+            or not (set(args.years) <= set(REGISTERED_YEARS) or set(args.years) <= set(SEALED_YEARS))
             or len(args.years) != len(set(args.years))):
         raise ValueError("Use a registered protocol and its years.")
     bounds, _, prefix = REGIONS[protocol["region"]["id"]]
@@ -244,6 +246,11 @@ def main(argv: list[str] | None = None) -> None:
 
     if not args.smoke_test and protocol.get("registration", {}).get("status", "registered") != "registered":
         raise SystemExit("This protocol is a draft. Register it before downloading daily observations.")
+
+    if set(args.years) <= set(SEALED_YEARS):
+        from benchmark.run_sealed_transfer import published_open_report
+
+        published_open_report(protocol, protocol_sha, prefix)
 
     import earthaccess
 

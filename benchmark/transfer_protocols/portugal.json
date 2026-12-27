@@ -36,6 +36,19 @@
     2020,
     2021
   ],
+  "sealed_test": {
+    "years": [
+      2020,
+      2021
+    ],
+    "opens_after": "The report on 2022-2025 is committed with status 'evaluated'. Otherwise 2020 and 2021 are never downloaded.",
+    "runs": 1,
+    "min_eligible_months": 12,
+    "min_years_with_eligible_months": 2,
+    "primary_method": "local_residual",
+    "fallback_method": "shared_residual",
+    "reported": "Correct, wrong and withheld months and mean error for every method, whatever the result."
+  },
   "min_complete_training_weeks_per_year": 26,
   "min_complete_baseline_months_per_calendar_month": 2,
   "min_eligible_evaluation_months": 24,

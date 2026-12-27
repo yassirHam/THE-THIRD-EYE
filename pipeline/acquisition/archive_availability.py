@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 
-from pipeline.acquisition.regional_transfer_earthdata import PRODUCTS, REGISTERED_YEARS, tile_and_day
+from pipeline.acquisition.regional_transfer_earthdata import PRODUCTS, REGISTERED_YEARS, SEALED_YEARS, tile_and_day
 
 CMR = "https://cmr.earthdata.nasa.gov/search/granules.json"
 
@@ -58,11 +58,18 @@ def year_report(tile: str, year: int) -> dict:
 
 def tile_report(tile: str) -> dict:
     with ThreadPoolExecutor(4) as pool:
-        years = list(pool.map(lambda year: year_report(tile, year), REGISTERED_YEARS))
-    blocked = {month for row in years if row["year"] >= 2022 for s in PRODUCTS for month in row[s]["missing_days_by_month"]}
+        years = list(pool.map(lambda year: year_report(tile, year), sorted(REGISTERED_YEARS + SEALED_YEARS)))
+
+    def blocked_in(wanted) -> list[str]:
+        return sorted({month for row in years if wanted(row["year"]) for s in PRODUCTS
+                       for month in row[s]["missing_days_by_month"]})
+
+    blocked = blocked_in(lambda year: year >= 2022)
+    sealed = blocked_in(lambda year: year in SEALED_YEARS)
     return {
-        "tile": tile, "years": years, "open_months_with_a_missing_file": sorted(blocked),
+        "tile": tile, "years": years, "open_months_with_a_missing_file": blocked,
         "largest_possible_eligible_months": 48 - len(blocked),
+        "sealed_months_with_a_missing_file": sealed, "largest_possible_sealed_months": 24 - len(sealed),
         "download_gigabytes": round(sum(row[s]["megabytes"] for row in years for s in PRODUCTS) / 1000, 1),
     }
 
@@ -79,6 +86,8 @@ def main() -> int:
     for row in report["tiles"]:
         print(row["tile"], row["largest_possible_eligible_months"], "of 48 possible;", row["download_gigabytes"], "GB;",
               "missing:", ", ".join(row["open_months_with_a_missing_file"]))
+        print("  2020-2021:", row["largest_possible_sealed_months"], "of 24 possible; missing:",
+              ", ".join(row["sealed_months_with_a_missing_file"]) or "none")
     return 0
 
 

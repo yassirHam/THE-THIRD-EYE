@@ -180,6 +180,7 @@ def training_weeks(daily: dict, footprint: int, protocol: dict) -> list[PairedOb
 
 def run(
     daily: dict, footprint: int, protocol: dict, donors: list[dict], *, qualification_only: bool = False,
+    with_repair: bool = True,
 ) -> dict:
     observations = training_weeks(daily, footprint, protocol)
     training_counts = Counter(obs.year for obs in observations)
@@ -310,7 +311,8 @@ def run(
     return {
         **result, "status": "evaluated", "local_calibration_unavailable": local_unavailable,
         "fixed_factor": fixed_factor, "local_model": local, "methods": summaries, "cases": cases,
-        "repair": run_repair(daily, footprint, protocol, local, cases) if local is not None
+        "repair": {"status": "not_run"} if not with_repair
+        else run_repair(daily, footprint, protocol, local, cases) if local is not None
         else {"status": "local_calibration_unavailable"},
         "evidence_card": {
             "region_name": protocol["region"]["name"], "years": protocol["evaluation_years"],

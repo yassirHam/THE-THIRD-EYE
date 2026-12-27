@@ -30,6 +30,7 @@ written on 2026-12-06 as a separate pilot. It is fixed before that pilot's score
 ## Draft protocols
 
 - **2026-12-27** · Portugal and Greece ([draft](docs/PORTUGAL_GREECE_PROTOCOL.md)). Only NASA's file catalogue was read; no fire count, no result.
+  The draft now includes a sealed 2020–2021 test, as for California and British Columbia. The scripts keep those years closed until the open report is committed.
 
 ## Benchmark versions
 

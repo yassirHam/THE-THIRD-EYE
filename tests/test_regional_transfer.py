@@ -5,7 +5,7 @@ import json
 import pytest
 
 from benchmark.run_regional_transfer import PROTOCOL_PATH, ROOT, Support, count, period, read_daily, run
-from benchmark import register_transfer, run_regional_transfer
+from benchmark import register_transfer, run_regional_transfer, run_sealed_transfer
 from pipeline.acquisition import regional_transfer_earthdata as earthdata
 from pipeline.acquisition.archive_availability import days_covered
 from pipeline.acquisition.regional_transfer_earthdata import REGISTERED_BOUNDS, tile_masks, write_year
@@ -151,8 +151,10 @@ def test_new_region_keeps_the_first_study_rules(slug, capsys, tmp_path):
     path = ROOT / "benchmark" / "transfer_protocols" / f"{slug}.json"
     draft = json.loads(path.read_text(encoding="utf-8"))
     first, _ = _protocol_and_donors()
-    own = {"region", "base_commit", "registration", "frozen_inputs_sha256"}
+    own = {"region", "base_commit", "registration", "frozen_inputs_sha256", "sealed_test"}
     assert {k: v for k, v in draft.items() if k not in own} == {k: v for k, v in first.items() if k not in own}
+    assert draft["sealed_test"]["years"] == draft["quarantined_years"] == [2020, 2021]
+    assert (draft["sealed_test"]["runs"], draft["sealed_test"]["min_eligible_months"]) == (1, 12)
     bounds, tiles, prefix = earthdata.REGIONS[draft["region"]["id"]]
     assert tuple(draft["region"]["bbox_wsen"]) == bounds and prefix == slug and len(tiles) == 1
     assert all(mask.any() for mask in tile_masks(bounds).values())
@@ -202,3 +204,75 @@ def test_catalogue_day_count_follows_each_product_span():
     aqua = days_covered("aqua", ["MYD14A1.A2022361.h17v04.061.2022369000000.hdf"], 2022)
     assert sorted(day.day for day in aqua) == [27, 28, 29, 30, 31]
     assert len(days_covered("viirs", ["VNP14A1.A2022001.h17v04.002.2022002000000.h5"], 2022)) == 1
+
+
+def _yearly_tables(folder, protocol, digest, years):
+    daily = _synthetic_days({"training_years": [], "evaluation_years": years})
+    for year in years:
+        rows = {sensor: {"tile": {day.isoformat(): [s.processed, s.detections, s.usable]
+                                  for day, values in daily.items() if day.year == year
+                                  for s in [values[sensor]]}} for sensor in ("aqua", "viirs")}
+        write_year(folder / f"portugal_daily_{year}.csv", year, digest, 1000, rows)
+
+
+def test_sealed_years_open_once_and_only_after_the_published_open_report(tmp_path, monkeypatch):
+    path = _draft(tmp_path)
+    published = {}
+    monkeypatch.setattr(run_sealed_transfer, "committed", published.get)
+    out = tmp_path / "sealed.json"
+    download = ["--protocol", str(path), "--out", str(tmp_path), "--years", "2020", "2021"]
+    score = ["run", "--protocol", str(path), "--prefix", "portugal", "--tables", str(tmp_path), "--out", str(out)]
+
+    def closed(reason):
+        with pytest.raises(SystemExit, match=reason):
+            earthdata.main(download)
+        monkeypatch.setattr("sys.argv", score)
+        with pytest.raises(SystemExit, match=reason):
+            run_sealed_transfer.main()
+        assert not out.exists()
+
+    closed("draft")
+    protocol = register_transfer.register(path, "Reviewer", "abc", "2026-12-27")
+    digest = run_regional_transfer.file_digest(path)
+    closed("Commit the open report")
+    # Mixing open and sealed years in one download is refused too.
+    with pytest.raises(ValueError, match="registered protocol and its years"):
+        earthdata.main([*download[:-2], "2016", "2020"])
+
+    opened = protocol["training_years"] + protocol["evaluation_years"]
+    _yearly_tables(tmp_path, protocol, digest, opened)
+    report_path = tmp_path / "open.json"
+    monkeypatch.setattr("sys.argv", ["run", "--protocol", str(path), "--out", str(report_path),
+                                     *(str(tmp_path / f"portugal_daily_{year}.csv") for year in opened)])
+    run_regional_transfer.main()
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    name = run_sealed_transfer.report_name("portugal")
+    for change, reason in (({"protocol_sha256": "x"}, "another version"), ({"status": "insufficient_overlap"}, "did not qualify")):
+        published[name] = json.dumps({**report, **change}).encode()
+        closed(reason)
+
+    _yearly_tables(tmp_path, protocol, digest, [2020, 2021])
+    monkeypatch.setattr("sys.argv", score)
+    # A model changed after the open report is not scored.
+    published[name] = json.dumps({**report, "local_model": {**report["local_model"], "a_h": 9.0}}).encode()
+    with pytest.raises(SystemExit, match="model differs"):
+        run_sealed_transfer.main()
+    assert not out.exists()
+
+    published[name] = json.dumps(report).encode()
+    run_sealed_transfer.main()
+    sealed = json.loads(out.read_text(encoding="utf-8"))
+    assert (sealed["status"], sealed["split"], sealed["eligible_evaluation_months"]) == ("evaluated", "sealed_2020_2021", 24)
+    assert sealed["evaluation_years"] == [2020, 2021] and {case["year"] for case in sealed["cases"]} == {2020, 2021}
+    assert sealed["local_model"] == report["local_model"] and sealed["primary_method"] == "local_residual"
+    assert sealed["repair"] == {"status": "not_run"}
+    with pytest.raises(SystemExit, match="runs once"):
+        run_sealed_transfer.main()
+    out.unlink()
+    published[run_sealed_transfer.report_name("portugal", sealed=True)] = b"{}"
+    closed("already published")
+
+
+def test_first_study_keeps_2020_and_2021_closed(tmp_path):
+    with pytest.raises(SystemExit, match="no sealed test"):
+        earthdata.main(["--protocol", str(PROTOCOL_PATH), "--out", str(tmp_path), "--years", "2020"])
