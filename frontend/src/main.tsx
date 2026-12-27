@@ -14,8 +14,7 @@ import '@fontsource/ibm-plex-sans/400.css'
 import '@fontsource/ibm-plex-sans/500.css'
 import './styles/global.css'
 
-import Landing from './pages/Landing'
-import { Intro, Lab, Methods, Mission, NotFound, PassportPage, Pilot, PlayPage, ScienceBriefing, StoryShell } from './routes'
+import { Intro, Lab, Landing, Methods, Mission, NotFound, PassportPage, Pilot, PlayPage, ScienceBriefing, StoryShell } from './routes'
 
 gsap.registerPlugin(useGSAP)
 
@@ -27,7 +26,7 @@ function Home() {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      {/* The other pages load on their own; Landing prefetches them once it is showing. */}
+      {/* Each page loads on its own; Landing prefetches the others once it is showing. */}
       <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<Home />} />

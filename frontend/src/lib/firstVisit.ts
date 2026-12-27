@@ -23,6 +23,25 @@ export function markArrived() {
   }
 }
 
+/* Coming back to the home page in the same tab: the opening animations play faster, the visitor has seen them. */
+const HOME_KEY = 'the-third-eye.home.seen'
+
+export function openingSpeed(): number {
+  try {
+    return sessionStorage.getItem(HOME_KEY) === '1' ? 2.5 : 1
+  } catch {
+    return 1
+  }
+}
+
+export function markHomeSeen() {
+  try {
+    sessionStorage.setItem(HOME_KEY, '1')
+  } catch {
+    /* private mode: normal speed */
+  }
+}
+
 /* The 2-minute Science Briefing film plays once the first time a visitor enters Fire Cases or Research Lab.
    ?briefing=0 skips it; ?briefing=1 forces replay. */
 const BRIEFING_KEY = 'the-third-eye.science-briefing.seen'

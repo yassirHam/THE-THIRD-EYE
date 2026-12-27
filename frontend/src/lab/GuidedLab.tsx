@@ -45,7 +45,7 @@ function SameScaleMiniChart({
   return (
     <section className={`orez-labpanel ${highlighted ? 'orez-labpanel--updated' : ''}`} aria-label={`${tag}: ${title}`}>
       <div className="orez-labpanel__head">
-        <h3>{title}</h3>
+        <h2>{title}</h2>
         <span className="orez-labpanel__tag">{tag}</span>
       </div>
 

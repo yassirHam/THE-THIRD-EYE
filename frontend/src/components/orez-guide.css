@@ -532,7 +532,7 @@
   min-height: 44px;
 }
 
-.orez-labpanel__head h3 {
+.orez-labpanel__head h2 {
   margin: 0;
   font: 500 17px/1.22 var(--display);
   color: var(--ivory);

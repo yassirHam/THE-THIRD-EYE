@@ -344,7 +344,7 @@ export default function Intro() {
           <SoundIcon on={!sound.muted && !sound.blocked} />
           <span className="intro__sound-text">{sound.blocked ? 'Turn sound on' : sound.muted ? 'Sound off' : 'Sound on'}</span>
         </button>
-        {!done && <button type="button" className="is-strong" onClick={skip} aria-label="Skip intro" aria-keyshortcuts="Escape">Skip<span className="intro__skip-more"> intro</span> <kbd>Esc</kbd></button>}
+        {!done && <button type="button" className="is-strong" onClick={skip} aria-keyshortcuts="Escape">Skip<span className="intro__skip-more"> intro</span> <kbd>Esc</kbd></button>}
         <span className="intro__voice">Synthetic voice and music</span>
       </div>
     </div>

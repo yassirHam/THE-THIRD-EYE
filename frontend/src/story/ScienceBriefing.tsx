@@ -214,7 +214,10 @@ export default function ScienceBriefing() {
       t.fromTo('.sfilm__title .ch', { filter: 'blur(10px)', yPercent: 30 }, { filter: 'blur(0px)', yPercent: 0, duration: 0.9, stagger: 0.045, ease: 'expo.out' }, '<')
       t.to('.sfilm__ctas', { autoAlpha: 1, duration: 0.55 }, '-=0.35')
 
-      if (reduced) t.progress(1, true)
+      if (reduced) {
+        t.progress(1, true)
+        setActiveChap(CHAPTERS.length - 1)
+      }
     },
     { scope: root, dependencies: [ready] },
   )
@@ -327,7 +330,7 @@ export default function ScienceBriefing() {
         <div className="sfilm__brand-eye" title="Click to blink">
           <BrandThirdEye />
         </div>
-        <Link to="/" className="sfilm__brand-link" aria-label="Back to The Third Eye home">
+        <Link to="/" className="sfilm__brand-link" aria-label="The Third Eye, Science Briefing: back to the home page">
           <strong>THE THIRD EYE</strong>
           <small>Science Briefing</small>
         </Link>

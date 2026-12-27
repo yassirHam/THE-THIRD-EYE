@@ -394,3 +394,9 @@ html.is-eye-hover:not(.has-cursor) { cursor: pointer; }
 /* The frame's single column must never grow wider than the screen (it was sizing to its widest child). */
 .hud { grid-template-columns: minmax(0, 1fr); }
 .hud__top, .hud__stage, .hud__bottom { min-width: 0; max-width: 100%; }
+
+/* The five main links fit on a 360 px phone, so none is cut in half. */
+@media (max-width: 480px) {
+  .sitenav__links { gap: 4px; }
+  .sitenav__link { padding: 6px; font-size: 11px; letter-spacing: 0.02em; }
+}

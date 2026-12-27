@@ -12,7 +12,7 @@ import Arrival from '../components/Arrival'
 import Cursor from '../components/Cursor'
 import { landing, type PortalKey } from '../three/state'
 import { prefersReducedMotion } from '../lib/random'
-import { wantsArrival } from '../lib/firstVisit'
+import { markHomeSeen, openingSpeed, wantsArrival } from '../lib/firstVisit'
 import { playSfx, preloadSfx } from '../lib/sfx'
 import { menuMusicScroll, setMenuSound, soundOn, startMenuMusic, stopMenuMusic } from '../lib/menuMusic'
 import { prefetchRoutes } from '../routes'
@@ -134,7 +134,8 @@ export default function Landing() {
       }
       if (!ready || prefersReducedMotion()) return
       if (!chosen) {
-        gsap.timeline({ defaults: { ease: 'expo.out' } })
+        gsap.timeline({ defaults: { ease: 'expo.out' }, onComplete: markHomeSeen })
+          .timeScale(openingSpeed())
           .from('.gate__head > *', { y: 26, opacity: 0, duration: 1.2, stagger: 0.08 })
           .from('.gate__choose', { scale: 0.6, opacity: 0, duration: 0.9, ease: 'back.out(2.2)' }, '-=0.8')
           .from('.mode', { y: 48, opacity: 0, duration: 1.1, stagger: 0.1 }, '-=0.7')

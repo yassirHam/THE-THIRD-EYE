@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 
-// Pages other than Landing ship as separate chunks, so the first visit only downloads the gate.
+// Every page is its own chunk: the home page needs three.js, the reading pages do not.
+const loadLanding = () => import('./pages/Landing')
 const loadIntro = () => import('./story/Intro')
 const loadScienceBriefing = () => import('./story/ScienceBriefing')
 const loadStory = () => import('./story/StoryShell')
@@ -12,6 +13,7 @@ const loadPassport = () => import('./passport/PassportPage')
 const loadPlay = () => import('./play/PlayPage')
 const loadNotFound = () => import('./pages/NotFound')
 
+export const Landing = lazy(loadLanding)
 export const Intro = lazy(loadIntro)
 export const ScienceBriefing = lazy(loadScienceBriefing)
 export const StoryShell = lazy(loadStory)
@@ -22,6 +24,9 @@ export const Methods = lazy(loadMethods)
 export const PassportPage = lazy(loadPassport)
 export const PlayPage = lazy(loadPlay)
 export const NotFound = lazy(loadNotFound)
+
+// The home page must not wait for the router before it starts downloading.
+if (window.location.pathname === '/') void loadLanding()
 
 // Fetch the page chunks in the background, so moving on from the gate does not wait on the network.
 export function prefetchRoutes() {

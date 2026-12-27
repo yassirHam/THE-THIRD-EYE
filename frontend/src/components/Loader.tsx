@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useProgress } from '@react-three/drei'
 import gsap from 'gsap'
+import { openingSpeed } from '../lib/firstVisit'
 import { prefersReducedMotion } from '../lib/random'
 import { blink } from '../lib/pointer'
 import './loader.css'
@@ -60,7 +61,7 @@ export default function Loader({ onDone }: { onDone?: () => void }) {
     }
     const lid = { h: 34 }
     const shapes = el.querySelectorAll<SVGPathElement>('.loader__almond')
-    const tl = gsap.timeline({ delay: 0.35, onComplete: finish })
+    const tl = gsap.timeline({ delay: 0.35, onComplete: finish }).timeScale(openingSpeed())
     tl.to(lid, { h: 46, duration: 0.5, ease: 'power2.out', onUpdate: () => shapes.forEach((p) => p.setAttribute('d', almond(lid.h))) }, 0)
       .to(el.querySelector('.loader__dial'), { rotate: 30, scale: 1.25, autoAlpha: 0, duration: 0.9, ease: 'power2.in', transformOrigin: '50% 50%' }, 0.25)
       .to(el.querySelectorAll('.loader__text, .loader__meta'), { y: 8, duration: 0.45, ease: 'power2.in' }, 0.25)

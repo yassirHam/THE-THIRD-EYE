@@ -33,6 +33,7 @@
 .doc__toc a:hover { color: var(--amber); }
 
 .doc__section { padding: 22px 0 8px; scroll-margin-top: 72px; }
+.doc__section h3[id] { scroll-margin-top: 90px; }
 .doc__section h2 { margin: 0 0 10px; font-family: var(--display); font-weight: 600; font-size: 28px; line-height: 1.2; }
 .doc__section h3 { margin: 18px 0 6px; font-family: var(--ui); font-weight: 600; font-size: 15px; letter-spacing: 0.04em; color: var(--amber); }
 .doc__section p, .doc__section li { max-width: 70ch; }
