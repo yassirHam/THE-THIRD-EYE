@@ -1,10 +1,10 @@
 {
   "protocol_version": "tte-regional-transfer-v1",
-  "base_commit": null,
+  "base_commit": "bddea010c572f6caa71a71fc9e5444abe789acd5",
   "registration": {
-    "status": "draft",
-    "registered_by": null,
-    "registered_on": null
+    "status": "registered",
+    "registered_by": "A team member who did not write the protocol (name not published)",
+    "registered_on": "2026-12-27"
   },
   "region": {
     "id": "GR-CENTRAL-SOUTH-V1",
@@ -68,5 +68,13 @@
     "comparison_rule": "Compare the frozen selector against the highest visible neighbor activity by scoring correct directional claims as +1, withholding as 0, and unsupported or wrong claims as -1. Report uniform random as the exact mean over available blocks."
   },
   "case_selection": "Earliest eligible month with an unsupported or wrong shared residual conclusion, else earliest withheld decisive month, else earliest correct directional month, else earliest eligible month.",
-  "frozen_inputs_sha256": {}
+  "frozen_inputs_sha256": {
+    "benchmark/residual_model.json": "01c6a3d57493923dc9dfb36be3b0721c28756543cc7aaa0aecc41e90dfc6f095",
+    "benchmark/run_regional_transfer.py": "3f768c121778a38daf54a13647425335b93571a75b330eea841c9f7184d92bca",
+    "benchmark/run_sealed_transfer.py": "4e8655d9b6881501d7a9e85a14a4a156dc4953a1eb1f336c466ff52c61ca2ad8",
+    "benchmark/regional_transfer_repair.py": "ee7915fec00651b41adb5da33ae8400f98690ba3f3aae31383156d58e50ef8b6",
+    "science/methods/residual_ai.py": "829673b5c5b6112854a7ac1208b1294b8f624a7a9316b92193cc4e164d20e44a",
+    "science/methods/masked_repair_benchmark.py": "55d416d8dc4c1b38e12ff823c8ac3e4692c1d818ee70e724956facba1a07bcad",
+    "pipeline/acquisition/regional_transfer_earthdata.py": "d40bb74ef60cf3b365afd9108827625410055b3b6f9e5d839b0fc4bcecd7af13"
+  }
 }

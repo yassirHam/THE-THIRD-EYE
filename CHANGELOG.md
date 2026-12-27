@@ -30,10 +30,11 @@ written on 2026-12-06 as a separate pilot. It is fixed before that pilot's score
 - **2026-12-27** · Each place in the Lab shows how strictly it was tested: A (open and sealed test), B (open test only), C (observations, no verdict).
   The Trend Passport can copy a text for an article, with the verdict, its limits, the source and the link. No result changed.
 
-## Draft protocols
+## Registered protocols, no result yet
 
-- **2026-12-27** · Portugal and Greece ([draft](docs/PORTUGAL_GREECE_PROTOCOL.md)). Only NASA's file catalogue was read; no fire count, no result.
-  The draft now includes a sealed 2020–2021 test, as for California and British Columbia. The scripts keep those years closed until the open report is committed.
+- **2026-12-27** · Portugal and Greece ([protocol](docs/PORTUGAL_GREECE_PROTOCOL.md)). Only NASA's file catalogue was read; no fire count, no result.
+  Registered the same day after review by a second team member, before any download.
+  The protocol includes a sealed 2020–2021 test, as for California and British Columbia. The scripts keep those years closed until the open report is committed.
 
 ## Benchmark versions
 

@@ -1,6 +1,6 @@
-# Draft protocol: Portugal and Greece
+# Protocol: Portugal and Greece
 
-**Status: draft. No fire observation from these regions has been read for this study and no result exists.** Only NASA's file catalogue was consulted. It becomes a registered protocol when a reviewer runs the registration step below.
+**Status: registered on 2026-12-27, before any fire observation from these regions was read for this study. No result exists.** Only NASA's file catalogue was consulted. The regions, the rules and the code hashes in the two protocol files no longer change.
 
 ## Question
 
@@ -70,22 +70,13 @@ With two years, no confidence interval by year is given: only counts.
 
 ## Steps
 
-1. **Review.** A team member who did not write this file checks the regions and rules.
-2. **Register,** once per region, from the project folder:
-
-   ```powershell
-   python -m benchmark.register_transfer benchmark/transfer_protocols/portugal.json --reviewer "Name of the reviewer"
-   ```
-
-   This records the reviewer, the date and the hashes of the code. Commit and push the file before any download. A later edit makes its exports unusable.
+1. **Review.** Done. A team member who did not write this file approved the regions and rules. The team chose not to publish the name.
+2. **Register.** Done with `benchmark/register_transfer.py`, once per region. Each protocol file records the date and the hashes of the code. A later edit makes its exports unusable.
 3. **Download and score** with the [Colab notebook](../notebooks/THE_THIRD_EYE_Portugal_Greece_Colab.ipynb). It needs a free NASA Earthdata account. Never write the password in the notebook.
 4. **Commit the open report** as `benchmark/regional_transfer_portugal.json` or `benchmark/regional_transfer_greece.json`, unchanged, and push it.
 5. **Run the sealed test** with step 7 of the notebook, then commit its report.
 6. **Publish.** Add both reports to the site, then add the region to the Lab menu with its number of complete months.
 
-## Open items before registration
+## Not checked before registration
 
-- [ ] Approve the two rectangles.
-- [ ] Approve the rules, including the sealed test.
-- [ ] Name the reviewer and the person who runs the download.
-- [ ] Run steps 1 to 3 of the notebook once, to test the NASA login.
+The NASA download was not tried with a real login for these two regions. Step 3 of the notebook tests it on one training-year file per satellite (June 2017). If the code needs a fix, the change and a new registration are published before any 2022–2025 file is downloaded.
