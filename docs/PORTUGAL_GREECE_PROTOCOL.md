@@ -1,0 +1,71 @@
+# Draft protocol: Portugal and Greece
+
+**Status: draft. No fire observation from these regions has been read for this study and no result exists.** Only NASA's file catalogue was consulted. It becomes a registered protocol when a reviewer runs the registration step below.
+
+## Question
+
+Outside North America and Morocco, does a correction between VIIRS and Aqua, learned on past months, still give the right direction of change on later months?
+
+## Regions
+
+| | Portugal | Greece |
+|---|---|---|
+| ID | `PT-CENTRE-NORTH-V1` | `GR-CENTRAL-SOUTH-V1` |
+| Longitude | 8.8°W to 6.8°W | 21.0°E to 24.2°E |
+| Latitude | 40.0°N to 41.9°N | 37.0°N to 39.9°N |
+| NASA tile | `h17v04` | `h19v05` |
+| Protocol file | [portugal.json](../benchmark/transfer_protocols/portugal.json) | [greece.json](../benchmark/transfer_protocols/greece.json) |
+
+Both regions are known for summer wildfires, which is why they were chosen. Each rectangle fits in one NASA tile, so one incomplete neighbouring tile cannot remove a month. The rectangles include sea, and the Portuguese one a strip of Spain. Results describe the rectangle, not the country.
+
+## What the file catalogue already shows
+
+A month is scored only if both satellites have every daily file. We counted the files in NASA's public catalogue on 2026-12-27 ([record](../benchmark/transfer_protocols/archive_availability.json)). It holds no fire count.
+
+| | Portugal | Greece |
+|---|---:|---:|
+| Largest possible number of complete months, of 48 | 36 | 39 |
+| July months that can be complete | 2025 only | 2023 only |
+| August months that can be complete | 2023, 2024, 2025 | 2023, 2024, 2025 |
+| Download, seven years | about 0.7 GB | about 0.6 GB |
+
+The same check on the Moroccan tile finds the 12 months that the Morocco study excluded for a missing file. That study lost 8 more months to incomplete coverage inside the files, which the catalogue cannot show. Expect fewer months than the table.
+
+**Most July months are missing.** The study can judge the method. It cannot describe the full fire season of 2022–2025.
+
+## Rules
+
+They are those of the [first transfer study](submission/REGIONAL_TRANSFER_PROTOCOL.md), unchanged:
+
+1. Fit on 2016–2018. Evaluate on 2022–2025. Never download 2020 or 2021.
+2. Rate: detected fire cell-days per 1,000 usable land cell-days, from `MYD14A1.061` and `VNP14A1.002`. FIRMS points are not used.
+3. A missing file is never a zero.
+4. At least 24 complete months, in at least 3 of the 4 years. Otherwise no score is computed and "not enough complete months" is the published result.
+5. Four methods are compared: VIIRS alone, the fixed factor from California and British Columbia, the shared AI, and the AI fitted on the region itself. The change margin stays at 0.01.
+6. Portugal and Greece are reported separately. No average, no shared factor, no transfer to the rest of the country.
+7. All results are published, including wrong verdicts and the case where VIIRS alone does best.
+
+## Limits known in advance
+
+- Aqua is the reference, not the truth on the ground, and its overpass time has moved since 2022 ([drift study](REFERENCE_DRIFT.md)).
+- Four years, with missing summers, give wide uncertainty intervals.
+- A detection can be a wildfire, a farm burn or industrial heat.
+
+## Steps
+
+1. **Review.** A team member who did not write this file checks the regions and rules.
+2. **Register,** once per region, from the project folder:
+
+   ```powershell
+   python -m benchmark.register_transfer benchmark/transfer_protocols/portugal.json --reviewer "Name of the reviewer"
+   ```
+
+   This records the reviewer, the date and the hashes of the code. Commit and push the file before any download. A later edit makes its exports unusable.
+3. **Download and score** with the [Colab notebook](../notebooks/THE_THIRD_EYE_Portugal_Greece_Colab.ipynb). It needs a free NASA Earthdata account. Never write the password in the notebook.
+4. **Publish.** Add the report to the site, then add the region to the Lab menu with its number of complete months.
+
+## Open items before registration
+
+- [ ] Approve the two rectangles.
+- [ ] Name the reviewer and the person who runs the download.
+- [ ] Run steps 1 to 3 of the notebook once, to test the NASA login.

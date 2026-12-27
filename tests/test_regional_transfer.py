@@ -5,6 +5,9 @@ import json
 import pytest
 
 from benchmark.run_regional_transfer import PROTOCOL_PATH, ROOT, Support, count, period, read_daily, run
+from benchmark import register_transfer, run_regional_transfer
+from pipeline.acquisition import regional_transfer_earthdata as earthdata
+from pipeline.acquisition.archive_availability import days_covered
 from pipeline.acquisition.regional_transfer_earthdata import REGISTERED_BOUNDS, tile_masks, write_year
 
 
@@ -141,3 +144,61 @@ def test_lp_daac_export_requires_every_registered_tile(tmp_path):
     assert [rows[1][f"aqua_{field}"] for field in ("files", "processed", "d", "o")] == [
         "0", "0", "0", "0",
     ]
+
+
+@pytest.mark.parametrize("slug", ["portugal", "greece"])
+def test_new_region_keeps_the_first_study_rules(slug, capsys, tmp_path):
+    path = ROOT / "benchmark" / "transfer_protocols" / f"{slug}.json"
+    draft = json.loads(path.read_text(encoding="utf-8"))
+    first, _ = _protocol_and_donors()
+    own = {"region", "base_commit", "registration", "frozen_inputs_sha256"}
+    assert {k: v for k, v in draft.items() if k not in own} == {k: v for k, v in first.items() if k not in own}
+    bounds, tiles, prefix = earthdata.REGIONS[draft["region"]["id"]]
+    assert tuple(draft["region"]["bbox_wsen"]) == bounds and prefix == slug and len(tiles) == 1
+    assert all(mask.any() for mask in tile_masks(bounds).values())
+    earthdata.main(["--protocol", str(path), "--out", str(tmp_path), "--footprint-only"])
+    assert tiles[0] in capsys.readouterr().out
+
+
+def _draft(tmp_path):
+    path = tmp_path / "portugal.json"
+    draft = json.loads((ROOT / "benchmark" / "transfer_protocols" / "portugal.json").read_text(encoding="utf-8"))
+    draft.update(base_commit=None, frozen_inputs_sha256={},
+                 registration={"status": "draft", "registered_by": None, "registered_on": None})
+    path.write_text(json.dumps(draft), encoding="utf-8")
+    return path
+
+
+def test_draft_blocks_downloads_and_scores_until_registered(tmp_path, monkeypatch):
+    path = _draft(tmp_path)
+    with pytest.raises(SystemExit, match="draft"):
+        earthdata.main(["--protocol", str(path), "--out", str(tmp_path), "--years", "2016"])
+    protocol = register_transfer.register(path, "Reviewer", "abc", "2026-12-27")
+    with pytest.raises(SystemExit, match="already registered"):
+        register_transfer.register(path, "Reviewer", "abc", "2026-12-28")
+
+    digest = run_regional_transfer.file_digest(path)
+    footprint = 1000
+    sources = []
+    daily = _synthetic_days(protocol)
+    for year in protocol["training_years"] + protocol["evaluation_years"]:
+        rows = {sensor: {"tile": {day.isoformat(): [s.processed, s.detections, s.usable]
+                                  for day, values in daily.items() if day.year == year
+                                  for s in [values[sensor]]}} for sensor in ("aqua", "viirs")}
+        # A missing VIIRS file has to reach the report as missing, never as zero.
+        rows["viirs"]["tile"].pop("2022-07-28", None)
+        sources.append(tmp_path / f"portugal_daily_{year}.csv")
+        write_year(sources[-1], year, digest, footprint, rows)
+    out = tmp_path / "report.json"
+    monkeypatch.setattr("sys.argv", ["run", "--protocol", str(path), "--out", str(out), *map(str, sources)])
+    run_regional_transfer.main()
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["status"] == "evaluated" and report["region"]["id"] == "PT-CENTRE-NORTH-V1"
+    assert report["excluded_months"] == {"2022-07": ["viirs_missing_file"]}
+    assert report["protocol_sha256"] == digest
+
+
+def test_catalogue_day_count_follows_each_product_span():
+    aqua = days_covered("aqua", ["MYD14A1.A2022361.h17v04.061.2022369000000.hdf"], 2022)
+    assert sorted(day.day for day in aqua) == [27, 28, 29, 30, 31]
+    assert len(days_covered("viirs", ["VNP14A1.A2022001.h17v04.002.2022002000000.h5"], 2022)) == 1

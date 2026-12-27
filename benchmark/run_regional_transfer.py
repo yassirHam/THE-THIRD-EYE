@@ -1,4 +1,4 @@
-"""Evaluate the registered regional transfer experiment from Earth Engine daily CSVs."""
+"""Evaluate a registered regional transfer experiment from its daily CSVs."""
 
 from __future__ import annotations
 
@@ -327,13 +327,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv", type=Path, nargs="+", help="One complete registered export per year.")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--protocol", type=Path, default=PROTOCOL_PATH)
     parser.add_argument("--qualification-only", action="store_true",
                         help="Report support and exclusions with no test predictions or scores.")
     args = parser.parse_args()
     if len({path.name for path in args.csv}) != len(args.csv):
         parser.error("Use distinct CSV filenames so each published source hash is unambiguous.")
-    protocol = json.loads(PROTOCOL_PATH.read_text(encoding="utf-8"))
-    protocol_hash = file_digest(PROTOCOL_PATH)
+    protocol = json.loads(args.protocol.read_text(encoding="utf-8"))
+    protocol_hash = file_digest(args.protocol)
+    if protocol.get("registration", {}).get("status", "registered") != "registered":
+        raise SystemExit("This protocol is a draft. Register it before scoring.")
     for name, digest in protocol["frozen_inputs_sha256"].items():
         if file_digest(ROOT / name) != digest:
             raise ValueError(f"Frozen input changed: {name}")

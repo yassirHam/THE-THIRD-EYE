@@ -37,6 +37,7 @@ All public technical, governance, and IEEE CS AI Rising Stars submission documen
 ## 4. Untouched Evaluation Protocol & Operations
 - [LEADERBOARD.md](LEADERBOARD.md) — How to score another method on the 72 open months.
 - [NOAA20_BRIDGE_PROTOCOL.md](NOAA20_BRIDGE_PROTOCOL.md) — Draft protocol for the next satellite switch. No result yet.
+- [PORTUGAL_GREECE_PROTOCOL.md](PORTUGAL_GREECE_PROTOCOL.md) — Draft protocol for two new regions. No result yet.
 - [UNSEEN_EVALUATION_PROTOCOL.md](UNSEEN_EVALUATION_PROTOCOL.md), [ELIGIBILITY_AUDIT.md](ELIGIBILITY_AUDIT.md) & [INDEPENDENT_SCORING.md](INDEPENDENT_SCORING.md) — Preregistered custodian protocol and synthetic/open-parity rehearsal for proposed `Jan–Oct 2026` evaluation.
 - [PILOT_COLLECTION.md](PILOT_COLLECTION.md) — Serverless Blind Pilot collector setup (`frontend/api/pilot-submit.js` + `docs/pilot-collector/Code.gs`).
 - [SECURITY.md](../SECURITY.md) — Security reporting, browser-local CSV privacy, and anonymous pilot data handling.

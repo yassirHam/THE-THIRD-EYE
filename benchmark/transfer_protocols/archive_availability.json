@@ -1,0 +1,387 @@
+{
+  "checked_on": "2026-12-27",
+  "source": "https://cmr.earthdata.nasa.gov/search/granules.json",
+  "contains_fire_counts": false,
+  "tiles": [
+    {
+      "tile": "h17v05",
+      "years": [
+        {
+          "year": 2016,
+          "aqua": {
+            "files": 46,
+            "megabytes": 34,
+            "missing_days_by_month": {}
+          },
+          "viirs": {
+            "files": 366,
+            "megabytes": 58,
+            "missing_days_by_month": {}
+          }
+        },
+        {
+          "year": 2017,
+          "aqua": {
+            "files": 46,
+            "megabytes": 32,
+            "missing_days_by_month": {}
+          },
+          "viirs": {
+            "files": 365,
+            "megabytes": 55,
+            "missing_days_by_month": {}
+          }
+        },
+        {
+          "year": 2018,
+          "aqua": {
+            "files": 46,
+            "megabytes": 35,
+            "missing_days_by_month": {}
+          },
+          "viirs": {
+            "files": 365,
+            "megabytes": 59,
+            "missing_days_by_month": {}
+          }
+        },
+        {
+          "year": 2022,
+          "aqua": {
+            "files": 45,
+            "megabytes": 33,
+            "missing_days_by_month": {
+              "2022-04": 8
+            }
+          },
+          "viirs": {
+            "files": 350,
+            "megabytes": 56,
+            "missing_days_by_month": {
+              "2022-07": 5,
+              "2022-08": 10
+            }
+          }
+        },
+        {
+          "year": 2023,
+          "aqua": {
+            "files": 46,
+            "megabytes": 32,
+            "missing_days_by_month": {}
+          },
+          "viirs": {
+            "files": 362,
+            "megabytes": 55,
+            "missing_days_by_month": {
+              "2023-07": 2,
+              "2023-11": 1
+            }
+          }
+        },
+        {
+          "year": 2024,
+          "aqua": {
+            "files": 46,
+            "megabytes": 34,
+            "missing_days_by_month": {}
+          },
+          "viirs": {
+            "files": 342,
+            "megabytes": 54,
+            "missing_days_by_month": {
+              "2024-01": 1,
+              "2024-05": 2,
+              "2024-06": 3,
+              "2024-07": 12,
+              "2024-09": 2,
+              "2024-11": 4
+            }
+          }
+        },
+        {
+          "year": 2025,
+          "aqua": {
+            "files": 46,
+            "megabytes": 35,
+            "missing_days_by_month": {}
+          },
+          "viirs": {
+            "files": 364,
+            "megabytes": 57,
+            "missing_days_by_month": {
+              "2025-11": 1
+            }
+          }
+        }
+      ],
+      "open_months_with_a_missing_file": [
+        "2022-04",
+        "2022-07",
+        "2022-08",
+        "2023-07",
+        "2023-11",
+        "2024-01",
+        "2024-05",
+        "2024-06",
+        "2024-07",
+        "2024-09",
+        "2024-11",
+        "2025-11"
+      ],
+      "largest_possible_eligible_months": 36,
+      "download_gigabytes": 0.6
+    },
+    {
+      "tile": "h17v04",
+      "years": [
+        {
+          "year": 2016,
+          "aqua": {
+            "files": 46,
+            "megabytes": 40,
+            "missing_days_by_month": {}
+          },
+          "viirs": {
+            "files": 366,
+            "megabytes": 67,
+            "missing_days_by_month": {}
+          }
+        },
+        {
+          "year": 2017,
+          "aqua": {
+            "files": 46,
+            "megabytes": 39,
+            "missing_days_by_month": {}
+          },
+          "viirs": {
+            "files": 365,
+            "megabytes": 65,
+            "missing_days_by_month": {}
+          }
+        },
+        {
+          "year": 2018,
+          "aqua": {
+            "files": 46,
+            "megabytes": 40,
+            "missing_days_by_month": {}
+          },
+          "viirs": {
+            "files": 365,
+            "megabytes": 66,
+            "missing_days_by_month": {}
+          }
+        },
+        {
+          "year": 2022,
+          "aqua": {
+            "files": 45,
+            "megabytes": 38,
+            "missing_days_by_month": {
+              "2022-04": 8
+            }
+          },
+          "viirs": {
+            "files": 350,
+            "megabytes": 63,
+            "missing_days_by_month": {
+              "2022-07": 5,
+              "2022-08": 10
+            }
+          }
+        },
+        {
+          "year": 2023,
+          "aqua": {
+            "files": 46,
+            "megabytes": 39,
+            "missing_days_by_month": {}
+          },
+          "viirs": {
+            "files": 362,
+            "megabytes": 65,
+            "missing_days_by_month": {
+              "2023-07": 2,
+              "2023-11": 1
+            }
+          }
+        },
+        {
+          "year": 2024,
+          "aqua": {
+            "files": 46,
+            "megabytes": 40,
+            "missing_days_by_month": {}
+          },
+          "viirs": {
+            "files": 342,
+            "megabytes": 62,
+            "missing_days_by_month": {
+              "2024-01": 1,
+              "2024-05": 2,
+              "2024-06": 3,
+              "2024-07": 12,
+              "2024-09": 2,
+              "2024-11": 4
+            }
+          }
+        },
+        {
+          "year": 2025,
+          "aqua": {
+            "files": 46,
+            "megabytes": 40,
+            "missing_days_by_month": {}
+          },
+          "viirs": {
+            "files": 364,
+            "megabytes": 66,
+            "missing_days_by_month": {
+              "2025-11": 1
+            }
+          }
+        }
+      ],
+      "open_months_with_a_missing_file": [
+        "2022-04",
+        "2022-07",
+        "2022-08",
+        "2023-07",
+        "2023-11",
+        "2024-01",
+        "2024-05",
+        "2024-06",
+        "2024-07",
+        "2024-09",
+        "2024-11",
+        "2025-11"
+      ],
+      "largest_possible_eligible_months": 36,
+      "download_gigabytes": 0.7
+    },
+    {
+      "tile": "h19v05",
+      "years": [
+        {
+          "year": 2016,
+          "aqua": {
+            "files": 46,
+            "megabytes": 34,
+            "missing_days_by_month": {}
+          },
+          "viirs": {
+            "files": 366,
+            "megabytes": 58,
+            "missing_days_by_month": {}
+          }
+        },
+        {
+          "year": 2017,
+          "aqua": {
+            "files": 46,
+            "megabytes": 33,
+            "missing_days_by_month": {}
+          },
+          "viirs": {
+            "files": 365,
+            "megabytes": 57,
+            "missing_days_by_month": {}
+          }
+        },
+        {
+          "year": 2018,
+          "aqua": {
+            "files": 46,
+            "megabytes": 34,
+            "missing_days_by_month": {}
+          },
+          "viirs": {
+            "files": 365,
+            "megabytes": 58,
+            "missing_days_by_month": {}
+          }
+        },
+        {
+          "year": 2022,
+          "aqua": {
+            "files": 45,
+            "megabytes": 31,
+            "missing_days_by_month": {
+              "2022-04": 8
+            }
+          },
+          "viirs": {
+            "files": 350,
+            "megabytes": 54,
+            "missing_days_by_month": {
+              "2022-07": 5,
+              "2022-08": 10
+            }
+          }
+        },
+        {
+          "year": 2023,
+          "aqua": {
+            "files": 46,
+            "megabytes": 33,
+            "missing_days_by_month": {}
+          },
+          "viirs": {
+            "files": 365,
+            "megabytes": 57,
+            "missing_days_by_month": {}
+          }
+        },
+        {
+          "year": 2024,
+          "aqua": {
+            "files": 46,
+            "megabytes": 33,
+            "missing_days_by_month": {}
+          },
+          "viirs": {
+            "files": 345,
+            "megabytes": 54,
+            "missing_days_by_month": {
+              "2024-05": 2,
+              "2024-06": 3,
+              "2024-07": 11,
+              "2024-09": 1,
+              "2024-11": 4
+            }
+          }
+        },
+        {
+          "year": 2025,
+          "aqua": {
+            "files": 46,
+            "megabytes": 34,
+            "missing_days_by_month": {}
+          },
+          "viirs": {
+            "files": 364,
+            "megabytes": 56,
+            "missing_days_by_month": {
+              "2025-07": 1
+            }
+          }
+        }
+      ],
+      "open_months_with_a_missing_file": [
+        "2022-04",
+        "2022-07",
+        "2022-08",
+        "2024-05",
+        "2024-06",
+        "2024-07",
+        "2024-09",
+        "2024-11",
+        "2025-07"
+      ],
+      "largest_possible_eligible_months": 39,
+      "download_gigabytes": 0.6
+    }
+  ]
+}

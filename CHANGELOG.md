@@ -25,6 +25,10 @@ written on 2026-12-06 as a separate pilot. It is fixed before that pilot's score
   in at least half of their complete 2022–2025 months. Values come from the published files; no model, factor or verdict changed.
   The other 45 cities stay on the map, with the number of months in which fire was detected.
 
+## Draft protocols
+
+- **2026-12-27** · Portugal and Greece ([draft](docs/PORTUGAL_GREECE_PROTOCOL.md)). Only NASA's file catalogue was read; no fire count, no result.
+
 ## Benchmark versions
 
 - **v1 — 2026-12-02** · `sensor_switch_benchmark.json` (historical hash `9393004e…a27`, superseded by `v1.1` below).

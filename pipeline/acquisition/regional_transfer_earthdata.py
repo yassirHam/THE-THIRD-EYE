@@ -1,4 +1,4 @@
-"""Export the registered Top End daily counts from NASA LP DAAC granules."""
+"""Export registered regional daily counts from NASA LP DAAC granules."""
 
 from __future__ import annotations
 
@@ -21,8 +21,13 @@ PRODUCTS = {
 }
 REGISTERED_YEARS = (2016, 2017, 2018, 2022, 2023, 2024, 2025)
 REGISTERED_BOUNDS = (132.0, -14.0, 134.0, -12.5)
+# Region ID: study rectangle, native grid tiles that hold it, output file prefix.
+REGIONS = {
+    "AU-TOP-END-SAVANNA-V1": (REGISTERED_BOUNDS, ("h30v10", "h31v10"), "top_end"),
+    "PT-CENTRE-NORTH-V1": ((-8.8, 40.0, -6.8, 41.9), ("h17v04",), "portugal"),
+    "GR-CENTRAL-SOUTH-V1": ((21.0, 37.0, 24.2, 39.9), ("h19v05",), "greece"),
+}
 FIELDS = ("files", "processed", "d", "o")
-RESUME_VERSION = "top-end-lp-daac-v1"
 TILE_N = 1200
 SINU_R = 6371007.181
 SINU_T = 1111950.5196666666
@@ -31,16 +36,18 @@ SINU_Y0 = 10007554.677
 
 
 def tile_masks(bounds: tuple[float, ...]) -> dict[str, np.ndarray]:
-    if bounds != REGISTERED_BOUNDS:
-        raise ValueError("The direct extractor is registered for the Top End study rectangle.")
+    tiles = next((tiles for box, tiles, _ in REGIONS.values() if box == bounds), None)
+    if tiles is None:
+        raise ValueError("The direct extractor only accepts a registered study rectangle.")
     west, south, east, north = bounds
     pixel_offsets = (np.arange(TILE_N) + 0.5) * (SINU_T / TILE_N)
-    lat = np.degrees((SINU_Y0 - 10 * SINU_T - pixel_offsets) / SINU_R)
     masks = {}
-    for h in (30, 31):
+    for tile in tiles:
+        h, v = int(tile[1:3]), int(tile[4:6])
+        lat = np.degrees((SINU_Y0 - v * SINU_T - pixel_offsets) / SINU_R)
         x = SINU_X0 + h * SINU_T + pixel_offsets
         lon = np.degrees(x[None, :] / (SINU_R * np.cos(np.radians(lat))[:, None]))
-        masks[f"h{h:02d}v10"] = (
+        masks[tile] = (
             (lon >= west) & (lon <= east) & ((lat >= south) & (lat <= north))[:, None]
         )
     return masks
@@ -122,8 +129,8 @@ def save_json(path: Path, data: dict) -> None:
 
 
 def sensor_year(earthaccess, sensor: str, year: int, bounds: tuple, masks: dict,
-                output: Path, protocol_sha: str) -> dict:
-    checkpoint = output / f"{RESUME_VERSION}-{protocol_sha[:12]}-{sensor}-{year}.json"
+                output: Path, protocol_sha: str, prefix: str) -> dict:
+    checkpoint = output / f"{prefix.replace('_', '-')}-lp-daac-v1-{protocol_sha[:12]}-{sensor}-{year}.json"
     if checkpoint.exists():
         state = json.loads(checkpoint.read_text(encoding="utf-8"))
     else:
@@ -220,19 +227,23 @@ def main(argv: list[str] | None = None) -> None:
     raw = args.protocol.read_bytes().replace(b"\r\n", b"\n")
     protocol = json.loads(raw)
     if (protocol["protocol_version"] != "tte-regional-transfer-v1"
-            or protocol["region"]["id"] != "AU-TOP-END-SAVANNA-V1"
+            or protocol["region"]["id"] not in REGIONS
+            or tuple(protocol["region"]["bbox_wsen"]) != REGIONS[protocol["region"]["id"]][0]
             or tuple(protocol["training_years"] + protocol["evaluation_years"]) != REGISTERED_YEARS
             or protocol["products"] != {"aqua": "MODIS/061/MYD14A1", "viirs": "NASA/VIIRS/002/VNP14A1"}
             or not set(args.years) <= set(REGISTERED_YEARS)
             or len(args.years) != len(set(args.years))):
-        raise ValueError("Use the registered Top End protocol and years.")
-    bounds = tuple(protocol["region"]["bbox_wsen"])
+        raise ValueError("Use a registered protocol and its years.")
+    bounds, _, prefix = REGIONS[protocol["region"]["id"]]
     masks = tile_masks(bounds)
     footprint = sum(int(mask.sum()) for mask in masks.values())
     protocol_sha = hashlib.sha256(raw).hexdigest()
     print(f"Native-grid footprint: {footprint:,} cells across {', '.join(masks)}.")
     if args.footprint_only:
         return
+
+    if not args.smoke_test and protocol.get("registration", {}).get("status", "registered") != "registered":
+        raise SystemExit("This protocol is a draft. Register it before downloading daily observations.")
 
     import earthaccess
 
@@ -244,9 +255,9 @@ def main(argv: list[str] | None = None) -> None:
         return
     args.out.mkdir(parents=True, exist_ok=True)
     for year in args.years:
-        results = {sensor: sensor_year(earthaccess, sensor, year, bounds, masks, args.out, protocol_sha)
+        results = {sensor: sensor_year(earthaccess, sensor, year, bounds, masks, args.out, protocol_sha, prefix)
                    for sensor in PRODUCTS}
-        path = args.out / f"top_end_daily_{year}.csv"
+        path = args.out / f"{prefix}_daily_{year}.csv"
         write_year(path, year, protocol_sha, footprint, results)
         print(f"Completed {path}", flush=True)
 

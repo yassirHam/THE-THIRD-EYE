@@ -1,0 +1,59 @@
+{
+  "protocol_version": "tte-regional-transfer-v1",
+  "base_commit": null,
+  "registration": {
+    "status": "draft",
+    "registered_by": null,
+    "registered_on": null
+  },
+  "region": {
+    "id": "PT-CENTRE-NORTH-V1",
+    "name": "Central and northern Portugal",
+    "bbox_wsen": [
+      -8.8,
+      40.0,
+      -6.8,
+      41.9
+    ],
+    "description": "A rectangle from 40.0°N to 41.9°N that holds inland central and northern Portugal, with a strip of Atlantic Ocean and of western Spain. The rectangle is the study area, not the country."
+  },
+  "products": {
+    "aqua": "MODIS/061/MYD14A1",
+    "viirs": "NASA/VIIRS/002/VNP14A1"
+  },
+  "training_years": [
+    2016,
+    2017,
+    2018
+  ],
+  "evaluation_years": [
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "quarantined_years": [
+    2020,
+    2021
+  ],
+  "min_complete_training_weeks_per_year": 26,
+  "min_complete_baseline_months_per_calendar_month": 2,
+  "min_eligible_evaluation_months": 24,
+  "min_evaluation_years_with_eligible_months": 3,
+  "processed_coverage_min": 1.0,
+  "practical_margin": 0.01,
+  "abstention_z": 1.0,
+  "shared_donor_ids": [
+    "GAUL-3218",
+    "GAUL-826"
+  ],
+  "repair": {
+    "budget_days": 3,
+    "calibration": "local_residual",
+    "frozen_selector": "uncertainty_aware_spread",
+    "observed_mask_rule": "Use the earliest training month with three disjoint contiguous three-day blocks of missing VIIRS files on days 1-28. Split runs from their start; take the first three blocks. Record unavailable if no month qualifies.",
+    "comparison_rule": "Compare the frozen selector against the highest visible neighbor activity by scoring correct directional claims as +1, withholding as 0, and unsupported or wrong claims as -1. Report uniform random as the exact mean over available blocks."
+  },
+  "case_selection": "Earliest eligible month with an unsupported or wrong shared residual conclusion, else earliest withheld decisive month, else earliest correct directional month, else earliest eligible month.",
+  "frozen_inputs_sha256": {}
+}
