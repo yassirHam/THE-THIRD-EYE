@@ -374,6 +374,22 @@
 .wb__key--sealed { background: repeating-linear-gradient(135deg, var(--ivory-dim) 0 2px, transparent 2px 5px); }
 .wb__key--unusual { width: 8px; height: 8px; background: var(--ivory); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 
+/* before and after correction */
+.wb__ba { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 18px; border-top: 1px solid var(--ivory-faint); }
+.wb__ba h3 { margin: 0; font: 500 21px/1.2 var(--display); color: var(--ivory); }
+.wb__ba p { margin: 0; font: 400 13.5px/1.55 var(--sans); color: rgba(229, 217, 188, 0.86); text-wrap: pretty; }
+.wb__ba strong { color: var(--ivory); }
+.wb__ba figure { margin: 0; }
+.wb__ba summary { min-height: 24px; cursor: pointer; font: 500 13px/24px var(--ui); color: var(--ivory); }
+.wb__baaqua { fill: var(--amber); fill-opacity: .55; }
+.wb__balink { stroke: var(--ivory); stroke-opacity: .7; stroke-width: 1.5; }
+.wb__baraw { fill: var(--void); stroke: var(--teal); stroke-width: 2.5; }
+.wb__bafixed { fill: var(--ivory); stroke: var(--void); stroke-width: 1.5; }
+.wb__key--aqua { background: var(--amber); opacity: .55; }
+.wb__key--raw, .wb__key--fixed { width: 11px; height: 11px; border-radius: 50%; }
+.wb__key--raw { border: 2.5px solid var(--teal); }
+.wb__key--fixed { background: var(--ivory); }
+
 /* calendar states added to the heat map */
 .burn__cell--sealed { background: repeating-linear-gradient(135deg, rgba(229, 217, 188, .45) 0 2px, rgba(229, 217, 188, .08) 2px 6px), var(--void-2); box-shadow: inset 0 0 0 1px var(--ivory-faint); }
 .burn__cell--sealed > * { color: var(--ivory); text-shadow: 0 0 3px var(--void); }

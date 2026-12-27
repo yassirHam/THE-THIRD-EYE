@@ -190,7 +190,7 @@ export interface RegionalTransferReport {
   methods?: Record<'direct_viirs' | 'fixed_conversion' | 'shared_residual' | 'local_residual', RegionalTransferMethodSummary>
   fixed_factor?: number
   /** Evaluated months only; counts are [fire cell-days, usable land cell-days]. */
-  cases?: { month: string; counts: { aqua: [number, number]; viirs: [number, number] } }[]
+  cases?: { month: string; counts: { aqua: [number, number]; viirs: [number, number] }; aqua_rate: number; predictions: { direct_viirs: { rate: number }; local_residual?: { rate: number } } }[]
   evidence_card: {
     region_name: string
     years: number[]

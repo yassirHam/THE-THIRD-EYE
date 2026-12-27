@@ -8,6 +8,7 @@ import { Name } from '../components/Keep'
 import { ModeSwitch, arrivedFromStory, useExperienceMode } from '../components/OrezGuide'
 import SpotlightTour, { type TourStep } from '../components/SpotlightTour'
 import AreaMap from '../lab/AreaMap'
+import BeforeAfter from '../lab/BeforeAfter'
 import BurnCalendar from '../lab/BurnCalendar'
 import Calendar from '../lab/Calendar'
 import Chart from '../lab/Chart'
@@ -18,6 +19,8 @@ import GuidedLab, { type LabExperimentId } from '../lab/GuidedLab'
 import LongCaliforniaCalendar from '../lab/LongCaliforniaCalendar'
 import PeriodDetail from '../lab/PeriodDetail'
 import { loadGlobalCities, loadRegionalTransferReports } from '../lab/globalCitiesLoader'
+import { benchmarkMonths } from '../lab/correction'
+import { loadBenchmark, type SensorSwitchBenchmark } from '../mission/benchmarkLoader'
 import { labPlaces, type LabPlace } from '../lab/places'
 import { findingVisible } from '../lab/adapter'
 import { loadBundle } from '../lab/loader'
@@ -63,6 +66,7 @@ export default function Lab() {
   // Northern Morocco or a city chosen in the expert calendar; null means a full evaluated region.
   const [placeId, setPlaceId] = useState<string | null>(null)
   const [places, setPlaces] = useState<LabPlace[]>([])
+  const [bench, setBench] = useState<SensorSwitchBenchmark | null>(null)
   const [sensor, setSensor] = useState<Sensor>('MODIS')
   const [showTable, setShowTable] = useState(false)
   const [year, setYear] = useState<'all' | number>('all')
@@ -79,6 +83,7 @@ export default function Lab() {
   const step = place ? 'month' : view
   const series = useMemo(() => shown?.entries.filter((entry) => entry.sensor === sensor && entry.resolution === step) ?? [], [shown, sensor, step])
   const years = useMemo(() => yearsOf(series), [series])
+  const correction = useMemo(() => place?.correction ?? benchmarkMonths(bench, areaId), [place, bench, areaId])
   const entries = useMemo(() => (year === 'all' ? series : series.filter((entry) => yearOf(entry) === year)), [series, year])
   const counts = useMemo(() => tally(entries), [entries])
   const top = useMemo(() => highest(entries), [entries])
@@ -101,6 +106,7 @@ export default function Lab() {
     const base = `${import.meta.env.BASE_URL}artifacts/`
     Promise.all([loadGlobalCities(base), loadRegionalTransferReports(base)])
       .then(([cities, transfers]) => setPlaces(labPlaces(cities, transfers))).catch(() => {})
+    loadBenchmark(base).then(setBench).catch(() => {})
   }, [])
 
   useEffect(() => { setPageTitle('/lab') }, [])
@@ -479,9 +485,14 @@ export default function Lab() {
                         {liveView.areas.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                         {places.filter((item) => item.kind === 'region').map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                       </optgroup>
-                      {places.some((item) => item.kind === 'city') && (
-                        <optgroup label="Cities with regular detections">
-                          {places.filter((item) => item.kind === 'city').map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                      {places.some((item) => item.kind === 'helped') && (
+                        <optgroup label="Cities where the correction helps">
+                          {places.filter((item) => item.kind === 'helped').map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                        </optgroup>
+                      )}
+                      {places.some((item) => item.kind === 'raw') && (
+                        <optgroup label="Cities with observed data only">
+                          {places.filter((item) => item.kind === 'raw').map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                         </optgroup>
                       )}
                     </select>
@@ -541,7 +552,7 @@ export default function Lab() {
                           {shown?.name ?? 'Region'} · {SENSOR_LABEL[sensor]}
                         </h2>
                         <p className="wb__subtitle">
-                          Click any bar or calendar cell to inspect that {step === 'month' ? 'month' : 'week'}.
+                          The chart shows what each satellite observed. Click any bar or calendar cell to inspect that {step === 'month' ? 'month' : 'week'}.
                         </p>
                       </div>
                       <button
@@ -620,6 +631,7 @@ export default function Lab() {
                       <BurnCalendar entries={entries} selected={effectivePeriod} onPick={setPeriod} />
                     </div>
                     )}
+                    {step === 'month' && (year === 'all' || year >= 2022) && <BeforeAfter months={correction} name={shown?.name ?? 'Region'} year={year} />}
                     <PeriodDetail entry={selected} areaName={shown?.name} place={place} />
 
                     <div className="wb__footeractions">

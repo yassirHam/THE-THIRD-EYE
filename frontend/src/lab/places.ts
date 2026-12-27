@@ -1,18 +1,22 @@
 import type { CalendarEntry, Sensor } from './model'
 import { MONTH_LONG } from './view'
 import { RATE_UNIT } from './analystCsv'
-import { cityStatus, type GlobalCitiesArtifact, type GlobalCityRecord, type RegionalTransferReport } from './globalCitiesLoader'
+import { percentChange, summarize, type CorrectionMonth } from './correction'
+import { type GlobalCitiesArtifact, type GlobalCityRecord, type RegionalTransferReport } from './globalCitiesLoader'
 
 /** Places beyond California and British Columbia that the Lab calendar can draw.
  * Values are copied from the published city and transfer files. Only 2022–2025 months exist for them. */
 export type LabPlace = {
   id: string
   name: string
-  kind: 'region' | 'city'
+  /** 'helped' and 'raw' are cities where the local AI correction did or did not reduce the average gap to Aqua. */
+  kind: 'region' | 'helped' | 'raw'
   status: string
   note: string
   source: string
   entries: CalendarEntry[]
+  /** Before and after correction. Left empty where the correction did not help. */
+  correction: CorrectionMonth[]
 }
 
 const SENSORS: Sensor[] = ['MODIS', 'VIIRS']
@@ -31,14 +35,22 @@ export const hasRegularDetections = (city: GlobalCityRecord): boolean => {
 }
 
 function cityPlace(city: GlobalCityRecord): LabPlace {
-  const local = cityStatus(city) === 'calibrated_local'
+  const months = city.monthly_2022_2025.flatMap((m): CorrectionMonth[] =>
+    m.elig && m.r_aqua !== null && m.r_viirs !== null && m.r_ai !== null ? [{ period: m.ym, aqua: m.r_aqua, viirs: m.r_viirs, corrected: m.r_ai }] : [])
+  const { raw_mae: before, residual_ai_mae: after } = city.eval_2022_2025
+  const tested = before !== null && after !== null && months.length > 0
+  const helped = tested && after < before
+  const verdict = !tested ? 'Correction not tested here' : !helped ? 'Correction tested here: it does not help'
+    : after > before * 0.95 ? 'Correction tested here: it helps very little' : 'Correction tested here: it helps'
+  const gap = tested && !helped ? ` With the correction, the average gap between VIIRS and Aqua grows by ${percentChange(summarize(months)).slice(1)}, so this page shows observed values only.` : ''
   const { complete, detected } = detectionMonths(city)
   return {
     id: city.city_id,
     name: city.name,
-    kind: 'city',
-    status: local ? 'Corrected locally' : 'Raw data only',
-    note: `Fire was detected in ${detected} of ${complete} complete months. The satellites do not say what burned: near a city, a detection can be a wildfire, a farm burn or industrial heat.`,
+    kind: helped ? 'helped' : 'raw',
+    status: verdict,
+    correction: helped ? months : [],
+    note: `${gap && `${gap.trim()} `}Fire was detected in ${detected} of ${complete} complete months. The satellites do not say what burned: near a city, a detection can be a wildfire, a farm burn or industrial heat. No rule for withholding a verdict has been validated for cities, so the site gives none here.`,
     source: 'NASA MYD14A1.061 and VNP14A1.002, city file global_cities_summary_v2.json',
     entries: SENSORS.flatMap((sensor) => city.monthly_2022_2025.map((m): CalendarEntry => {
       const [value, seen, missing] = sensor === 'MODIS' ? [m.r_aqua, m.a_days, m.a_miss_tile_days] : [m.r_viirs, m.v_days, m.v_miss_tile_days]
@@ -91,6 +103,7 @@ function rifPlace(report: RegionalTransferReport): LabPlace | null {
     id: report.region.id,
     name: 'Northern Morocco (Rif & Middle Atlas)',
     kind: 'region',
+    correction: report.cases.flatMap((c) => c.predictions.local_residual ? [{ period: c.month, aqua: c.aqua_rate, viirs: c.predictions.direct_viirs.rate, corrected: c.predictions.local_residual.rate }] : []),
     status: `Evaluated on ${report.cases.length} of ${total} months`,
     note: `The other ${total - report.cases.length} months lacked complete satellite files${never.length ? `, including every ${never.join(' and every ')}, so part of the fire season is missing here` : ''}.${ai ? ` The AI corrected with local data gave ${ai.correct} correct verdicts and ${ai.wrong} wrong, and withheld ${ai.withheld}.` : ''} These results do not apply to other parts of Morocco.`,
     source: 'NASA MYD14A1.061 and VNP14A1.002, study file regional_transfer_morocco_rif.json',

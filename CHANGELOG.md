@@ -23,6 +23,8 @@ written on 2026-12-06 as a separate pilot. It is fixed before that pilot's score
 
 - **2026-12-27** · The Lab menu also offers northern Morocco (28 evaluated months of 48) and the 17 cities with a detection
   in at least half of their complete 2022–2025 months. Values come from the published files; no model, factor or verdict changed.
+  The menu separates the 5 cities where the AI correction reduced the average gap to Aqua from the 12 where it did not.
+  Regions and those 5 cities have a before and after view.
   The other 45 cities stay on the map, with the number of months in which fire was detected.
 
 ## Draft protocols
