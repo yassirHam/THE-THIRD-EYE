@@ -466,6 +466,9 @@
   gap: 0.72rem;
   color: #e5d9bc;
 }
+.gmap__ecard > summary { min-height: 28px; cursor: pointer; font: 500 14px/28px var(--ui); color: var(--amber); }
+.gmap__ecard[open] > summary { margin-bottom: 0.72rem; }
+.gmap__ecard .gmap__ecard-head { margin-bottom: 0.72rem; }
 
 .gmap__citycard--insuff {
   border-color: rgba(248, 113, 113, 0.48);

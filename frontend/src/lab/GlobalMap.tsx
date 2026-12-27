@@ -735,12 +735,9 @@ export default function GlobalMap({
       )}
 
       {!compact && !cityOverview && regionEvidenceCard && !selectedCity && !selectedTransfer && !pendingNotice && (
-        <section className="gmap__ecard" aria-label={`${regionEvidenceCard.regionName} region evidence card`}>
+        <details className="gmap__ecard">
+          <summary>Full results and limits for {regionEvidenceCard.regionName}</summary>
           <div className="gmap__ecard-head">
-            <div>
-
-              <h3>{regionEvidenceCard.regionName}</h3>
-            </div>
             <span className="gmap__tag gmap__tag--eval">Evaluated · {regionEvidenceCard.nEligible}/{regionEvidenceCard.nTotal} complete months</span>
           </div>
           <dl className="gmap__ecard-grid">
@@ -781,7 +778,7 @@ export default function GlobalMap({
               </dd>
             </div>
           </dl>
-        </section>
+        </details>
       )}
 
       {selectedCity && (

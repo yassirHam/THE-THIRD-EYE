@@ -69,6 +69,7 @@ export default function Lab() {
   const [bench, setBench] = useState<SensorSwitchBenchmark | null>(null)
   const [sensor, setSensor] = useState<Sensor>('MODIS')
   const [showTable, setShowTable] = useState(false)
+  const [chart, setChart] = useState<'calendar' | 'bars' | 'correction'>('calendar')
   const [year, setYear] = useState<'all' | number>('all')
   const [period, setPeriod] = useState<string | undefined>()
   const [liveView, setLiveView] = useState<LabView>(placeholderView)
@@ -90,6 +91,10 @@ export default function Lab() {
 
   // Auto-select the highest observed period if nothing is picked so PeriodDetail starts useful.
   const effectivePeriod = period ?? top?.period
+  const sealedYear = year === 2020 || year === 2021
+  const canCompare = correction.length > 0 && step === 'month' && (year === 'all' || year >= 2022)
+  // One chart at a time. A place without a tested correction falls back to its calendar.
+  const chartShown = chart === 'correction' && !canCompare ? 'calendar' : chart
   const selected = entries.find((entry) => entry.period === effectivePeriod)
 
   useEffect(() => {
@@ -178,6 +183,12 @@ export default function Lab() {
     }
   }
 
+  /** The period buttons sit below the chart they change. */
+  const showCalendar = () => {
+    setChart('calendar')
+    document.getElementById('calendar-title')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
+  }
+
   const guideBanner = useMemo(() => {
     if (!activeGuide) return null
     if (activeGuide === 'compare-eyes') {
@@ -201,7 +212,7 @@ export default function Lab() {
     if (activeGuide === 'peak-month') {
       return {
         title: `Inspecting peak observed month (${top?.label ?? 'selected'})`,
-        text: 'The highest-rate period is highlighted in both the bar chart and heatmap. Scroll to Selected Period below to inspect its seasonal label and comparison eligibility.',
+        text: 'The highest-rate period is highlighted in the calendar and in the bars. See Selected Period below to inspect its seasonal label and comparison eligibility.',
         actionLabel: null,
         onAction: null,
       }
@@ -327,14 +338,14 @@ export default function Lab() {
         selector: '[data-tour="lab-map"]',
         title: 'Interactive Global Map & 62 Live Cities',
         body: 'Click California, British Columbia, Northern Australia Top End, or search/click any of the 62 US & Morocco cities. Northern Morocco and the cities where fire is detected regularly also have their own calendar.',
-        actionHint: 'Region Evidence Cards appear below the map with local metrics and an Orez shortcut.',
+        actionHint: 'What was tested there appears below the map. Open “Full results and limits” for the details.',
       },
       {
         id: 'lab-expert-chart',
         selector: '[data-tour="lab-expert-chart"]',
-        title: 'How to read the bar graph & burn calendar',
-        body: 'Bars and colored grid cells show fire detections per 1,000 clear-sky squares (brighter = higher fire rate). Click any bar or month cell to inspect its exact numbers below.',
-        actionHint: 'Hatched "S" cells are the 2020–2021 sealed test years; split/dashed bars are incomplete months (never treated as zero).',
+        title: 'One chart at a time',
+        body: 'The calendar shows fire detections per 1,000 clear-sky squares: brighter means more. The buttons above it switch to bars, or to the view before and after correction. Click a month to see its exact numbers below.',
+        actionHint: 'Hatched "S" cells are the 2020–2021 sealed test years; split cells and dashed bars are incomplete months (never treated as zero).',
       },
       {
         id: 'lab-expert-controls',
@@ -552,7 +563,7 @@ export default function Lab() {
                           {shown?.name ?? 'Region'} · {SENSOR_LABEL[sensor]}
                         </h2>
                         <p className="wb__subtitle">
-                          The chart shows what each satellite observed. Click any bar or calendar cell to inspect that {step === 'month' ? 'month' : 'week'}.
+                          {chartShown === 'correction' ? 'Both satellites, 2022–2025, complete months only.' : `One satellite at a time. Click a ${step} to see its details below.`}
                         </p>
                       </div>
                       <button
@@ -578,7 +589,35 @@ export default function Lab() {
                       </div>
                     )}
 
-                    {/* 2002–2025 HISTORICAL CONTINUITY ERA RIBBON */}
+                    <p className="wb__summary">
+                      {counts.observed} {step === 'month' ? 'months' : 'weeks'} observed
+                      {counts.partial > 0 ? ` · ${counts.partial} with missing days` : ''}
+                      {top ? <> · highest <strong>{formatValue(top.value as number)}</strong> in {top.label}</> : null}
+                    </p>
+                    {!sealedYear && (
+                      <div className="lab__switch wb__views" role="group" aria-label="Chart">
+                        <button type="button" className="chip" aria-pressed={chartShown === 'calendar'} onClick={() => setChart('calendar')}>Calendar</button>
+                        <button type="button" className="chip" aria-pressed={chartShown === 'bars'} onClick={() => setChart('bars')}>Bars</button>
+                        {canCompare && <button type="button" className="chip" aria-pressed={chartShown === 'correction'} onClick={() => setChart('correction')}>Before and after correction</button>}
+                      </div>
+                    )}
+                    {sealedYear ? (
+                      <div className="lab__empty" role="status">
+                        <h4>Sealed for blind evaluation (2020–2021)</h4>
+                        <p>These two years were kept out of every fit and choice, then scored once (recorded 2026-12-04). Their monthly values are not shown. See the sealed results on the Methods page.</p>
+                        <Link className="chip chip--quiet" to="/methods#sealed">Sealed test results →</Link>
+                      </div>
+                    ) : (
+                    <div data-tour="lab-expert-chart">
+                      {chartShown === 'bars' && <Chart entries={entries} selected={effectivePeriod} onPick={setPeriod} />}
+                      {chartShown === 'calendar' && <BurnCalendar entries={entries} selected={effectivePeriod} onPick={setPeriod} />}
+                      {chartShown === 'correction' && <BeforeAfter months={correction} name={shown?.name ?? 'Region'} year={year} />}
+                    </div>
+                    )}
+                    {chartShown !== 'correction' && !sealedYear && <PeriodDetail entry={selected} areaName={shown?.name} place={place} />}
+
+                    <details className="foldout wb__more">
+                      <summary>{place ? 'Data table' : 'Periods, data table and downloads'}</summary>
                     {!place && <div className="wb__eras" role="group" aria-label="Historical continuity eras (2002–2025)">
                       <button
                         type="button"
@@ -599,7 +638,7 @@ export default function Lab() {
                       <button
                         type="button"
                         className="wb__era wb__era--sealed"
-                        onClick={() => runGuide('sealed-window')}
+                        onClick={() => { runGuide('sealed-window'); showCalendar() }}
                       >
                         <strong>2020–2021 · Sealed test</strong>
                         <span>Scored once, 2026-12-04</span>
@@ -607,33 +646,12 @@ export default function Lab() {
                       <button
                         type="button"
                         className="wb__era wb__era--live"
-                        onClick={() => { setView('month'); setYear('all'); const live = area?.entries.find((e) => e.sensor === sensor && e.resolution === 'month' && yearOf(e) >= 2022); setPeriod(live?.period) }}
+                        onClick={() => { setView('month'); setYear('all'); const live = area?.entries.find((e) => e.sensor === sensor && e.resolution === 'month' && yearOf(e) >= 2022); setPeriod(live?.period); showCalendar() }}
                       >
                         <strong>2022–2025 · Open test</strong>
                         <span>Where verdicts are scored</span>
                       </button>
                     </div>}
-
-                    <p className="wb__summary">
-                      {counts.observed} {step === 'month' ? 'months' : 'weeks'} observed
-                      {counts.partial > 0 ? ` · ${counts.partial} with missing days` : ''}
-                      {top ? <> · highest <strong>{formatValue(top.value as number)}</strong> in {top.label}</> : null}
-                    </p>
-                    {year === 2020 || year === 2021 ? (
-                      <div className="lab__empty" role="status">
-                        <h4>Sealed for blind evaluation (2020–2021)</h4>
-                        <p>These two years were kept out of every fit and choice, then scored once (recorded 2026-12-04). Their monthly values are not shown. See the sealed results on the Methods page.</p>
-                        <Link className="chip chip--quiet" to="/methods#sealed">Sealed test results →</Link>
-                      </div>
-                    ) : (
-                    <div data-tour="lab-expert-chart">
-                      <Chart entries={entries} selected={effectivePeriod} onPick={setPeriod} />
-                      <BurnCalendar entries={entries} selected={effectivePeriod} onPick={setPeriod} />
-                    </div>
-                    )}
-                    {step === 'month' && (year === 'all' || year >= 2022) && <BeforeAfter months={correction} name={shown?.name ?? 'Region'} year={year} />}
-                    <PeriodDetail entry={selected} areaName={shown?.name} place={place} />
-
                     <div className="wb__footeractions">
                       <button type="button" className="chip chip--quiet" onClick={() => setShowTable((v) => !v)}>
                         {showTable ? 'Hide data table' : `Show full data table (${entries.length} rows)`}
@@ -642,6 +660,7 @@ export default function Lab() {
                       {!place && <Link className="chip chip--quiet" to="/mission?view=case&mode=expert">Audit a month in Fire Cases →</Link>}
                     </div>
                     {showTable && <Calendar entries={entries} />}
+                    </details>
                   </section>
                 </div>
               </div>

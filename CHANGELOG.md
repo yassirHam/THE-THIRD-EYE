@@ -45,6 +45,8 @@ written on 2026-12-06 as a separate pilot. It is fixed before that pilot's score
 
 ## Site
 
+- **2026-12-27** · Research Lab, Expert calendar: one chart at a time (calendar, bars, or before and after correction). Full regional
+  results, periods, data table and downloads are folded below. Nothing was removed and no value changed.
 - **2026-12-27** · The Trend Passport reads headlines in Arabic as well as English and French, explains every refusal in the
   reader's language, and asks for the missing month instead of giving up. On 108 headlines kept aside: 61 of 63 read correctly
   (12 before), 0 wrong readings (4 before); [test set and limits](benchmark/headlines/README.md). Reading pages no longer download the

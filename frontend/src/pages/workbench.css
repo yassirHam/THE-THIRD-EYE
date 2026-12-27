@@ -375,7 +375,10 @@
 .wb__key--unusual { width: 8px; height: 8px; background: var(--ivory); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 
 /* before and after correction */
-.wb__ba { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 18px; border-top: 1px solid var(--ivory-faint); }
+.wb__ba { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 6px; }
+.wb__views { display: flex; flex-wrap: wrap; gap: 6px; }
+.wb__more { border-top: 1px solid var(--ivory-faint); }
+.wb__more > .wb__eras { margin-bottom: 14px; }
 .wb__ba h3 { margin: 0; font: 500 21px/1.2 var(--display); color: var(--ivory); }
 .wb__ba p { margin: 0; font: 400 13.5px/1.55 var(--sans); color: rgba(229, 217, 188, 0.86); text-wrap: pretty; }
 .wb__ba strong { color: var(--ivory); }
