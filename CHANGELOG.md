@@ -19,6 +19,12 @@ Check it yourself: `git log -1 --format=%ad -- benchmark/residual_model.json` an
 The Northern Australia transfer protocol (`benchmark/regional_transfer_protocol.json`, minimum 24 eligible months) was
 written on 2026-12-06 as a separate pilot. It is fixed before that pilot's scores, not before the sealed CA/BC test.
 
+## Lab places
+
+- **2026-12-27** · The Lab menu also offers northern Morocco (28 evaluated months of 48) and the 17 cities with a detection
+  in at least half of their complete 2022–2025 months. Values come from the published files; no model, factor or verdict changed.
+  The other 45 cities stay on the map, with the number of months in which fire was detected.
+
 ## Benchmark versions
 
 - **v1 — 2026-12-02** · `sensor_switch_benchmark.json` (historical hash `9393004e…a27`, superseded by `v1.1` below).

@@ -189,6 +189,8 @@ export interface RegionalTransferReport {
   feasibility_reasons: string[]
   methods?: Record<'direct_viirs' | 'fixed_conversion' | 'shared_residual' | 'local_residual', RegionalTransferMethodSummary>
   fixed_factor?: number
+  /** Evaluated months only; counts are [fire cell-days, usable land cell-days]. */
+  cases?: { month: string; counts: { aqua: [number, number]; viirs: [number, number] } }[]
   evidence_card: {
     region_name: string
     years: number[]

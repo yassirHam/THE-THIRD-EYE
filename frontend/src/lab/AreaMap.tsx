@@ -16,11 +16,15 @@ export default function AreaMap({
   selected,
   onSelect,
   compact = false,
+  place = null,
+  onPlace,
 }: {
   areas: AreaView[]
   selected?: string
   onSelect: (id: string) => void
   compact?: boolean
+  place?: string | null
+  onPlace?: (id: string) => void
 }) {
-  return <GlobalMap areas={areas} selected={selected} onSelect={onSelect} compact={compact} />
+  return <GlobalMap areas={areas} selected={selected} onSelect={onSelect} compact={compact} place={place} onPlace={onPlace} />
 }

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { markScienceBriefingSeen, wantsScienceBriefing } from '../lib/firstVisit'
 import { prefersReducedMotion } from '../lib/random'
@@ -17,6 +17,8 @@ import EvidencePanel from '../lab/EvidencePanel'
 import GuidedLab, { type LabExperimentId } from '../lab/GuidedLab'
 import LongCaliforniaCalendar from '../lab/LongCaliforniaCalendar'
 import PeriodDetail from '../lab/PeriodDetail'
+import { loadGlobalCities, loadRegionalTransferReports } from '../lab/globalCitiesLoader'
+import { labPlaces, type LabPlace } from '../lab/places'
 import { findingVisible } from '../lab/adapter'
 import { loadBundle } from '../lab/loader'
 import { SENSOR_LABEL, labView as placeholderView, type LabView, type Sensor } from '../lab/model'
@@ -58,6 +60,9 @@ export default function Lab() {
   const [historyEra, setHistoryEra] = useState<string>('all')
   const [view, setView] = useState<'month' | 'week'>('month')
   const [areaId, setAreaId] = useState(placeholderView.areas[0]?.id ?? '')
+  // Northern Morocco or a city chosen in the expert calendar; null means a full evaluated region.
+  const [placeId, setPlaceId] = useState<string | null>(null)
+  const [places, setPlaces] = useState<LabPlace[]>([])
   const [sensor, setSensor] = useState<Sensor>('MODIS')
   const [showTable, setShowTable] = useState(false)
   const [year, setYear] = useState<'all' | number>('all')
@@ -68,7 +73,11 @@ export default function Lab() {
   const [showUnitHelp, setShowUnitHelp] = useState(false)
 
   const area = liveView.areas.find((item) => item.id === areaId)
-  const series = useMemo(() => area?.entries.filter((entry) => entry.sensor === sensor && entry.resolution === view) ?? [], [area, sensor, view])
+  const place = places.find((item) => item.id === placeId)
+  const shown = place ?? area
+  // Cities and northern Morocco only have monthly values.
+  const step = place ? 'month' : view
+  const series = useMemo(() => shown?.entries.filter((entry) => entry.sensor === sensor && entry.resolution === step) ?? [], [shown, sensor, step])
   const years = useMemo(() => yearsOf(series), [series])
   const entries = useMemo(() => (year === 'all' ? series : series.filter((entry) => yearOf(entry) === year)), [series, year])
   const counts = useMemo(() => tally(entries), [entries])
@@ -86,6 +95,12 @@ export default function Lab() {
         if (res.areas.length > 0) setAreaId(res.areas[0]?.id ?? '')
       }
     }).catch(() => {}).finally(() => setLoaded(true))
+  }, [])
+
+  useEffect(() => {
+    const base = `${import.meta.env.BASE_URL}artifacts/`
+    Promise.all([loadGlobalCities(base), loadRegionalTransferReports(base)])
+      .then(([cities, transfers]) => setPlaces(labPlaces(cities, transfers))).catch(() => {})
   }, [])
 
   useEffect(() => { setPageTitle('/lab') }, [])
@@ -109,10 +124,20 @@ export default function Lab() {
   }, [labTab, location.hash, loaded])
 
   const pickArea = (id: string) => {
+    setPlaceId(null)
     setAreaId(id)
     setPeriod(undefined)
     setYear('all')
   }
+
+  // The map calls this for every city; only the places in the menu have a calendar.
+  const pickPlace = useCallback((id: string) => {
+    if (!places.some((item) => item.id === id)) return
+    setPlaceId(id)
+    setPeriod(undefined)
+    setYear('all')
+    setActiveGuide(null)
+  }, [places])
 
   const switchSensor = (next: Sensor) => {
     setSensor(next)
@@ -295,7 +320,7 @@ export default function Lab() {
         id: 'lab-expert-map',
         selector: '[data-tour="lab-map"]',
         title: 'Interactive Global Map & 62 Live Cities',
-        body: 'Click California, British Columbia, Northern Australia Top End, or search/click any of the 62 live US & Morocco NASA cities right on the map.',
+        body: 'Click California, British Columbia, Northern Australia Top End, or search/click any of the 62 US & Morocco cities. Northern Morocco and the cities where fire is detected regularly also have their own calendar.',
         actionHint: 'Region Evidence Cards appear below the map with local metrics and an Orez shortcut.',
       },
       {
@@ -448,9 +473,17 @@ export default function Lab() {
                 {/* SELF-DOCUMENTING WORKBENCH CONTROL BAR */}
                 <div className="wb__toolbar lab__controls" role="group" aria-label="Calendar controls" data-tour="lab-expert-controls">
                   <label>
-                    Region (evaluated)
-                    <select value={areaId} onChange={(e) => pickArea(e.target.value)} aria-label="Area">
-                      {liveView.areas.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                    Place
+                    <select className="wb__place" value={place?.id ?? areaId} onChange={(e) => (places.some((item) => item.id === e.target.value) ? pickPlace : pickArea)(e.target.value)} aria-label="Area">
+                      <optgroup label="Evaluated regions">
+                        {liveView.areas.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                        {places.filter((item) => item.kind === 'region').map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                      </optgroup>
+                      {places.some((item) => item.kind === 'city') && (
+                        <optgroup label="Cities with regular detections">
+                          {places.filter((item) => item.kind === 'city').map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                        </optgroup>
+                      )}
                     </select>
                   </label>
 
@@ -484,31 +517,31 @@ export default function Lab() {
                     </select>
                   </label>
 
-                  <div className="wb__ctrlgroup">
+                  {!place && <div className="wb__ctrlgroup">
                     <span className="wb__ctrllabel">Time step</span>
                     <div className="lab__switch" role="group" aria-label="Resolution">
                       <button type="button" className="chip" aria-pressed={view === 'month'} onClick={() => { setView('month'); setPeriod(undefined) }}>Monthly</button>
                       <button type="button" className="chip" aria-pressed={view === 'week'} onClick={() => { setView('week'); setPeriod(undefined) }}>Weekly</button>
                     </div>
-                  </div>
+                  </div>}
                 </div>
 
                 <div className="wb__body">
                   <aside className="wb__side" aria-label="Region and global city map" data-tour="lab-map">
                     <p className="wb__maplead">
-                      <strong>Pick a place:</strong> click California, British Columbia, or search any of the 62 cities in the US and Morocco.
+                      <strong>Pick a place:</strong> choose it in the menu or on the map. The search covers all 62 cities, including those with almost no fire.
                     </p>
-                    <AreaMap areas={liveView.areas} selected={areaId} onSelect={pickArea} />
+                    <AreaMap areas={liveView.areas} selected={areaId} onSelect={pickArea} place={place?.id ?? null} onPlace={pickPlace} />
                   </aside>
 
                   <section className="wb__main" aria-labelledby="calendar-title">
                     <div className="lab__sectionhead">
                       <div>
                         <h2 id="calendar-title" className="wb__h2">
-                          {area?.name ?? 'Region'} · {SENSOR_LABEL[sensor]}
+                          {shown?.name ?? 'Region'} · {SENSOR_LABEL[sensor]}
                         </h2>
                         <p className="wb__subtitle">
-                          Click any bar or calendar cell to inspect that {view === 'month' ? 'month' : 'week'}.
+                          Click any bar or calendar cell to inspect that {step === 'month' ? 'month' : 'week'}.
                         </p>
                       </div>
                       <button
@@ -527,8 +560,15 @@ export default function Lab() {
                       </div>
                     )}
 
+                    {place && (
+                      <div className="wb__placenote" role="note">
+                        <strong>{place.status}</strong>
+                        <p>{place.note} Monthly data, 2022–2025 only.</p>
+                      </div>
+                    )}
+
                     {/* 2002–2025 HISTORICAL CONTINUITY ERA RIBBON */}
-                    <div className="wb__eras" role="group" aria-label="Historical continuity eras (2002–2025)">
+                    {!place && <div className="wb__eras" role="group" aria-label="Historical continuity eras (2002–2025)">
                       <button
                         type="button"
                         className="wb__era wb__era--modis"
@@ -561,10 +601,10 @@ export default function Lab() {
                         <strong>2022–2025 · Open test</strong>
                         <span>Where verdicts are scored</span>
                       </button>
-                    </div>
+                    </div>}
 
                     <p className="wb__summary">
-                      {counts.observed} {view === 'month' ? 'months' : 'weeks'} observed
+                      {counts.observed} {step === 'month' ? 'months' : 'weeks'} observed
                       {counts.partial > 0 ? ` · ${counts.partial} with missing days` : ''}
                       {top ? <> · highest <strong>{formatValue(top.value as number)}</strong> in {top.label}</> : null}
                     </p>
@@ -580,14 +620,14 @@ export default function Lab() {
                       <BurnCalendar entries={entries} selected={effectivePeriod} onPick={setPeriod} />
                     </div>
                     )}
-                    <PeriodDetail entry={selected} areaName={area?.name} />
+                    <PeriodDetail entry={selected} areaName={shown?.name} place={place} />
 
                     <div className="wb__footeractions">
                       <button type="button" className="chip chip--quiet" onClick={() => setShowTable((v) => !v)}>
                         {showTable ? 'Hide data table' : `Show full data table (${entries.length} rows)`}
                       </button>
-                      {area?.artifactUrl && <a className="chip chip--quiet" href={area.artifactUrl} download>Download calendar JSON</a>}
-                      <Link className="chip chip--quiet" to="/mission?view=case&mode=expert">Audit a month in Fire Cases →</Link>
+                      {!place && area?.artifactUrl && <a className="chip chip--quiet" href={area.artifactUrl} download>Download calendar JSON</a>}
+                      {!place && <Link className="chip chip--quiet" to="/mission?view=case&mode=expert">Audit a month in Fire Cases →</Link>}
                     </div>
                     {showTable && <Calendar entries={entries} />}
                   </section>

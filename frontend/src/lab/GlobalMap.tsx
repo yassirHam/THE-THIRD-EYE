@@ -1,4 +1,5 @@
 import { cityStatus } from './globalCitiesLoader'
+import { detectionMonths, hasRegularDetections } from './places'
 import { CityComparison } from './CityAudit'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -36,6 +37,17 @@ const simpleCorrection = (c: GlobalCityRecord): Helps => {
   const mae = c.audit?.rate_mae
   if (cityStatus(c) !== 'calibrated_local' || mae?.stage_a_point == null || mae.raw_handover == null) return 'unknown'
   return mae.stage_a_point < mae.raw_handover ? 'helps' : 'no'
+}
+
+/** Cities outside the Lab menu: say why there is no calendar for them. */
+function FewDetections({ city }: { city: GlobalCityRecord }) {
+  const { complete, detected } = detectionMonths(city)
+  return (
+    <p className="gmap__few">
+      <strong>{detected === 0 ? 'No fire detected here' : detected * 4 < complete ? 'Almost no fire detected here' : 'Fire is rarely detected here'}:</strong>{' '}
+      {detected} of {complete} complete months in 2022–2025. The Lab menu leaves this city out because a calendar would be mostly empty.
+    </p>
+  )
 }
 
 export type PlacePreset = {
@@ -113,11 +125,16 @@ export default function GlobalMap({
   selected,
   onSelect,
   compact = false,
+  place = null,
+  onPlace,
 }: {
   areas: AreaView[]
   selected?: string
   onSelect: (id: string) => void
   compact?: boolean
+  /** City or study region chosen in the Lab menu, kept in step with the map. */
+  place?: string | null
+  onPlace?: (id: string) => void
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
@@ -342,6 +359,7 @@ export default function GlobalMap({
         setPendingNotice(null)
         setSelectedTransfer(null)
         setSelectedCity(c)
+        onPlace?.(c.city_id)
         map.flyTo([c.lat, c.lon], 10, { duration: 0.55 })
       }
       rect.on('click', onPick)
@@ -381,6 +399,7 @@ export default function GlobalMap({
         setPendingNotice(null)
         setSelectedCity(null)
         setSelectedTransfer(report)
+        onPlace?.(report.region.id)
         map.flyTo([(s + n) / 2, (w + e) / 2], 7, { duration: 0.55 })
       }
       rect.on('click', onPickTransfer)
@@ -416,7 +435,7 @@ export default function GlobalMap({
       })
       marker.addTo(pinGroup)
     }
-  }, [globalCities, selectedCity, transferReports, selectedTransfer, allPlaces, byHelp])
+  }, [globalCities, selectedCity, transferReports, selectedTransfer, allPlaces, byHelp, onPlace])
 
   // Swap basemap tiles (+ optional city/border label overlay)
   useEffect(() => {
@@ -481,10 +500,12 @@ export default function GlobalMap({
       setPendingNotice(null)
       setSelectedCity(null)
       setSelectedTransfer(place.transferReport)
+      onPlace?.(place.id)
     } else if (place.cityRecord) {
       setPendingNotice(null)
       setSelectedTransfer(null)
       setSelectedCity(place.cityRecord)
+      onPlace?.(place.id)
     } else {
       setSelectedCity(null)
       setSelectedTransfer(null)
@@ -540,6 +561,21 @@ export default function GlobalMap({
     const pts = o.rings.flat().map(([lon, lat]) => [lat, lon] as [number, number])
     if (pts.length) map.flyToBounds(L.latLngBounds(pts).pad(0.22), { duration: 0.5 })
   }
+
+  // A choice made in the Lab menu moves the map; a choice made on the map is already shown.
+  const syncKey = `${place}|${selected}`
+  const synced = useRef(syncKey)
+  useEffect(() => {
+    if (synced.current === syncKey) return
+    synced.current = syncKey
+    if (!place) {
+      if (selected && (selectedCity || selectedTransfer)) focusArea(selected)
+      return
+    }
+    if (place === selectedCity?.city_id || place === selectedTransfer?.region.id) return
+    const target = allPlaces.find((p) => p.id === place)
+    if (target) jumpToPlace(target)
+  })
 
   return (
     <figure className={`gmap ${compact ? 'gmap--compact' : ''}`}>
@@ -674,6 +710,7 @@ export default function GlobalMap({
           <span className={`gmap__tag gmap__tag--${cityStatus(selectedCity) === 'calibrated_local' ? 'city' : 'raw'}`}>
             {cityStatus(selectedCity) === 'calibrated_local' ? 'Calibrated locally' : 'Raw observations only'}
           </span>
+          {!hasRegularDetections(selectedCity) && <FewDetections city={selectedCity} />}
         </div>
       )}
       <div className="gmap__stage">

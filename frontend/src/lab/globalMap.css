@@ -235,6 +235,7 @@
 .gmap__overview p { margin: 0; color: #ded7c9; }
 .gmap__selection, .gmap__key { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
 .gmap__selection strong { overflow-wrap: anywhere; }
+.gmap__few { flex-basis: 100%; margin: 0; }
 .gmap .leaflet-tooltip { max-width: min(220px, 42vw); white-space: normal; overflow-wrap: anywhere; }
 .gmap__key span { display: inline-flex; align-items: center; gap: 6px; }
 .gmap__key span::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #38bdf8; }

@@ -23,7 +23,7 @@ function downloadBlob(filename: string, content: string, mime: string) {
 }
 
 /** Everything the artifact says about one period, as given. Nothing is recomputed. */
-export default function PeriodDetail({ entry, areaName }: { entry: CalendarEntry | undefined; areaName?: string }) {
+export default function PeriodDetail({ entry, areaName, place }: { entry: CalendarEntry | undefined; areaName?: string; place?: { status: string; note: string; source: string } }) {
   if (!entry) {
     return (
       <section className="wb__detail" aria-label="Selected period">
@@ -34,7 +34,7 @@ export default function PeriodDetail({ entry, areaName }: { entry: CalendarEntry
   }
   const state = cellState(entry)
   const yr = yearOf(entry)
-  const era = eraForYear(yr)
+  const era = place ? { tag: place.status, detail: place.note } : eraForYear(yr)
 
   const exportEvidenceJson = () => {
     const payload = {
@@ -52,7 +52,7 @@ export default function PeriodDetail({ entry, areaName }: { entry: CalendarEntry
       seasonal_label: entry.unusualLabel ?? null,
       comparison_eligible: entry.comparisonEligible ?? null,
       detail: entry.detail ?? null,
-      source: 'NASA LP DAAC MODIS MYD14A1 / VIIRS VNP14A1 (Contract 1.6.0)',
+      source: place?.source ?? 'NASA LP DAAC MODIS MYD14A1 / VIIRS VNP14A1 (Contract 1.6.0)',
     }
     downloadBlob(`evidence_${(areaName ?? 'region').toLowerCase().replace(/\s+/g, '_')}_${entry.sensor}_${entry.period}.json`, JSON.stringify(payload, null, 2), 'application/json')
   }
@@ -64,13 +64,13 @@ export default function PeriodDetail({ entry, areaName }: { entry: CalendarEntry
       `- **Region:** ${areaName ?? 'Selected region'}`,
       `- **Period:** ${entry.label} (\`${entry.period}\`, ${entry.resolution})`,
       `- **Sensor:** ${entry.sensor}`,
-      `- **Historical Era:** ${era.tag} — ${era.detail}`,
+      `- **${place ? 'Evidence' : 'Historical Era'}:** ${era.tag} — ${era.detail}`,
       `- **Observed Rate:** ${hasValue(entry) ? `${formatValue(entry.value)} ${entry.unit}` : stateText(entry)}`,
       `- **Coverage / Status:** ${stateText(entry)}`,
       `- **Seasonal Label:** ${entry.unusualLabel ?? 'None'}`,
       `- **Comparison Eligible:** ${entry.comparisonEligible === true ? 'Yes' : entry.comparisonEligible === false ? 'No (shown for reading only)' : 'Not stated'}`,
       ...(entry.detail ? [`- **Notes:** ${entry.detail}`] : []),
-      `- **Source:** NASA LP DAAC MODIS/061/MYD14A1 & NASA/VIIRS/002/VNP14A1 (FIRMS points excluded).`,
+      `- **Source:** ${place?.source ?? 'NASA LP DAAC MODIS/061/MYD14A1 & NASA/VIIRS/002/VNP14A1'} (FIRMS points excluded).`,
       ``,
     ].join('\n')
     downloadBlob(`evidence_${(areaName ?? 'region').toLowerCase().replace(/\s+/g, '_')}_${entry.sensor}_${entry.period}.md`, md, 'text/markdown')
@@ -87,7 +87,7 @@ export default function PeriodDetail({ entry, areaName }: { entry: CalendarEntry
           ? <>{formatValue(entry.value)} <small>{entry.unit}</small></>
           : <span className="wb__nodata">{state === 'sealed' ? 'Sealed (2020–2021)' : 'No value'}</span>}
       </p>
-      <p className="lab__note"><strong>{era.tag}:</strong> {era.detail}</p>
+      {!place && <p className="lab__note"><strong>{era.tag}:</strong> {era.detail}</p>}
       {entry.detail && <p className="lab__note">{entry.detail}</p>}
       <dl className="lab__checks">
         <div><dt>Seasonal label</dt><dd>{entry.unusualLabel ?? 'No label'}</dd></div>

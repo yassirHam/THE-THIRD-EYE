@@ -224,6 +224,17 @@
 .wb__eyebtn.is-modis { background: var(--amber); color: var(--void); font-weight: 600; }
 .wb__eyebtn.is-viirs { background: var(--teal); color: var(--void); font-weight: 600; }
 
+.wb__toolbar .wb__place { width: min(270px, 72vw); }
+.wb__placenote {
+  padding: 10px 14px;
+  border-left: 3px solid var(--teal);
+  background: rgba(14, 19, 22, 0.78);
+  font: 400 13px/1.55 var(--sans);
+  color: rgba(229, 217, 188, 0.86);
+}
+.wb__placenote strong { color: var(--ivory); }
+.wb__placenote p { margin: 2px 0 0; text-wrap: pretty; }
+
 /* Main split layout */
 .wb__body { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.55fr); gap: clamp(20px, 3.2vw, 48px); align-items: start; }
 .wb__side > * { min-width: 0; }
@@ -237,7 +248,7 @@
 }
 .wb__maplead strong { color: var(--ivory); font-weight: 600; }
 
-.wb__main { min-width: 0; display: grid; gap: 10px; }
+.wb__main { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .wb__h2 {
   margin: 0;
   font: 500 clamp(26px, 2.3vw, 34px)/1.1 var(--display);
