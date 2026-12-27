@@ -1,8 +1,10 @@
+import { useT } from '../i18n'
 import { useLocation } from 'react-router-dom'
 import { FACTS } from '../content/facts'
 
 /** Opens a pre-filled GitHub issue that records the exact page and view the tester was on. */
 export default function FeedbackLink({ className = 'sitenav__feedback' }: { className?: string }) {
+  const t = useT()
   const { pathname, search } = useLocation()
   const page = `${FACTS.siteUrl}${pathname}${search}`
   const body = [
@@ -17,8 +19,8 @@ export default function FeedbackLink({ className = 'sitenav__feedback' }: { clas
   ].join('\n')
   const href = `${FACTS.repoUrl}/issues/new?labels=tester-feedback&title=${encodeURIComponent(`Feedback: ${pathname}`)}&body=${encodeURIComponent(body)}`
   return (
-    <a className={className} href={href} target="_blank" rel="noreferrer" title="Report a problem or an unclear result (opens GitHub)">
-      Feedback
+    <a className={className} href={href} target="_blank" rel="noreferrer" title={t('Report a problem or an unclear result (opens GitHub)')}>
+      {t('Feedback')}
     </a>
   )
 }

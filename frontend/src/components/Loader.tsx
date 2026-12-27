@@ -3,6 +3,7 @@ import { useProgress } from '@react-three/drei'
 import gsap from 'gsap'
 import { openingSpeed } from '../lib/firstVisit'
 import { prefersReducedMotion } from '../lib/random'
+import { useT } from '../i18n'
 import { blink } from '../lib/pointer'
 import './loader.css'
 
@@ -38,6 +39,7 @@ const TICKS = Array.from({ length: SPAN * 4 }, (_, i) => {
 
 export default function Loader({ onDone }: { onDone?: () => void }) {
   const { progress, active, loaded, total } = useProgress()
+  const t = useT()
   const root = useRef<HTMLDivElement>(null)
   const [gone, setGone] = useState(false)
   // loaders may not report anything when textures are already cached, so arm after a beat
@@ -144,7 +146,7 @@ export default function Loader({ onDone }: { onDone?: () => void }) {
           <p className="loader__status">
             <span className="loader__num">{String(shown).padStart(3, '0')}</span>
             <span className="loader__pct">%</span>
-            <span className="loader__msg">{status}</span>
+            <span className="loader__msg">{t(status)}</span>
             {total > 0 && <span className="loader__files">{loaded} of {total} files</span>}
           </p>
         </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useT } from '../i18n'
 import { prefersReducedMotion } from '../lib/random'
 
 interface Frame {
@@ -28,6 +29,7 @@ const LAB_FRAMES: Frame[] = [
 ]
 
 function ReelPreview({ frames, offsetMs = 0 }: { frames: Frame[]; offsetMs?: number }) {
+  const t = useT()
   const [i, setI] = useState(0)
   useEffect(() => {
     if (prefersReducedMotion()) return
@@ -58,7 +60,7 @@ function ReelPreview({ frames, offsetMs = 0 }: { frames: Frame[]; offsetMs?: num
           <span key={f.label} className={n === i ? 'is-on' : n < i ? 'is-past' : ''} />
         ))}
       </span>
-      <span className="preview__tag">{frames[i].label}</span>
+      <span className="preview__tag">{t(frames[i].label)}</span>
     </span>
   )
 }

@@ -15,6 +15,7 @@ import { prefersReducedMotion } from '../lib/random'
 import { playSfx } from '../lib/sfx'
 import { Keep } from '../components/Keep'
 import { markStoryVisited } from '../components/OrezGuide'
+import { useT, useTextDir } from '../i18n'
 import './story.css'
 import { setPageTitle } from '../content/pageTitles'
 
@@ -38,6 +39,8 @@ export default function StoryShell() {
 
 function ChapterView({ idx }: { idx: number }) {
   const chapter = CHAPTERS[idx]
+  const t = useT()
+  const text = useTextDir()
   const navigate = useNavigate()
   const root = useRef<HTMLDivElement>(null)
   const logRef = useRef<HTMLDivElement>(null)
@@ -172,29 +175,29 @@ function ChapterView({ idx }: { idx: number }) {
     <div ref={root}>
       <Cursor />
       <Hud
-        objective={{ title: chapter.title, hint: chapter.hint }}
+        objective={{ title: t(chapter.title), hint: t(chapter.hint) }}
         top={<>
-          <button className="story__back" onClick={back} aria-label="Previous story step">←</button>
+          <button className="story__back" onClick={back} aria-label={t('Previous story step')}>←</button>
           <ChapterBar idx={idx} />
           <div className="story__menu" ref={menuRef}>
             <button className="story__menu-trigger" aria-expanded={menu} aria-controls="story-options" onClick={() => { setMenu(!menu) }}>
-              <span className="story__menu-label">Menu</span>
+              <span className="story__menu-label">{t('Menu')}</span>
               <span className="story__menu-dots" aria-hidden="true">⋯</span>
             </button>
             {menu && (
-              <div id="story-options" className="story__menu-panel">
-                <button onClick={() => { back(); setMenu(false) }}>Previous step</button>
-                <button onClick={() => { skip(); setMenu(false) }} disabled={!!current.question} title={current.question ? 'Answer the question to go on' : undefined}>Next step <kbd>S</kbd></button>
-                <button aria-pressed={paused} onClick={() => setPaused(!paused)}>{paused ? 'Resume animation' : 'Pause animation'}</button>
-                <button onClick={() => { const next = !sound; setSound(next); localStorage.setItem('the-third-eye-sound', next ? 'on' : 'off') }}>Sound {sound ? 'on' : 'off'}</button>
+              <div id="story-options" className="story__menu-panel" {...text}>
+                <button onClick={() => { back(); setMenu(false) }}>{t('Previous step')}</button>
+                <button onClick={() => { skip(); setMenu(false) }} disabled={!!current.question} title={current.question ? t('Answer the question to go on') : undefined}>{t('Next step')} <kbd>S</kbd></button>
+                <button aria-pressed={paused} onClick={() => setPaused(!paused)}>{t(paused ? 'Resume animation' : 'Pause animation')}</button>
+                <button onClick={() => { const next = !sound; setSound(next); localStorage.setItem('the-third-eye-sound', next ? 'on' : 'off') }}>{t(sound ? 'Sound on' : 'Sound off')}</button>
                 <span className="story__menu-rule" aria-hidden="true" />
-                <button onClick={() => { setLog([{ node: 'start' }]); setFieldOverride(null); setActiveWhy(null); setMenu(false) }}>Restart chapter</button>
-                <Link to="/story/third-eye">Restart Prof. Orez</Link>
-                <Link to="/story">Replay intro film</Link>
-                <Link to="/mission?view=case&from=story">Try a Fire Case</Link>
-                <Link to="/lab?from=story">Open Research Lab</Link>
-                <Link to="/pilot">Blind Pilot</Link>
-                <a href="https://earthdata.nasa.gov/data/instruments/modis">Data sources</a>
+                <button onClick={() => { setLog([{ node: 'start' }]); setFieldOverride(null); setActiveWhy(null); setMenu(false) }}>{t('Restart chapter')}</button>
+                <Link to="/story/third-eye">{t('Restart Prof. Orez')}</Link>
+                <Link to="/story">{t('Replay intro film')}</Link>
+                <Link to="/mission?view=case&from=story">{t('Try a Fire Case')}</Link>
+                <Link to="/lab?from=story">{t('Open Research Lab')}</Link>
+                <Link to="/pilot">{t('Blind Pilot')}</Link>
+                <a href="https://earthdata.nasa.gov/data/instruments/modis">{t('Data sources')}</a>
               </div>
             )}
           </div>
@@ -202,16 +205,16 @@ function ChapterView({ idx }: { idx: number }) {
         bottom={<SiteNav active="professor" />}
       >
         <div className={`story ${eyeReaction && !reduced ? 'story--reaction' : ''}`} data-kind={art.kind} data-universe={parallel ? 'parallel' : 'main'}>
-          <p className="story__eye-message" role="status">{eyeReaction ? 'Stop making me blink!' : ''}</p>
-          <section className="story__art" aria-label="Illustration">
+          <p className="story__eye-message" role="status">{eyeReaction ? t('Stop making me blink!') : ''}</p>
+          <section className="story__art" aria-label={t('Illustration')}>
             <div className="story__stage">
               <ChapterScene art={art} fieldView={fieldView} paused={paused || reduced} />
             </div>
             <ArtOverlay art={art} fieldView={fieldView} onField={setFieldOverride} caption={chapter.caption} parallel={parallel ? answer : undefined} />
           </section>
 
-          <section className="story__text" aria-label="Narration">
-            <Suspense fallback={<span className="professor-fallback">Professor Orez</span>}><Professor paused={paused || reduced} mood={eyeReaction ? 'reveal' : parallel ? 'wrong' : current.question ? 'thinking' : answer && log.length > 1 && chapter.nodes.find((n) => n.id === log[log.length - 2].node)?.question ? 'correct' : 'explaining'} /></Suspense>
+          <section className="story__text" {...text} aria-label={t('Narration')}>
+            <Suspense fallback={<span className="professor-fallback">{t('Professor Orez')}</span>}><Professor paused={paused || reduced} mood={eyeReaction ? 'reveal' : parallel ? 'wrong' : current.question ? 'thinking' : answer && log.length > 1 && chapter.nodes.find((n) => n.id === log[log.length - 2].node)?.question ? 'correct' : 'explaining'} /></Suspense>
             <div className="story__log" ref={logRef} aria-live="polite">
               {log.map((entry, i) => {
                 const node = chapter.nodes.find((n) => n.id === entry.node)
@@ -219,8 +222,8 @@ function ChapterView({ idx }: { idx: number }) {
                 const isLast = i === log.length - 1
                 return (
                   <div key={`${i}-${entry.node}`} className={`story__entry ${isLast ? '' : 'is-past'} ${node.universe === 'parallel' ? 'is-parallel' : ''}`}>
-                    {node.universe === 'parallel' && <p className="story__universe-tag">Parallel universe</p>}
-                    {entry.returned && <p className="story__back-note">Back in the main universe. Try another answer.</p>}
+                    {node.universe === 'parallel' && <p className="story__universe-tag">{t('Parallel universe')}</p>}
+                    {entry.returned && <p className="story__back-note">{t('Back in the main universe. Try another answer.')}</p>}
                     {isLast ? (
                       <>
                         {activeWhy && (
@@ -228,12 +231,12 @@ function ChapterView({ idx }: { idx: number }) {
                         )}
                         <div className="speech">
                           <p className="speech__who">
-                            Professor Orez
+                            {t('Professor Orez')}
                             <span className="speech__talk" aria-hidden="true"><i /><i /><i /></span>
                           </p>
-                          {node.text.map((p, j) => <p key={j} className="story__para"><Keep text={p} /></p>)}
+                          {node.text.map((p, j) => <p key={j} className="story__para"><Keep text={t(p)} /></p>)}
                           {node.whyCards && node.whyCards.length > 0 && (
-                            <div className="why__triggers" role="group" aria-label="Curiosity explanations">
+                            <div className="why__triggers" role="group" aria-label={t('Curiosity explanations')}>
                               {node.whyCards.map((card) => {
                                 const isOpen = activeWhy?.id === card.id
                                 return (
@@ -246,7 +249,7 @@ function ChapterView({ idx }: { idx: number }) {
                                     data-cursor="Explain"
                                   >
                                     <span className="why__qicon" aria-hidden="true">?</span>
-                                    <span>{card.prompt}</span>
+                                    <span>{t(card.prompt)}</span>
                                   </button>
                                 )
                               })}
@@ -255,28 +258,28 @@ function ChapterView({ idx }: { idx: number }) {
                           <span className="speech__tail" aria-hidden="true" />
                         </div>
                       </>
-                    ) : node.text.map((p, j) => <p key={j} className="story__para"><Keep text={p} /></p>)}
+                    ) : node.text.map((p, j) => <p key={j} className="story__para"><Keep text={t(p)} /></p>)}
                     {node.question && !isLast && (
                       <p className="story__question">
                         <span className="story__qmark" aria-hidden="true">?</span>
-                        {node.question}
+                        {t(node.question)}
                       </p>
                     )}
-                    {entry.said && <p className="story__said">{node.question ? 'Your answer: ' : 'You: '}{entry.said}</p>}
+                    {entry.said && <p className="story__said">{t(node.question ? 'Your answer: {said}' : 'You: {said}', { said: t(entry.said) })}</p>}
                     {isLast && node.question && (
                       <div className="quiz">
                         <p className="story__question quiz__head">
                           <span className="story__qmark" aria-hidden="true">?</span>
-                          {node.question}
+                          {t(node.question)}
                           <span className="quiz__pointer" aria-hidden="true" />
                         </p>
-                        <ol className="story__answers" aria-label={node.question}>
+                        <ol className="story__answers" aria-label={t(node.question)}>
                           {node.choices.map((c, k) => (
                             <li key={c.label}>
                               <button type="button" className={entry.tried?.includes(c.label) ? 'is-tried' : ''} onClick={() => choose(c)} data-cursor="Answer">
                                 <kbd aria-hidden="true">{k + 1}</kbd>
-                                <span>{c.label}</span>
-                                {entry.tried?.includes(c.label) && <small className="story__tried">Visited</small>}
+                                <span>{t(c.label)}</span>
+                                {entry.tried?.includes(c.label) && <small className="story__tried">{t('Visited')}</small>}
                               </button>
                             </li>
                           ))}
@@ -293,7 +296,7 @@ function ChapterView({ idx }: { idx: number }) {
                   <li key={c.label}>
                     <button type="button" className={c.back ? 'is-back' : ''} onClick={() => choose(c)} data-cursor={c.back ? 'Return' : 'Choose'}>
                       <span className="story__arrow" aria-hidden="true" />
-                      <span>{c.label}</span>
+                      <span>{t(c.label)}</span>
                       <kbd aria-hidden="true">{i + 1}</kbd>
                     </button>
                   </li>
@@ -308,9 +311,10 @@ function ChapterView({ idx }: { idx: number }) {
 }
 
 function ChapterBar({ idx }: { idx: number }) {
+  const t = useT()
   return (
-    <nav className="chapterbar" aria-label="Chapters">
-      <span className="chapterbar__label">Story</span>
+    <nav className="chapterbar" aria-label={t('Chapters')}>
+      <span className="chapterbar__label">{t('Story')}</span>
       <ol className="chapterbar__slots">
         {CHAPTERS.map((c, i) => (
           <li key={c.id}>
@@ -318,10 +322,10 @@ function ChapterBar({ idx }: { idx: number }) {
               to={`/story/${c.id}`}
               className={`chapterbar__slot ${i === idx ? 'is-current' : i < idx ? 'is-done' : ''}`}
               aria-current={i === idx ? 'step' : undefined}
-              title={c.title}
+              title={t(c.title)}
             >
               <span aria-hidden="true">{['I', 'II', 'III', 'IV', 'V'][i]}</span>
-              <span className="sr-only">Chapter {i + 1}: {c.title}</span>
+              <span className="sr-only">{t('Chapter {n}: {title}', { n: i + 1, title: t(c.title) })}</span>
             </Link>
           </li>
         ))}
@@ -345,6 +349,8 @@ interface OverlayProps {
 /** HTML layer over the 3D illustration. Rows, top to bottom: controls, open space (or the chart),
  *  live readouts, then the caption with its provenance note. Readouts and caption never share a row. */
 function ArtOverlay({ art, fieldView, onField, caption, parallel }: OverlayProps) {
+  const t = useT()
+  const text = useTextDir()
   let controls: ReactNode = null
   let body: ReactNode = null
   let readouts: ReactNode = null
@@ -359,10 +365,10 @@ function ArtOverlay({ art, fieldView, onField, caption, parallel }: OverlayProps
     note = 'Real image: eastern Angola, 18 June 2024, VIIRS true colour (NASA GIBS). Fires and chunks are illustrations.'
     if (art.toggles) {
       controls = (
-        <div className="art__toggles" role="group" aria-label="Choose an eye">
+        <div className="art__toggles" role="group" aria-label={t('Choose an eye')}>
           {(['ground', 'modis', 'viirs', 'both'] as FieldView[]).map((k) => (
             <button key={k} type="button" className="chip" aria-pressed={fieldView === k} onClick={() => onField(k)}>
-              {k === 'ground' ? 'Ground' : k === 'modis' ? 'MODIS' : k === 'viirs' ? 'VIIRS' : 'Both'}
+              {k === 'ground' ? t('Ground') : k === 'modis' ? 'MODIS' : k === 'viirs' ? 'VIIRS' : t('Both')}
             </button>
           ))}
         </div>
@@ -370,11 +376,11 @@ function ArtOverlay({ art, fieldView, onField, caption, parallel }: OverlayProps
     }
     if (showM || showV || clouds) {
       readouts = (
-        <div className="readouts">
+        <div className="readouts" {...text}>
           {showM && <Readout tone="modis" label="Coarse eye" s={m} />}
           {showV && <Readout tone="viirs" label="Fine eye" s={v} />}
-          {clouds && !zero && <span>Hazy chunks are under cloud: not seen, not counted.</span>}
-          {zero && <span className="readout--parallel">Cloudy chunks counted as no fire.</span>}
+          {clouds && !zero && <span>{t('Hazy chunks are under cloud: not seen, not counted.')}</span>}
+          {zero && <span className="readout--parallel">{t('Cloudy chunks counted as no fire.')}</span>}
         </div>
       )
     }
@@ -384,11 +390,11 @@ function ArtOverlay({ art, fieldView, onField, caption, parallel }: OverlayProps
   } else if (art.kind === 'verdict') {
     note = ''
     controls = (
-      <ul className="verdicts">
+      <ul className="verdicts" {...text}>
         {VERDICTS.map((v) => (
           <li key={v.label} className={`verdict verdict--${v.tone}`}>
             <span className="verdict__mark" aria-hidden="true" />
-            <div><b>{v.label}</b><span>{v.meaning}</span></div>
+            <div><b>{t(v.label)}</b><span>{t(v.meaning)}</span></div>
           </li>
         ))}
       </ul>
@@ -398,27 +404,28 @@ function ArtOverlay({ art, fieldView, onField, caption, parallel }: OverlayProps
     <div className={`story__overlay story__overlay--${art.kind}`}>
       <div className="story__controls">
         {parallel !== undefined && (
-          <p className="story__universe">
-            <b>Parallel universe</b>
-            <span>Where the answer “{parallel}” leads</span>
+          <p className="story__universe" {...text}>
+            <b>{t('Parallel universe')}</b>
+            <span>{t('Where the answer “{said}” leads', { said: t(parallel) })}</span>
           </p>
         )}
         {controls}
       </div>
       {body && <div className="story__body">{body}</div>}
       {readouts}
-      <p className="story__caption">
-        <span>{caption}</span>
-        {note && <span className="story__note">{note}</span>}
+      <p className="story__caption" {...text}>
+        <span>{t(caption)}</span>
+        {note && <span className="story__note">{t(note)}</span>}
       </p>
     </div>
   )
 }
 
 function Readout({ tone, label, s }: { tone: 'modis' | 'viirs'; label: string; s: { seen: number; lit: number; rate: number | null } }) {
+  const t = useT()
   return (
     <span className={`readout readout--${tone}`}>
-      <b>{label}</b> {s.lit} chunks with detected fire of {s.seen} seen{s.rate !== null && <> = {Math.round(s.rate)} per 1,000 seen chunks in this illustration</>}
+      <b>{t(label)}</b> {t('{lit} chunks with detected fire of {seen} seen', { lit: s.lit, seen: s.seen })}{s.rate !== null && <> {t('= {rate} per 1,000 seen chunks in this illustration', { rate: Math.round(s.rate) })}</>}
     </span>
   )
 }

@@ -20,6 +20,8 @@ import { blink } from '../lib/pointer'
 import { LabPreview, MissionPreview, StoryPreview } from '../components/ModePreviews'
 import { Animated } from '../components/Keep'
 import { GROUPS } from '../content/nav'
+import { useLang, useT, useTextDir } from '../i18n'
+import LangSelect from '../i18n/LangSelect'
 import './landing.css'
 import { setPageTitle } from '../content/pageTitles'
 
@@ -63,6 +65,9 @@ const PREVIEW = { story: StoryPreview, lab: LabPreview, mission: MissionPreview 
 
 export default function Landing() {
   const root = useRef<HTMLDivElement>(null)
+  const t = useT()
+  const lang = useLang()
+  const text = useTextDir()
   const [ready, setReady] = useState(false)
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
@@ -162,7 +167,7 @@ export default function Landing() {
       gsap.to('.hero', { scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }, yPercent: -30, opacity: 0 })
       gsap.to('.chrome__bar span', { scrollTrigger: { trigger: '.landing__track', start: 'top top', end: 'bottom bottom', scrub: true }, scaleX: 1, ease: 'none' })
     },
-    { scope: root, dependencies: [ready, chosen], revertOnUpdate: true },
+    { scope: root, dependencies: [ready, chosen, lang], revertOnUpdate: true },
   )
 
   // Story stays on this page: the gate folds away and the scroll page takes its place.
@@ -241,44 +246,45 @@ export default function Landing() {
         {chosen && <div className="chrome__bar"><span /></div>}
       </div>
 
-      <header className="topbar">
+      <header className="topbar" {...text}>
         <Link to="/" className="topbar__mark" data-cursor="Modes" onClick={(e) => blink(e.currentTarget.querySelector('.topbar__eye'))}>
           <svg viewBox="-60 -90 120 180" aria-hidden="true"><g className="topbar__eye blink-target blink-x"><path d="M0 -84 Q46 0 0 84 Q-46 0 0 -84 Z" /><circle r="16" /></g></svg>
           <span translate="no" className="notranslate">The Third Eye</span>
         </Link>
-        <nav className="topbar__nav" aria-label="Site">
+        <nav className="topbar__nav" aria-label={t('Site')}>
           {GROUPS.map((n) => (
             <Link
               key={n.id}
               to={n.pages[0].to}
-              title={n.hint}
+              title={t(n.hint)}
               aria-current={n.id === 'discover' && chosen ? 'page' : undefined}
-              data-cursor={n.label}
+              data-cursor={t(n.label)}
               onClick={() => playSfx('mode')}
             >
-              {n.label}
+              {t(n.label)}
             </Link>
           ))}
           <button
             type="button"
             className="topbar__sound"
             aria-pressed={sound}
-            aria-label={sound ? 'Turn sound off' : 'Turn sound on'}
+            aria-label={t(sound ? 'Turn sound off' : 'Turn sound on')}
             onClick={toggleSound}
             data-cursor={sound ? 'Mute' : 'Unmute'}
           >
             <span className="topbar__bars" aria-hidden="true"><i /><i /><i /></span>
-            {sound ? 'Turn sound off' : 'Turn sound on'}
+            {t(sound ? 'Turn sound off' : 'Turn sound on')}
           </button>
+          <LangSelect />
         </nav>
       </header>
 
       {!chosen && (
-        <main className="gate" aria-labelledby="gate-title">
+        <main className="gate" key={lang} {...text} aria-labelledby="gate-title">
           <div className="gate__head">
             <h1 className="gate__title notranslate" id="gate-title" translate="no">The Third Eye</h1>
             <p className="gate__sub">
-              Satellite switches can fake a wildfire trend. See which headlines survive — and when the data stays silent.
+              {t('Satellite switches can fake a wildfire trend. See which headlines survive — and when the data stays silent.')}
             </p>
           </div>
 
@@ -287,7 +293,7 @@ export default function Landing() {
             <h2 className="gate__choose" id="gate-choose">
               <span className="gate__prompt">
                 <i className="gate__pip" aria-hidden="true" />
-                Pick where to start
+                {t('Pick where to start')}
                 <i className="gate__pip" aria-hidden="true" />
               </span>
             </h2>
@@ -300,10 +306,10 @@ export default function Landing() {
                     <span className="mode__copy">
                       <span className="mode__head">
                         <kbd className="mode__key" aria-hidden="true">{m.hotkey}</kbd>
-                        <span className="mode__name">{m.name}</span>
-                        {m.state && <span className="mode__state">{m.state}</span>}
+                        <span className="mode__name">{t(m.name)}</span>
+                        {m.state && <span className="mode__state">{t(m.state)}</span>}
                       </span>
-                      <span className="mode__what">{m.what}</span>
+                      <span className="mode__what">{t(m.what)}</span>
                     </span>
                   </>
                 )
@@ -322,15 +328,15 @@ export default function Landing() {
                       <div className="mode__foot">
                         {m.key === 'story' ? (
                           <button type="button" className="mode__go" onClick={chooseStory} data-cursor="Choose">
-                            {m.action} <span aria-hidden="true">→</span>
+                            {t(m.action)} <span aria-hidden="true">{t('→')}</span>
                           </button>
                         ) : (
                           <Link to={m.to} className="mode__go" data-cursor="Preview" onClick={() => playSfx('mode')}>
-                            {m.action} <span aria-hidden="true">→</span>
+                            {t(m.action)} <span aria-hidden="true">{t('→')}</span>
                           </Link>
                         )}
                         <Link to={m.secondary.to} className="mode__sublink" data-cursor={m.secondary.label} onClick={() => playSfx('mode')}>
-                          {m.secondary.label} <span aria-hidden="true">→</span>
+                          {t(m.secondary.label)} <span aria-hidden="true">{t('→')}</span>
                         </Link>
                       </div>
                     </div>
@@ -344,28 +350,28 @@ export default function Landing() {
 
       {chosen && (
         <>
-          <div className="dock" role="group" aria-label="Story Mode">
-            <button type="button" className="dock__back" onClick={backToModes} data-cursor="Modes"><span aria-hidden="true">←</span> Home</button>
-            <Link to="/story/third-eye" className="dock__back" data-cursor="Professor Orez" onClick={() => playSfx('mode')}>Prof. Orez</Link>
+          <div className="dock" key={`dock-${lang}`} {...text} role="group" aria-label={t('Story Mode')}>
+            <button type="button" className="dock__back" onClick={backToModes} data-cursor="Modes"><span aria-hidden="true">{t('←')}</span> {t('Home')}</button>
+            <Link to="/story/third-eye" className="dock__back" data-cursor="Professor Orez" onClick={() => playSfx('mode')}>{t('Prof. Orez')}</Link>
             <Link to="/story" className="dock__play" data-cursor="Watch">
               <span className="dock__tri" aria-hidden="true" />
-              Watch intro film
+              {t('Watch intro film')}
             </Link>
           </div>
 
-          <main className="landing__track">
-            <section className="hero" aria-label="Introduction">
-              <p className="hero__kicker">You are in: Story Intro · Scroll down to read</p>
+          <main className="landing__track" key={lang} {...text}>
+            <section className="hero" aria-label={t('Introduction')}>
+              <p className="hero__kicker">{t('You are in: Story Intro · Scroll down to read')}</p>
               <h1 className="hero__title notranslate" translate="no">The Third Eye</h1>
-              <p className="hero__sub">Two satellites watch the same Earth—and tell different fire stories.</p>
+              <p className="hero__sub">{t('Two satellites watch the same Earth—and tell different fire stories.')}</p>
               <button
                 type="button"
                 className="hero__cue"
                 onClick={scrollToStoryStart}
                 data-cursor="Scroll"
-                aria-label="Scroll down to explore the story"
+                aria-label={t('Scroll down to explore the story')}
               >
-                <span className="hero__cue-text">Scroll down to explore</span>
+                <span className="hero__cue-text">{t('Scroll down to explore')}</span>
                 <span className="hero__cue-arrows" aria-hidden="true">
                   <svg viewBox="0 0 28 34" width="28" height="34" fill="none">
                     <path d="M14 2V22" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
@@ -377,38 +383,38 @@ export default function Landing() {
             </section>
 
             <section className="chapter chapter--left">
-              <p className="chapter__meta"><i className="sw sw--modis" /> Old satellite (MODIS, 2002) <i className="sw sw--viirs" /> <span>New satellite (VIIRS, 2012)</span></p>
-              <h2 className="chapter__head"><Animated text="Two satellite eyes watched the same Earth burn." /></h2>
-              <p className="chapter__body">The older satellite sees big, blurry squares. The newer one zooms in sharper and catches small fires the first one missed.</p>
+              <p className="chapter__meta"><i className="sw sw--modis" /> {t('Old satellite (MODIS, 2002)')} <i className="sw sw--viirs" /> <span>{t('New satellite (VIIRS, 2012)')}</span></p>
+              <h2 className="chapter__head"><Animated text={t('Two satellite eyes watched the same Earth burn.')} /></h2>
+              <p className="chapter__body">{t('The older satellite sees big, blurry squares. The newer one zooms in sharper and catches small fires the first one missed.')}</p>
             </section>
 
             <section className="chapter chapter--right">
-              <p className="chapter__meta">The 2012 switch</p>
-              <h2 className="chapter__head"><Animated text="In 2012 the chart jumps. Not all of that jump is fire." /></h2>
-              <p className="chapter__body">Glue both satellites into one chart and the line can jump up or drop at the switch, even when the fires did not change.</p>
+              <p className="chapter__meta">{t('The 2012 switch')}</p>
+              <h2 className="chapter__head"><Animated text={t('In 2012 the chart jumps. Not all of that jump is fire.')} /></h2>
+              <p className="chapter__body">{t('Glue both satellites into one chart and the line can jump up or drop at the switch, even when the fires did not change.')}</p>
             </section>
 
             <section className="chapter chapter--left chapter--eye">
-              <p className="chapter__meta">The Third Eye</p>
-              <h2 className="chapter__head"><Animated text="We check the switch itself." /></h2>
-              <p className="chapter__body">The Third Eye checks how observation dates and sensor changes affect detection rates. It leaves cloudy cells out and flags comparisons with insufficient evidence.</p>
+              <p className="chapter__meta notranslate" translate="no">The Third Eye</p>
+              <h2 className="chapter__head"><Animated text={t('We check the switch itself.')} /></h2>
+              <p className="chapter__body">{t('The Third Eye checks how observation dates and sensor changes affect detection rates. It leaves cloudy cells out and flags comparisons with insufficient evidence.')}</p>
             </section>
 
-            <section className="finale" aria-label="Start the story">
-              <p className="finale__meta">Ready to explore?</p>
-              <h2 className="finale__head">Now see it for yourself.</h2>
+            <section className="finale" aria-label={t('Start the story')}>
+              <p className="finale__meta">{t('Ready to explore?')}</p>
+              <h2 className="finale__head">{t('Now see it for yourself.')}</h2>
               <div className="finale__actions">
                 <Link to="/story/third-eye" className="finale__play" data-cursor="Professor Orez" onClick={() => playSfx('mode')}>
                   <span className="dock__tri" aria-hidden="true" />
-                  Meet Professor Orez
+                  {t('Meet Professor Orez')}
                 </Link>
                 <Link to="/story" className="finale__film" data-cursor="Watch" onClick={() => playSfx('mode')}>
                   <span className="dock__tri" aria-hidden="true" />
-                  Watch intro film
+                  {t('Watch intro film')}
                 </Link>
               </div>
               <p className="finale__others">
-                <button type="button" onClick={backToModes}>← Back to Home</button>
+                <button type="button" onClick={backToModes}>{t('←')} {t('Back to Home')}</button>
               </p>
             </section>
           </main>

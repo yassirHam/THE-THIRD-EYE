@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import '../components/orez-guide.css'
+import { useLang } from '../i18n'
 import SiteHeader from '../components/SiteHeader'
 import { setPageTitle } from '../content/pageTitles'
 import referenceDrift from '../content/referenceDrift.json'
@@ -465,7 +466,8 @@ function Classroom(props: GameProps & { code: string; onCode: (code: string) => 
 
 export default function PlayPage() {
   const [params, setParams] = useSearchParams()
-  const lang = asLang(params.get('lang'))
+  const saved = useLang()
+  const lang = params.has('lang') ? asLang(params.get('lang')) : saved
   const t = PLAY[lang]
   const tab: Tab = TABS.find((x) => x === params.get('mode')) ?? 'case'
   const [bench, setBench] = useState<SensorSwitchBenchmark | null | undefined>(undefined)
@@ -490,7 +492,7 @@ export default function PlayPage() {
 
   return (
     <div className="doc pl" lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-      <div dir="ltr" lang="en"><SiteHeader active="play" /></div>
+      <SiteHeader active="play" />
       <main className="doc__main">
         <div className="pp__top no-print">
           <p className="doc__kicker">{t.kicker}</p>

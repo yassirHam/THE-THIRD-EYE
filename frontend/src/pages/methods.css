@@ -39,6 +39,21 @@
 .doc__section p, .doc__section li { max-width: 70ch; }
 .doc__section a, .doc__back a { color: var(--amber); }
 .doc__section code { font-size: 0.92em; color: var(--ivory); background: var(--void-3); padding: 1px 4px; }
+.doc__fold { padding: 0; border-bottom: 1px solid var(--ivory-faint); }
+.doc__fold > summary { display: flex; align-items: center; gap: 12px; padding: 14px 0; cursor: pointer; list-style: none; }
+.doc__fold > summary::-webkit-details-marker { display: none; }
+.doc__fold > summary::before { content: ''; flex: none; width: 8px; height: 8px; border: solid var(--amber); border-width: 2px 2px 0 0; transform: rotate(45deg); transition: transform 160ms var(--ease-out); }
+.doc__fold[open] > summary::before { transform: rotate(135deg); }
+.doc__fold > summary h2 { margin: 0; font-size: 22px; }
+.doc__fold > summary:hover h2 { color: var(--amber); }
+.doc__fold[open] { padding-bottom: 18px; }
+.doc__full { margin-top: 34px; }
+.doc__full h2 { margin: 0 0 8px; font-family: var(--display); font-weight: 600; font-size: 28px; }
+.doc__short { margin: 0; }
+.doc__short > div { display: grid; grid-template-columns: 190px 1fr; gap: 4px 20px; padding: 12px 0; border-top: 1px solid var(--ivory-faint); }
+.doc__short dt { font-family: var(--ui); font-weight: 600; font-size: 15px; color: var(--amber); }
+.doc__short dd { margin: 0; max-width: 66ch; }
+@media (max-width: 640px) { .doc__short > div { grid-template-columns: 1fr; } }
 .doc__section--hi { margin-top: 12px; padding: 16px 18px; border: 1px solid rgba(229, 164, 59, 0.5); background: rgba(229, 164, 59, 0.06); }
 .doc__tour li { margin: 4px 0; }
 

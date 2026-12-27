@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import PageTour from '../components/PageTour'
+import { useLang } from '../i18n'
 import SiteHeader from '../components/SiteHeader'
 import { FACTS } from '../content/facts'
 import { setPageTitle } from '../content/pageTitles'
@@ -49,7 +50,8 @@ export function LangSwitch({ lang, onChange }: { lang: Lang; onChange: (l: Lang)
 
 export default function PassportPage() {
   const [params, setParams] = useSearchParams()
-  const lang = asLang(params.get('lang'))
+  const saved = useLang()
+  const lang = params.has('lang') ? asLang(params.get('lang')) : saved
   const t = T[lang]
   const [bench, setBench] = useState<SensorSwitchBenchmark | null | undefined>(undefined)
   const [text, setText] = useState(() => params.get('claim') ?? '')
@@ -130,7 +132,7 @@ export default function PassportPage() {
   const o = active?.observations
   return (
     <div className="doc pp" lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-      <div dir="ltr" lang="en"><SiteHeader active="passport" /></div>
+      <SiteHeader active="passport" />
       <main className="doc__main">
         <div className="pp__top">
           <p className="doc__kicker">{t.kicker}</p>

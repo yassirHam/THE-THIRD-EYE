@@ -1,0 +1,10 @@
+.langselect { min-height: 32px; padding: 4px 6px; font: 500 13px var(--sans); color: var(--ivory); background: var(--void-2); border: 1px solid var(--ivory-faint); cursor: pointer; }
+.langselect:hover { border-color: var(--amber); }
+.englishonly { margin: 0 0 10px; font: 500 14px/1.5 var(--sans); color: var(--ivory-dim); }
+
+/* Arabic letters join, so they take no letter spacing, and the Latin display fonts have no Arabic. */
+[lang='ar']:not(html), [lang='ar']:not(html) :not([lang='en'], [lang='en'] *, .notranslate, option, svg *) {
+  letter-spacing: 0 !important; text-transform: none;
+  font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Geeza Pro', sans-serif;
+}
+svg [lang='ar'], [lang='ar'] svg text { letter-spacing: 0; font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', sans-serif; }

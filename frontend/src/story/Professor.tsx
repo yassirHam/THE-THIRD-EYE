@@ -2,6 +2,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
+import { useLang, useT } from '../i18n'
 import { prefersReducedMotion } from '../lib/random'
 
 /* Professor Orez, built from celestar-character-2026-11-14T14-10-07.json (a minefun avatar export,
@@ -355,11 +356,13 @@ function Rig({ children }: { children: ReactNode }) {
 export default function Professor({ mood, paused }: { mood: ProfessorMood; paused: boolean }) {
   const [reduced] = useState(prefersReducedMotion)
   const still = paused || reduced
+  const t = useT()
+  const lang = useLang()
   const [hello, setHello] = useState(0)
   const wave = () => { setHello((n) => n + 1); window.dispatchEvent(new Event('professor-wave')) }
   return (
     <div className={`professor professor--${mood}`} data-wave={hello}>
-      <button type="button" className="professor__hit" onClick={wave} data-cursor="Wave" aria-label="Professor Orez, your guide. Wave hello." />
+      <button type="button" className="professor__hit" onClick={wave} data-cursor="Wave" aria-label={t('Professor Orez, your guide. Wave hello.')} />
       <div className="professor__stage" aria-hidden="true">
         <Canvas
           frameloop={still ? 'demand' : 'always'}
@@ -378,7 +381,7 @@ export default function Professor({ mood, paused }: { mood: ProfessorMood; pause
         </Canvas>
       </div>
       {mood === 'thinking' && <QuestionMarks />}
-      <p className="professor__name"><span>Professor</span> Orez</p>
+      <p className="professor__name">{lang === 'en' ? <><span>Professor</span> Orez</> : t('Professor Orez')}</p>
     </div>
   )
 }

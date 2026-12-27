@@ -53,6 +53,9 @@ body.is-scroll .hud { display: none; }
 .topbar__sound:hover .topbar__bars i { background: var(--void); }
 
 /* ---------- scroll track ---------- */
+/* The words sit beside the globe, so in Arabic only the text turns round, not the layout. */
+.landing__track[dir='rtl'] .chapter { direction: ltr; }
+.landing__track[dir='rtl'] .chapter > * { direction: rtl; }
 .landing__track { position: relative; z-index: 10; overflow-x: clip; }
 
 .hero {

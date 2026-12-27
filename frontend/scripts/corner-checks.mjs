@@ -214,6 +214,42 @@ const checks = [
     await page.locator('.wb__guidebanner').waitFor()
     assert.equal(await page.locator('.gmap__selection').count(), 0)
   }],
+  ['methods: a link opens the part it names', async () => {
+    const page = await open()
+    await go(page, '/methods#morocco')
+    await page.locator('#morocco-box').waitFor()
+    assert.equal(await page.locator('.doc__fold[open]').count(), 1)
+    await page.locator('.doc__toc a[href="#sealed"]').click()
+    await page.locator('#sealed p').first().waitFor()
+  }],
+  ['language: the choice follows the reader and can be undone', async () => {
+    const page = await open()
+    await go(page, '/methods')
+    const menu = page.locator('.langselect')
+    await menu.selectOption('fr')
+    await page.getByRole('heading', { name: 'En bref' }).waitFor()
+    await page.getByRole('link', { name: 'Vérifier', exact: true }).click()
+    await page.getByRole('heading', { name: 'Peut-on publier ce titre sur les feux ?' }).waitFor()
+    await go(page, '/story/verdict')
+    await page.getByText('Lire le verdict').first().waitFor()
+    await menu.selectOption('en')
+    await page.getByRole('heading', { name: 'Read the verdict' }).waitFor()
+  }],
+  ...['/?arrival=0', '/?mode=story&arrival=0', '/story/third-eye', '/story/two-eyes', '/story/clouds', '/story/seam', '/story/verdict', '/methods', '/nowhere'].flatMap((path) =>
+    ['fr', 'ar'].map((lang) => [`${path} ${lang}: nothing left in English, phone width, contrast`, async () => {
+      const page = await open({ ...devices['iPhone SE'], defaultBrowserType: undefined })
+      await go(page, `${path}${path.includes('?') ? '&' : '?'}lang=${lang}`)
+      await page.locator('.gate, .hero, .story__log, .doc__main, .notfound').first().waitFor()
+      if (path.startsWith('/?')) await page.locator('.loader').waitFor({ state: 'detached', timeout: 60000 })
+      await page.waitForTimeout(500)
+      assert.deepEqual(await page.evaluate(() => [...(window.__i18nMissing ?? [])]), [])
+      const wide = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, window.innerWidth))
+      assert.ok(wide <= devices['iPhone SE'].viewport.width + 1, `page is ${wide}px wide`)
+      if (path.startsWith('/?')) return
+      const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+      const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+      assert.equal(bad.length, 0, bad.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`).join('; '))
+    }])),
   ...['/passport?claim=British%20Columbia%20fire%20activity%20rose%20in%20September%202022', '/play?', '/play?mode=daily', '/play?mode=duel', '/play?mode=class&code=ATLAS7'].flatMap((path) =>
     ['en', 'fr', 'ar'].map((lang) => [`${path} ${lang}: direction, axe, phone width`, async () => {
       const page = await open({ ...devices['iPhone SE'], defaultBrowserType: undefined })
@@ -230,7 +266,9 @@ const checks = [
     }])),
 ]
 // Each check has its own browser context, so four can run at once.
-const queue = [...checks]
+// A second argument keeps only the checks whose name matches: node scripts/corner-checks.mjs <url> "ar:"
+const only = process.argv[3] && new RegExp(process.argv[3])
+const queue = checks.filter(([name]) => !only || only.test(name))
 await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await check(...queue.shift()) }))
 for (const e of errors) { failures += 1; console.log('FAIL page error', e) }
 await browser.close()

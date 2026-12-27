@@ -45,6 +45,9 @@ written on 2026-12-06 as a separate pilot. It is fixed before that pilot's score
 
 ## Site
 
+- **2026-12-27** · French and Arabic for the menus, the home page, the scroll story, Professor Orez, the glossary and the short version of
+  Methods. The language menu is in every site bar and the choice is remembered. English stays the default.
+- **2026-12-27** · Methods opens on a one-minute version. The full text is unchanged below it, folded by part; links and printing open it.
 - **2026-12-27** · Research Lab, Expert calendar: one chart at a time (calendar, bars, or before and after correction). Full regional
   results, periods, data table and downloads are folded below. Nothing was removed and no value changed.
 - **2026-12-27** · The Trend Passport reads headlines in Arabic as well as English and French, explains every refusal in the

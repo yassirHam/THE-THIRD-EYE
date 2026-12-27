@@ -1,3 +1,5 @@
+import { useT } from '../i18n'
+
 const WORDS: [string, string][] = [
   ['Residual AI + uncertainty check', 'Our careful estimate. It corrects the new satellite, then answers only if the change is large enough.'],
   ['Stage A, a_H, single factor', 'The simple correction. One number multiplies every reading of the new satellite.'],
@@ -11,10 +13,11 @@ const WORDS: [string, string][] = [
 
 /** Everyday meaning of the technical labels used in tables and exports. */
 export default function PlainWords() {
+  const t = useT()
   return (
     <details className="plainwords">
-      <summary>What do these words mean?</summary>
-      <dl>{WORDS.map(([term, meaning]) => <div key={term}><dt>{term}</dt><dd>{meaning}</dd></div>)}</dl>
+      <summary>{t('What do these words mean?')}</summary>
+      <dl>{WORDS.map(([term, meaning]) => <div key={term}><dt>{t(term)}</dt><dd>{t(meaning)}</dd></div>)}</dl>
     </details>
   )
 }

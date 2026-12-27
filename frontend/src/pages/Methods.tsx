@@ -1,5 +1,5 @@
 import PageTour from '../components/PageTour'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import PlainWords from '../components/PlainWords'
 import SiteHeader from '../components/SiteHeader'
@@ -9,6 +9,8 @@ import regimeHarmonizer from '../content/regimeHarmonizer.json'
 import referenceDrift from '../content/referenceDrift.json'
 import regimeHarmonizerV2 from '../content/regimeHarmonizerV2.json'
 import { NASA_BRANDING_RULE, SI_USE } from '../lib/credits'
+import { useT, useTextDir } from '../i18n'
+import { EnglishOnly } from '../i18n/LangSelect'
 import './methods.css'
 import { setPageTitle } from '../content/pageTitles'
 
@@ -96,6 +98,51 @@ function MoroccoComparison() {
   )
 }
 
+const folds = () => [...document.querySelectorAll<HTMLDetailsElement>('.doc__fold')]
+
+/** Opens the folded part that holds this anchor, then goes to it. */
+function openAt(id: string) {
+  const target = document.getElementById(id)
+  const fold = target?.closest('details')
+  if (fold) fold.open = true
+  target?.scrollIntoView()
+}
+
+/** One part of the full text. Closed at first; its anchor, the contents list and printing open it. */
+function Fold({ id, title, children }: { id: string; title: ReactNode; children: ReactNode }) {
+  return (
+    <details id={id} className="doc__section doc__fold">
+      <summary><h2>{title}</h2></summary>
+      {children}
+    </details>
+  )
+}
+
+/** The whole method in seven short answers. Every number comes from the published results. */
+function InShort() {
+  const t = useT()
+  const o = FACTS.open
+  const s = FACTS.sealed
+  const v2 = regimeHarmonizerV2.cities
+  const items: [string, string][] = [
+    ['The question', t('In one place and one month, did fire activity rise, fall or stay the same, compared with the same month of 2016–2018? And does the answer survive the change of satellite?')],
+    ['The data', t('Two NASA satellites: MODIS Aqua (since 2002) and VIIRS Suomi NPP (2012 to 2026). We count the 1 km squares that show a fire and divide by the squares seen without cloud. A hidden square is left out. It never counts as zero.')],
+    ['The correction', t('VIIRS does not read on the same scale as Aqua. A small model learned the gap in 2016–2018, when both were flying. Each region has its own correction. We never copy one to another place.')],
+    ['When we stay silent', t('We announce a rise or a fall only when the change is larger than a fixed margin plus the known error. Otherwise the answer is “not enough evidence”.')],
+    ['The results', `${t('On {n} complete months of 2022–2025, the model gave {issued} directions. All agreed with Aqua. It stayed silent on {withheld}. Even so, the true error rate could be as high as {bound}%.', { n: o.eligible, issued: o.issued, withheld: o.withheld, bound: zeroErrorUpperBound(o.issued) })} ${t('On the sealed test of 2020–2021, run once, it gave {correct} correct directions and {wrong} wrong ones.', { correct: s.residualAI.correct, wrong: s.residualAI.reversals + s.residualAI.unsupported })}`],
+    ['Where simpler methods win', t('In {raw} of the {n} city boxes we could calibrate, VIIRS without any correction is closest to Aqua. City boxes have few fires, so a correction often adds noise.', { raw: 22, n: v2.n_geographies })],
+    ['The limits', t('Aqua is a reference satellite. It is not the truth on the ground. The test covers two regions and few months. Aqua now passes later in the day than before, and the effect on the results is not proven.')],
+  ]
+  return (
+    <section id="short" className="doc__section" {...useTextDir()}>
+      <h2>{t('In short')}</h2>
+      <dl className="doc__short">
+        {items.map(([name, text]) => <div key={name}><dt>{t(name)}</dt><dd>{text}</dd></div>)}
+      </dl>
+    </section>
+  )
+}
+
 const DRIFT_YEARS = ['2022', '2023', '2024', '2025'] as const
 
 function ReferenceDrift() {
@@ -103,8 +150,7 @@ function ReferenceDrift() {
   const ca = d.ratio.California
   const bc = d.ratio['British Columbia']
   return (
-    <section id="drift" className="doc__section">
-      <h2>8c. Is the reference still a fixed ruler?</h2>
+    <Fold id="drift" title="8c. Is the reference still a fixed ruler?">
       <p>
         No. Aqua now passes later in the day. We measured the delay from the time stamps of NASA FIRMS detections.
         This is an exploratory check, made after the open results were known. It changes no score.
@@ -143,7 +189,7 @@ function ReferenceDrift() {
       <p className="doc__takeaway">
         Each answer compares one month with the same month in 2016–2018. It is a difference from those three years. It does not show a long-term trend.
       </p>
-    </section>
+    </Fold>
   )
 }
 
@@ -159,8 +205,7 @@ function UncertaintyValidation() {
   const desc = rel.map((r) => `${r.nominal_pct}% nominal: absolute ${r.absolute_pct}%, scaled ${r.scaled_pct}%`).join('; ')
 
   return (
-    <section id="uncertainty" className="doc__section">
-      <h2>8b. Statistical uncertainty &amp; reliability validation</h2>
+    <Fold id="uncertainty" title={<>8b. Statistical uncertainty &amp; reliability validation</>}>
       <p>
         We audited the published out-of-fold error scale for temporal leakage and tested monthly quantile calibration,
         nested leave-one-year-out penalty selection, and a conservative yearly multiplier across the{' '}
@@ -237,11 +282,13 @@ function UncertaintyValidation() {
         <p><b>What did the audit find?</b> The published scale carries an indirect leave-one-year-out penalty selection dependency on training years. Removing it via nested selection narrows intervals slightly (0.016098 vs 0.016425) and improves the pooled 80% interval score (0.041576 vs 0.044127) with zero change in directional decisions.</p>
         <p><b>Verdict — keep the published model frozen.</b> Published coverage dipped to {c25.published_covered}/{c25.months} in 2025. Applying the standalone conservative yearly multiplier to the published scale raised 2025 coverage to {c25.candidate_covered}/{c25.months} but worsened the 2025 interval score ({c25.candidate_score.toFixed(6)} vs {c25.published_score.toFixed(6)}) and pooled score (0.045165 vs 0.044127). Combining nested selection with the conservative multiplier improved the pooled score (0.041347) and raised 2025 coverage to {c25.combined_covered}/{c25.months}, yet still slightly worsened the 2025 interval score ({c25.combined_score.toFixed(6)} vs {c25.published_score.toFixed(6)}) without improving directional accuracy. All diagnostics are retrospective and kept separate from production (<code>python -m science.methods.nested_uncertainty</code>, <code>python benchmark/monthly_uncertainty.py</code>, <code>python benchmark/uncertainty_correction.py</code>).</p>
       </div>
-    </section>
+    </Fold>
   )
 }
 
 export default function Methods() {
+  const t = useT()
+  const text = useTextDir()
   const { hash } = useLocation()
   const o = FACTS.open
   const s = FACTS.sealed
@@ -255,38 +302,39 @@ export default function Methods() {
 
   useEffect(() => {
     if (!hash) return
-    window.setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView(), 50)
+    window.setTimeout(() => openAt(hash.slice(1)), 50)
   }, [hash])
+
+  // Paper has no folds.
+  useEffect(() => {
+    const openAll = () => folds().forEach((f) => { f.open = true })
+    window.addEventListener('beforeprint', openAll)
+    return () => window.removeEventListener('beforeprint', openAll)
+  }, [])
 
   return (
     <div className="doc">
       <SiteHeader active="methods" />
       <main className="doc__main" id="top">
-        <PageTour tourKey="methods" steps={[
-          { id: 'contents', selector: '.doc__toc', title: 'Follow the evidence', body: 'Use these links to jump to a method, benchmark or limitation. Start with the judges’ guide for the short route.' },
+        <PageTour tourKey="methods" onReplay={() => openAt('morocco')} steps={[
+          { id: 'contents', selector: '.doc__toc', title: 'Follow the evidence', body: 'Each link opens one part of the full text. The summary above it is enough for a first visit.' },
           { id: 'comparison', selector: '#morocco-title', title: 'Check a regional result', body: 'Compare the errors for Morocco. A shorter bar means closer agreement with Aqua, which is itself a satellite reference.' },
         ]} onFinish={() => document.getElementById(hash.slice(1) || 'top')?.scrollIntoView()} />
-        <p className="doc__kicker">Methods</p>
-        <h1 className="doc__title">How The Third Eye checks a fire trend</h1>
-        <p className="doc__lead">
-          When NASA's fire record moves from MODIS Aqua to VIIRS, charts can jump up or down even when the fires did not change.
-          This page lists the data, the formulas, every result (including the ones where our model loses) and the limits.
-        </p>
+        <div {...text}>
+          <p className="doc__kicker">{t('Methods')}</p>
+          <h1 className="doc__title">{t('How The Third Eye checks a fire trend')}</h1>
+          <p className="doc__lead">{t('When NASA moves its fire record from MODIS Aqua to VIIRS, charts can jump even when the fires did not change. Here is how we check, in one minute. Every formula and result is below it.')}</p>
+        </div>
 
-        <PlainWords />
-        <p>
-          <Link className="chip" to="/passport">Check a headline</Link>{' '}
-          <Link className="chip chip--quiet" to="/pilot">Take part in the blind study</Link>
-        </p>
+        <InShort />
 
-        <nav className="doc__toc" aria-label="On this page">
-          {[
-            ['judges', 'Judges: 3-minute tour'], ['question', 'Question and unit'], ['data', 'Data'], ['split', 'Time split'],
-            ['methods', 'Methods'], ['metrics', 'Metrics'], ['results', 'Results'], ['simpler', 'Where simpler methods win'],
-            ['morocco', 'Morocco'], ['sealed', 'Sealed test'], ['uncertainty', 'Uncertainty validation'], ['drift', 'Moving reference'], ['limits', 'Limits'], ['prereg', 'Fixed in advance'], ['reproduce', 'Reproduce'],
-            ['cite', 'Cite and license'], ['ai', 'Use of AI'],
-          ].map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
-        </nav>
+        <div {...text}>
+          <PlainWords />
+          <p>
+            <Link className="chip" to="/passport">{t('Check a Headline')}</Link>{' '}
+            <Link className="chip chip--quiet" to="/pilot">{t('Take part in the blind study')}</Link>
+          </p>
+        </div>
 
         <section id="judges" className="doc__section doc__section--hi">
           <h2>Judges: a 3-minute tour</h2>
@@ -299,8 +347,24 @@ export default function Methods() {
           </ol>
         </section>
 
-        <section id="question" className="doc__section">
-          <h2>1. Question and unit</h2>
+        <header className="doc__full">
+          <div {...text}><h2>{t('The full text')}</h2></div>
+          <EnglishOnly />
+          <p>
+            <button type="button" className="chip chip--quiet" onClick={() => folds().forEach((f) => { f.open = true })}>{t('Open every part')}</button>{' '}
+            <button type="button" className="chip chip--quiet" onClick={() => folds().forEach((f) => { f.open = false })}>{t('Close every part')}</button>
+          </p>
+        </header>
+        <nav className="doc__toc" aria-label="On this page">
+          {[
+            ['question', 'Question and unit'], ['data', 'Data'], ['split', 'Time split'],
+            ['methods', 'Methods'], ['metrics', 'Metrics'], ['results', 'Results'], ['simpler', 'Where simpler methods win'],
+            ['morocco', 'Morocco'], ['sealed', 'Sealed test'], ['uncertainty', 'Uncertainty validation'], ['drift', 'Moving reference'], ['limits', 'Limits'], ['prereg', 'Fixed in advance'], ['reproduce', 'Reproduce'],
+            ['cite', 'Cite and license'], ['ai', 'Use of AI'],
+          ].map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => openAt(id)}>{label}</a>)}
+        </nav>
+
+        <Fold id="question" title="1. Question and unit">
           <p>
             For a region and a month, did fire activity rise, fall or stay within a small margin, compared with the same month in the
             2016–2018 Aqua baseline? And can that answer survive the switch from MODIS Aqua to VIIRS?
@@ -313,10 +377,9 @@ export default function Methods() {
             <li><b>Practical margin</b> τ = ±{FACTS.practicalMargin}. A change smaller than τ counts as "within margin" (flat).</li>
             <li><b>Coverage rule</b>: a month is used only when both satellites have a daily file for every day and 100% of the area was processed. Otherwise no trend is published.</li>
           </ul>
-        </section>
+        </Fold>
 
-        <section id="data" className="doc__section">
-          <h2>2. Data</h2>
+        <Fold id="data" title="2. Data">
           <ul>
             <li><b>MODIS Aqua</b>: MYD14A1, collection 6.1 (MODIS/061/MYD14A1), 1 km daily, from 2002-07-04. This is the reference scale.</li>
             <li><b>VIIRS Suomi NPP</b>: VNP14A1, collection 2 (NASA/VIIRS/002/VNP14A1), 750 m observations aggregated to a daily 1 km sinusoidal grid, 2012-01-19 to 2026-11-02. Suomi NPP data ended on November 2, 2026, so this is now a closed archive.</li>
@@ -329,10 +392,9 @@ export default function Methods() {
             <li><b>Historical V1 rate archive.</b> {c.total} city boxes ({c.us.total} US, {c.morocco.total} Morocco). {c.calibrated} had enough 2016–2018 overlap fires to calibrate locally ({c.us.calibrated} US + {c.morocco.calibrated} Morocco); {c.rawOnly} were raw-only ({c.us.rawOnly} US + {c.morocco.rawOnly} Morocco). No factor is copied from one place to another.</li>
             <li><b>FIRMS hotspots</b> are shown only as a separate view. They are points, not cell-days, so they never enter D, O, baselines or verdicts.</li>
           </ul>
-        </section>
+        </Fold>
 
-        <section id="split" className="doc__section">
-          <h2>3. Time split</h2>
+        <Fold id="split" title="3. Time split">
           <ol className="doc__timeline" aria-label="Time split">
             <li><b>2002–2011</b><span>Aqua only (no VIIRS yet)</span></li>
             <li><b>2012–2019</b><span>Both satellites overlap</span></li>
@@ -341,10 +403,9 @@ export default function Methods() {
             <li className="is-sealed"><b>2020–2021</b><span>Sealed test, run once (recorded {s.recordedOn})</span></li>
             <li><b>2022–2025</b><span>Open evaluation ({o.eligible} complete months)</span></li>
           </ol>
-        </section>
+        </Fold>
 
-        <section id="methods" className="doc__section">
-          <h2>4. Methods</h2>
+        <Fold id="methods" title="4. Methods">
           <h3>Single-factor calibration (a_H)</h3>
           <p className="doc__formula">a_H = R_Aqua / R_VIIRS (pooled over 2016–2018) · R̂ = a_H · R_VIIRS</p>
           <p>One multiplier per region (California a_H ≈ 1.47, British Columbia ≈ 1.55). Raw VIIRS reads lower than Aqua on this grid, so the multiplier is above 1.</p>
@@ -371,10 +432,9 @@ export default function Methods() {
             classifier made at least 27. We wrote these headlines ourselves, so real press is harder.{' '}
             <a href={`${REPO}/blob/ieee/submission/benchmark/headlines/README.md`}>Test set and limits</a>.
           </p>
-        </section>
+        </Fold>
 
-        <section id="metrics" className="doc__section">
-          <h2>5. Metrics</h2>
+        <Fold id="metrics" title="5. Metrics">
           <dl className="doc__defs">
             <dt>Correct direction</dt><dd>Published rise or fall that matches the Aqua-to-Aqua reference on a month where Aqua exceeds the change margin.</dd>
             <dt>Reversal</dt><dd>Published direction opposite to the reference.</dd>
@@ -385,10 +445,9 @@ export default function Methods() {
             <dt>AURC</dt><dd>Mean risk over the 10 to 44 claims all four methods can issue, using trapezoidal integration. Lower is better.</dd>
             <dt>80% interval score</dt><dd>Winkler proper scoring rule for symmetric half-width w: 2w + (2/α)·max(0, |error| − w) at α = 0.20 (full width plus 10× any miss outside the band). Lower is better.</dd>
           </dl>
-        </section>
+        </Fold>
 
-        <section id="results" className="doc__section">
-          <h2>6. Results: open months, {o.period}</h2>
+        <Fold id="results" title={<>6. Results: open months, {o.period}</>}>
           <p>
             n = {o.eligible} complete months: {o.realTrends} with a change beyond the Aqua margin and {o.withinMargin} within the margin. Every method below sees the same months.
           </p>
@@ -424,10 +483,9 @@ export default function Methods() {
               ({f4(FACTS.maeByRegion.seasonal['GAUL-3218'])} vs {f4(FACTS.maeByRegion.residualAI['GAUL-3218'])}).</p>
             <p>The pooled advantage over single-factor calibration survives dropping any one calendar month from both regions. Dropping all of 2022 reverses it.</p>
           </div>
-        </section>
+        </Fold>
 
-        <section id="simpler" className="doc__section">
-          <h2>7. Where simpler methods win</h2>
+        <Fold id="simpler" title="7. Where simpler methods win">
           <ul>
             <li>
               <b>Same months, same coverage.</b> On the {FACTS.coverageMatchedOnAiIssued.n} months where Residual AI publishes, a_H has a slightly lower MAE
@@ -477,10 +535,9 @@ export default function Methods() {
             archived historical V1 across {regimeHarmonizer.all_43.n_geographies} geographies / {regimeHarmonizer.all_43.total_eligible_months.toLocaleString('en-US')} months: {regimeHarmonizer.all_43.month_weighted_mae.raw_cities_regional_residual_ai.toFixed(6)} vs {regimeHarmonizer.all_43.month_weighted_mae.regime_adaptive.toFixed(6)}).
             These retrospective results leave the published models unchanged.
           </p>
-        </section>
+        </Fold>
 
-        <section id="sealed" className="doc__section">
-          <h2>8. Sealed test, {s.period}</h2>
+        <Fold id="sealed" title={<>8. Sealed test, {s.period}</>}>
           <p>
             The {s.period} months were kept out of every fit and choice, then scored once. The run is recorded in
             <code> eval/sealed_2020_2021/sealed_manifest.json</code> (commit {s.recordCommit}, {s.recordedOn}; case list sha256 <code>{s.casesSha256.slice(0, 12)}…</code>).
@@ -496,13 +553,12 @@ export default function Methods() {
             ({s.residualAI.correct} vs {s.aHGated.correct}). The benchmark file was generated on {FACTS.benchmark.generatedAt?.slice(0, 10)}, before this run, so its
             internal status field still reads "{s.benchmarkStatusField}".
           </p>
-        </section>
+        </Fold>
 
         <UncertaintyValidation />
         <ReferenceDrift />
 
-        <section id="limits" className="doc__section">
-          <h2>9. Limits</h2>
+        <Fold id="limits" title="9. Limits">
           <ul>
             <li>Aqua is a reference satellite, not ground truth. Agreement with Aqua shows consistency between sensors, not what burned on the ground.</li>
             <li>Clouds and missing observations can coincide with different fire conditions. Dividing by usable observations cannot remove that bias.</li>
@@ -514,20 +570,18 @@ export default function Methods() {
             <li>Northern Australia was tested as a transfer pilot: only {FACTS.australia.eligible} of {FACTS.australia.total} months were eligible, below the minimum of {FACTS.australia.required}, so no scores were opened.</li>
             <li>2019 was inspected by an earlier release, so it is reported as development data only.</li>
           </ul>
-        </section>
+        </Fold>
 
-        <section id="prereg" className="doc__section">
-          <h2>10. Fixed in advance</h2>
+        <Fold id="prereg" title="10. Fixed in advance">
           <ul>
             <li>Practical margin τ = {FACTS.practicalMargin}, gate width z = 1, and the coverage rule (every daily file, 100% processed area).</li>
             <li>The {s.period} sealed window, excluded from fitting, tuning and model choice.</li>
             <li>For the Australia transfer pilot: at least {FACTS.australia.required} eligible months across at least 3 years, 26 complete training weeks per year (<code>benchmark/regional_transfer_protocol.json</code>, pinned to base commit b6f268f).</li>
           </ul>
           <p>The timestamps are the Git commit history. There is no external registration (for example OSF) yet.</p>
-        </section>
+        </Fold>
 
-        <section id="reproduce" className="doc__section">
-          <h2>11. Reproduce</h2>
+        <Fold id="reproduce" title="11. Reproduce">
           <pre className="doc__code" tabIndex={0}><code>{`git clone ${REPO}.git
 cd THE-THIRD-EYE
 python benchmark/run_benchmark.py --split eligible_paired_2022_2025
@@ -537,20 +591,18 @@ python benchmark/run_equal_budget_repair.py`}</code></pre>
             Check the result against <code>{FACTS.benchmark.file}</code>, sha256 <code className="doc__hash">{FACTS.benchmark.sha256}</code>.
             The same file is served by this site, so the static API is <a href={`/${FACTS.benchmark.file}`}>/{FACTS.benchmark.file}</a>.
           </p>
-        </section>
+        </Fold>
 
-        <section id="cite" className="doc__section">
-          <h2>12. Cite and license</h2>
+        <Fold id="cite" title="12. Cite and license">
           <p>Code: <a href={REPO}>{REPO.replace('https://', '')}</a>. Code is released under the MIT License (see <code>LICENSE</code>). Derived data and figures: CC BY 4.0. A Zenodo DOI is not minted yet.</p>
           <pre className="doc__code" tabIndex={0}><code>{BIBTEX}</code></pre>
-        </section>
+        </Fold>
 
-        <section id="ai" className="doc__section">
-          <h2>13. Use of AI</h2>
+        <Fold id="ai" title="13. Use of AI">
           <ul>{SI_USE.map((u) => <li key={u.what}><b>{u.what}:</b> {u.how}</li>)}</ul>
           <p>{NASA_BRANDING_RULE}</p>
           <p>Questions or corrections: open an issue on <a href={`${REPO}/issues`}>GitHub</a>.</p>
-        </section>
+        </Fold>
 
         <p className="doc__back"><a href="#top">Back to top ↑</a></p>
       </main>

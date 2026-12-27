@@ -42,6 +42,9 @@ for (const r of ROUTES) {
 
 // Check all local comparisons against the public source, independently of generated facts.
 await page.goto(BASE + '/methods', { waitUntil: 'domcontentloaded' })
+// The full text is folded: the short version is what a reader sees first.
+if (await page.locator('.doc__fold[open]').count()) fail('Methods: a part of the full text is open at first')
+await page.getByRole('button', { name: 'Open every part' }).click()
 const study = page.locator('#morocco-box')
 await study.waitFor({ timeout: 20000 })
 const bundle = await (await page.request.get(BASE + '/artifacts/global_cities/global_cities_summary.json')).json()

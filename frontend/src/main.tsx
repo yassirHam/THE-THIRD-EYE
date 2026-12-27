@@ -14,6 +14,8 @@ import '@fontsource/ibm-plex-sans/400.css'
 import '@fontsource/ibm-plex-sans/500.css'
 import './styles/global.css'
 
+import { startLang } from './i18n'
+import { LangFromUrl } from './i18n/LangSelect'
 import { Intro, Lab, Landing, Methods, Mission, NotFound, PassportPage, Pilot, PlayPage, ScienceBriefing, StoryShell } from './routes'
 
 gsap.registerPlugin(useGSAP)
@@ -23,9 +25,10 @@ function Home() {
   return params.get('mode') === 'lab' ? <Lab /> : <Landing />
 }
 
-createRoot(document.getElementById('root')!).render(
+void startLang().then(() => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
+      <LangFromUrl />
       {/* Each page loads on its own; Landing prefetches the others once it is showing. */}
       <Suspense fallback={null}>
         <Routes>
@@ -44,4 +47,4 @@ createRoot(document.getElementById('root')!).render(
       </Suspense>
     </BrowserRouter>
   </StrictMode>,
-)
+))

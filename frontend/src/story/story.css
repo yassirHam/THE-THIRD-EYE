@@ -8,7 +8,7 @@
 .story__back:hover, .story__menu-trigger:hover { background: var(--amber); color: var(--void); }
 .story__back:active, .story__menu-trigger:active { transform: scale(.96); }
 .story__menu-panel { position: absolute; right: 0; top: 54px; width: 220px; padding: 8px; display: grid; background: var(--void-2); border: 1px solid var(--ivory-dim); }
-.story__menu-panel button, .story__menu-panel a { display: block; text-align: left; padding: 10px; color: var(--ivory); font: 400 14px var(--sans); text-decoration: none; }
+.story__menu-panel button, .story__menu-panel a { display: block; text-align: start; padding: 10px; color: var(--ivory); font: 400 14px var(--sans); text-decoration: none; }
 .story__menu-panel button:hover, .story__menu-panel a:hover { background: var(--amber); color: var(--void); }
 .story__bottom button:disabled { opacity: .5; cursor: not-allowed; }
 .story__eye-message { position: absolute; z-index: 8; left: 20px; top: 120px; background: var(--void-2); color: var(--ivory); margin: 0; }
@@ -175,7 +175,7 @@
   gap: 14px;
   width: 100%;
   padding: 12px 16px;
-  text-align: left;
+  text-align: start;
   font-family: var(--ui);
   font-size: clamp(16px, 1.15vw, 18px);
   color: var(--ivory);
@@ -200,7 +200,7 @@
   gap: 14px;
   width: 100%;
   padding: 12px 16px 12px 18px;
-  text-align: left;
+  text-align: start;
   font-family: var(--display);
   font-weight: 600;
   font-size: clamp(21px, 1.6vw, 27px);
@@ -716,3 +716,10 @@
 @media (max-width: 860px) {
   .why { margin-right: 0; }
 }
+
+/* narrow phones: the first chapter button must not sit under the back button */
+@media (max-width: 360px) {
+  .chapterbar__slots { gap: 4px; }
+  .chapterbar__slot { width: 28px; }
+}
+[dir='rtl'] .story__arrow { rotate: 180deg; }

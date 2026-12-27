@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { useT, useTextDir } from '../i18n'
+import LangSelect from '../i18n/LangSelect'
 import { playSfx } from '../lib/sfx'
 import FeedbackLink from './FeedbackLink'
 
@@ -49,6 +51,8 @@ function detectCorner(pathname: string, search: string): SiteCorner {
 }
 
 export default function SiteNav({ active }: { active?: SiteCorner }) {
+  const t = useT()
+  const text = useTextDir()
   const { pathname, search } = useLocation()
   const current = active ?? detectCorner(pathname, search)
   const visited = markVisited(current)
@@ -60,28 +64,28 @@ export default function SiteNav({ active }: { active?: SiteCorner }) {
   }, [current])
 
   return (
-    <nav className="sitenav" aria-label="Explore every part of the site" data-tour="site-nav">
+    <nav className="sitenav" {...text} aria-label={t('Explore every part of the site')} data-tour="site-nav">
       <span className="sitenav__here" aria-live="polite">
         <span className="sitenav__dot" aria-hidden="true" />
-        <span className="sitenav__here-label">You are in:</span>
-        <strong>{currentItem.label}</strong>
+        <span className="sitenav__here-label">{t('You are in:')}</span>
+        <strong>{t(currentItem.label)}</strong>
       </span>
       <div className="sitenav__links">
-        <Link to={HOME.to} className="sitenav__link" title={HOME.hint} onClick={() => playSfx('mode')}>{HOME.label}</Link>
+        <Link to={HOME.to} className="sitenav__link" title={t(HOME.hint)} onClick={() => playSfx('mode')}>{t(HOME.label)}</Link>
         {GROUPS.map((g) => (
           <Link
             key={g.id}
             to={g.pages[0].to}
             className={`sitenav__link ${g === group ? 'is-current' : ''}`}
             aria-current={g === group ? 'true' : undefined}
-            title={g.hint}
+            title={t(g.hint)}
             onClick={() => playSfx('mode')}
           >
-            {g.label}
+            {t(g.label)}
           </Link>
         ))}
         {group && group.pages.length > 1 && (
-          <span className="sitenav__pages" role="group" aria-label={group.label}>
+          <span className="sitenav__pages" role="group" aria-label={t(group.label)}>
             {group.pages.map((item) => {
               const isCurrent = item.id === current
               const isVisited = !isCurrent && visited.includes(item.id)
@@ -91,17 +95,18 @@ export default function SiteNav({ active }: { active?: SiteCorner }) {
                   to={item.to}
                   className={`sitenav__link sitenav__link--page ${isCurrent ? 'is-here' : ''} ${isVisited ? 'is-visited' : ''}`}
                   aria-current={isCurrent ? 'page' : undefined}
-                  title={item.hint}
+                  title={t(item.hint)}
                   onClick={() => playSfx('mode')}
                 >
-                  <span>{item.label}</span>
-                  {isVisited && <span className="sitenav__check" aria-label="visited">✓</span>}
+                  <span>{t(item.label)}</span>
+                  {isVisited && <span className="sitenav__check" aria-label={t('visited')}>✓</span>}
                 </Link>
               )
             })}
           </span>
         )}
         <FeedbackLink className="sitenav__link sitenav__feedback" />
+        <LangSelect />
       </div>
     </nav>
   )
