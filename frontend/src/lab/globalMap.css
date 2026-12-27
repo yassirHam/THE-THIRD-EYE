@@ -239,6 +239,10 @@
 .gmap__key span { display: inline-flex; align-items: center; gap: 6px; }
 .gmap__key span::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #38bdf8; }
 .gmap__key span + span::before { background: #f59e0b; }
+/* Beats the first-two-items colours above, which belong to the calibration key. */
+.gmap__key.gmap__key--helps span::before { display: none; }
+.gmap__key--helps i { width: 10px; height: 10px; border-radius: 50%; }
+.gmap__helpbtn { justify-self: start; }
 .gmap__overview summary { color: #fcd34d; cursor: pointer; padding: 6px 0; }
 .gmap__overview .gmap__btn { color: #9ee2ff; border-color: #376077; min-height: 37px; font-size: .8125rem; }
 .gmap__overview details .gmap__btn { color: #fcd34d; border-color: #775b37; }

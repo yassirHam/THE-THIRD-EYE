@@ -113,6 +113,13 @@ const checks = [
     }
     assert.equal(seen[0], seen[1])
   }],
+  ['lab: the map shows where a simple correction helps', async () => {
+    const page = await open()
+    await go(page, '/lab?mode=expert')
+    await page.locator('.gmap').getByRole('button', { name: 'All 62 cities', exact: true }).click()
+    await page.getByRole('button', { name: 'Where does a simple correction help?' }).click()
+    assert.deepEqual((await page.locator('.gmap__key--helps span').allInnerTexts()).map((x) => Number(x.split(':')[1])), [15, 27, 20])
+  }],
   ...['/passport?claim=British%20Columbia%20fire%20activity%20rose%20in%20September%202022', '/play?', '/play?mode=daily', '/play?mode=duel', '/play?mode=class&code=ATLAS7'].flatMap((path) =>
     ['en', 'fr', 'ar'].map((lang) => [`${path} ${lang}: direction, axe, phone width`, async () => {
       const page = await open({ ...devices['iPhone SE'], defaultBrowserType: undefined })

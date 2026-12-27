@@ -398,7 +398,7 @@ export default function ScienceBriefing() {
           </div>
         </div>
         <Line k="s2b" text="Counting only clear sky keeps cloudy weeks from looking like zero fire." />
-        <Line k="s2c" text="And when a satellite misses days — like 11 missing VIIRS days in California in July 2024 — we withhold the trend instead of guessing." />
+        <Line k="s2c" text="And when a satellite misses days — like 11 missing VIIRS days in California in July 2024 — we withhold the answer instead of guessing." />
       </section>
 
       {/* BEAT 3: METHOD & ORIGINALITY */}

@@ -257,7 +257,7 @@ for (const r of A11Y_ROUTES) {
 // On a phone, a too-wide page zooms out and innerWidth grows with it, so compare with the device width itself.
 const { devices } = await import('playwright')
 const MOBILE_ROUTES = [...ROUTES, '/story/two-eyes', '/mission?view=case&mode=expert']
-for (const name of ['iPhone SE', 'iPhone 13', 'Pixel 7']) {
+await Promise.all(['iPhone SE', 'iPhone 13', 'Pixel 7'].map(async (name) => {
   const dev = devices[name]
   const mob = await browser.newContext({ ...dev, defaultBrowserType: undefined })
   await mob.addInitScript(() => { try { localStorage.setItem('the-third-eye.arrival.seen', '1'); localStorage.setItem('the-third-eye.science-briefing.seen', '1') } catch { /* ignore */ } })
@@ -284,7 +284,7 @@ for (const name of ['iPhone SE', 'iPhone 13', 'Pixel 7']) {
     else pass(`${name} ${r}: fits ${W}px`)
   }
   await mob.close()
-}
+}))
 if (consoleErrors.length) {
   for (const e of consoleErrors) fail(`page error ${e}`)
 }

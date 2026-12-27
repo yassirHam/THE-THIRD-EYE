@@ -38,7 +38,7 @@ export default function AIContributionPanel({ cases, onInspectCase }: Props) {
       },
       {
         id: 'GAUL-826:2022-09',
-        scenario: 'Both calibrated methods recover missed trend',
+        scenario: 'Both calibrated methods recover a missed change',
         takeaway: 'The raw change fell within ±0.01. Both calibrated methods recovered the increase Aqua recorded.',
       },
       {

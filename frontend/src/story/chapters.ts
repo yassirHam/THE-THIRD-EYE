@@ -368,7 +368,7 @@ export const CHAPTERS: Chapter[] = [
         id: 'test',
         art: { kind: 'seam', view: 'corrected' },
         text: [
-          'We stress-test it first. Before trusting any switch, we stage a fake handover during overlap years and check if our fix still matches the real same-satellite trend.',
+          'We stress-test it first. Before trusting any switch, we stage a fake handover during overlap years and check if our fix still matches the real change seen by the same satellite.',
           'If the fix fails, The Third Eye warns you instead of guessing.',
         ],
         whyCards: [

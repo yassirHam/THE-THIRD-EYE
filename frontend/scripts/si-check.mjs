@@ -16,6 +16,12 @@ const SOURCES = {
   'public/previews/story-2-finger.webp': 'screenshot of the site\'s own 3D intro (scripts/shots.mjs)',
   'public/previews/story-3-two-eyes.webp': 'screenshot of the site\'s own story chapter (scripts/shots.mjs)',
   'public/previews/story-4-third-eye.webp': 'screenshot of the site\'s own 3D intro (scripts/shots.mjs)',
+  'public/previews/check-1-passport.webp': 'picture of the site\'s own page (scripts/make-card-previews.mjs)',
+  'public/previews/check-2-headline.webp': 'picture of the site\'s own page (scripts/make-card-previews.mjs)',
+  'public/previews/check-3-days.webp': 'picture of the site\'s own page (scripts/make-card-previews.mjs)',
+  'public/previews/lab-1-map.webp': 'picture of the site\'s own map; basemap credit kept in the picture (scripts/make-card-previews.mjs)',
+  'public/previews/lab-2-morocco.webp': 'picture of the site\'s own map; basemap credit kept in the picture (scripts/make-card-previews.mjs)',
+  'public/previews/lab-3-calendar.webp': 'picture of the site\'s own page (scripts/make-card-previews.mjs)',
   'public/professor/skin.png': 'minefun avatar export (professor_orez.json)',
   'public/eye.svg': 'hand-authored SVG',
 }

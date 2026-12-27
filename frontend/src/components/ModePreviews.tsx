@@ -4,6 +4,8 @@ import { prefersReducedMotion } from '../lib/random'
 interface Frame {
   src: string
   label: string
+  /** The picture holds text: show all of it instead of filling the card. */
+  whole?: boolean
 }
 
 const STORY_FRAMES: Frame[] = [
@@ -14,20 +16,18 @@ const STORY_FRAMES: Frame[] = [
 ]
 
 const MISSION_FRAMES: Frame[] = [
-  { src: '/previews/mission-1-orbit.webp', label: '3D Arena' },
-  { src: '/previews/mission-2-guided.webp', label: 'Guided case' },
-  { src: '/previews/mission-3-missing.webp', label: 'Missing days' },
-  { src: '/previews/mission-4-scores.webp', label: 'Benchmarks' },
+  { src: '/previews/check-1-passport.webp', label: 'Trend Passport', whole: true },
+  { src: '/previews/check-2-headline.webp', label: 'A headline to test', whole: true },
+  { src: '/previews/check-3-days.webp', label: 'Missing days', whole: true },
 ]
 
 const LAB_FRAMES: Frame[] = [
-  { src: '/previews/lab-1-map.webp', label: 'Global map' },
+  { src: '/previews/lab-1-map.webp', label: 'City map' },
   { src: '/previews/lab-2-morocco.webp', label: 'Morocco' },
-  { src: '/previews/lab-3-calendar.webp', label: '23-yr archive' },
-  { src: '/previews/lab-4-csv.webp', label: 'Analyze CSV' },
+  { src: '/previews/lab-3-calendar.webp', label: 'Months since 2002' },
 ]
 
-function ReelPreview({ frames, tag, offsetMs = 0 }: { frames: Frame[]; tag: string; offsetMs?: number }) {
+function ReelPreview({ frames, offsetMs = 0 }: { frames: Frame[]; offsetMs?: number }) {
   const [i, setI] = useState(0)
   useEffect(() => {
     if (prefersReducedMotion()) return
@@ -48,29 +48,29 @@ function ReelPreview({ frames, tag, offsetMs = 0 }: { frames: Frame[]; tag: stri
           key={f.src}
           src={f.src}
           alt=""
-          className={n === i ? 'is-on' : ''}
+          className={`${n === i ? 'is-on' : ''} ${f.whole ? 'is-whole' : ''}`}
           loading={n === 0 ? 'eager' : 'lazy'}
           decoding="async"
         />
       ))}
       <span className="preview__steps" aria-hidden="true">
         {frames.map((f, n) => (
-          <span key={f.label} className={n === i ? 'is-on' : n < i ? 'is-past' : ''}>{f.label}</span>
+          <span key={f.label} className={n === i ? 'is-on' : n < i ? 'is-past' : ''} />
         ))}
       </span>
-      <span className="preview__tag">{tag}</span>
+      <span className="preview__tag">{frames[i].label}</span>
     </span>
   )
 }
 
 export function StoryPreview() {
-  return <ReelPreview frames={STORY_FRAMES} tag="From the story" offsetMs={0} />
+  return <ReelPreview frames={STORY_FRAMES} offsetMs={0} />
 }
 
 export function MissionPreview() {
-  return <ReelPreview frames={MISSION_FRAMES} tag="From fire cases" offsetMs={900} />
+  return <ReelPreview frames={MISSION_FRAMES} offsetMs={900} />
 }
 
 export function LabPreview() {
-  return <ReelPreview frames={LAB_FRAMES} tag="From the lab" offsetMs={1800} />
+  return <ReelPreview frames={LAB_FRAMES} offsetMs={1800} />
 }

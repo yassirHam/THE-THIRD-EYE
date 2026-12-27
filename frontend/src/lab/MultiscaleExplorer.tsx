@@ -419,7 +419,7 @@ export default function MultiscaleExplorer() {
     return [
       {
         title: '1. Satellite Transition Trap',
-        body: 'NASA is transitioning wildfire monitoring from MODIS Aqua to VIIRS. Comparing raw VIIRS against historical Aqua baselines produces spurious trend jumps and false reversals even when real fire activity did not change.',
+        body: 'NASA is transitioning wildfire monitoring from MODIS Aqua to VIIRS. Comparing raw VIIRS against historical Aqua baselines produces false jumps and false reversals even when real fire activity did not change.',
       },
       {
         title: '2. Why Small City Boxes Are Hard',
@@ -542,7 +542,7 @@ export default function MultiscaleExplorer() {
             <strong>Broader-area scope active ({SCALE_TITLES[activeScale]})</strong>
             <p>
               This footprint includes the original {c0.name.split(',')[0]} box ({c0.n_fp.toLocaleString('en-US')} cells) plus{' '}
-              {extraCells.toLocaleString('en-US')} surrounding 1 km cells ({expansionRatio}× area). Any directional trend supported at +{activeScale} applies to the broader +{activeScale} area and{' '}
+              {extraCells.toLocaleString('en-US')} surrounding 1 km cells ({expansionRatio}× area). Any change supported at +{activeScale} applies to the broader +{activeScale} area and{' '}
               <strong>cannot be attributed specifically to the 0 km city interior</strong> (cohort-wide adaptive local-0 km agreement is {fmtPct(adAllow.local_0km_reference.accuracy)} vs {fmtPct(adAllow.own_scale_reference.accuracy)} own-scale).
             </p>
           </div>

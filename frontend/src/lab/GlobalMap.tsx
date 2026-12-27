@@ -25,6 +25,19 @@ const CITY_METHOD_LABEL: Record<CityMethodKey, string> = {
   residual_ai: 'Residual AI',
 }
 
+type Helps = 'helps' | 'no' | 'unknown'
+/** Did one fixed factor bring this box closer to Aqua than no correction? Open months only. */
+const HELPS: Record<Helps, { color: string; label: string; tip: string }> = {
+  helps: { color: '#4fc3a1', label: 'Simple correction helps', tip: 'a simple correction lowered the error' },
+  no: { color: '#e879a6', label: 'It does not help', tip: 'a simple correction did not lower the error' },
+  unknown: { color: '#aab4ba', label: 'We do not know', tip: 'no local calibration was possible' },
+}
+const simpleCorrection = (c: GlobalCityRecord): Helps => {
+  const mae = c.audit?.rate_mae
+  if (cityStatus(c) !== 'calibrated_local' || mae?.stage_a_point == null || mae.raw_handover == null) return 'unknown'
+  return mae.stage_a_point < mae.raw_handover ? 'helps' : 'no'
+}
+
 export type PlacePreset = {
   id: string
   name: string
@@ -115,6 +128,7 @@ export default function GlobalMap({
 
   const [basemap, setBasemap] = useState<BasemapId>('satellite')
   const [query, setQuery] = useState('')
+  const [byHelp, setByHelp] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [cursor, setCursor] = useState<{ lat: number; lon: number; zoom: number }>({ lat: 39.5, lon: -98.5, zoom: 4 })
   const [pendingNotice, setPendingNotice] = useState<PlacePreset | null>(null)
@@ -309,7 +323,8 @@ export default function GlobalMap({
       const [w, s, e, n] = c.bbox
       const isSel = selectedCity?.city_id === c.city_id
       const isCal = cityStatus(c) === 'calibrated_local'
-      const color = isCal ? '#38bdf8' : '#f59e0b'
+      const helps = HELPS[simpleCorrection(c)]
+      const color = byHelp ? helps.color : isCal ? '#38bdf8' : '#f59e0b'
 
       const rect = L.rectangle([[s, w], [n, e]], {
         color,
@@ -318,7 +333,7 @@ export default function GlobalMap({
         fillColor: color,
         fillOpacity: isSel ? 0.28 : 0.14,
       })
-      const ahTxt = isCal ? 'calibrated locally' : 'raw observations only'
+      const ahTxt = byHelp ? helps.tip : isCal ? 'calibrated locally' : 'raw observations only'
       const tip = `${c.name} — NASA LP DAAC (${ahTxt}, ${c.n_fp.toLocaleString('en-US')} cells)`
       rect.bindTooltip(tip, { sticky: true })
       const onPick = () => {
@@ -401,7 +416,7 @@ export default function GlobalMap({
       })
       marker.addTo(pinGroup)
     }
-  }, [globalCities, selectedCity, transferReports, selectedTransfer, allPlaces])
+  }, [globalCities, selectedCity, transferReports, selectedTransfer, allPlaces, byHelp])
 
   // Swap basemap tiles (+ optional city/border label overlay)
   useEffect(() => {
@@ -605,10 +620,26 @@ export default function GlobalMap({
       {cityOverview && (
         <section className="gmap__overview" aria-label={`${cityOverview} calibration overview`}>
           <strong>{cityOverview} · {overviewPlaces.local.length + overviewPlaces.raw.length} study areas</strong>
-          <div className="gmap__key" role="status">
-            <span>{overviewPlaces.local.length} calibrated locally</span>
-            <span>{overviewPlaces.raw.length} raw only</span>
-          </div>
+          {globalCities?.auditSummary && (
+            <button type="button" className="gmap__btn gmap__helpbtn" aria-pressed={byHelp} onClick={() => setByHelp((v) => !v)}>
+              {byHelp ? 'Show calibration status' : 'Where does a simple correction help?'}
+            </button>
+          )}
+          {byHelp ? (
+            <>
+              <div className="gmap__key gmap__key--helps" role="status">
+                {(['helps', 'no', 'unknown'] as const).map((k) => (
+                  <span key={k}><i style={{ background: HELPS[k].color }} aria-hidden="true" />{HELPS[k].label}: {[...overviewPlaces.local, ...overviewPlaces.raw].filter((p) => p.cityRecord && simpleCorrection(p.cityRecord) === k).length}</span>
+                ))}
+              </div>
+              <p>One fixed factor per box, compared with no correction, on open months of 2022–2025. This describes past months. A factor from one box must not be used in another place.</p>
+            </>
+          ) : (
+            <div className="gmap__key" role="status">
+              <span>{overviewPlaces.local.length} calibrated locally</span>
+              <span>{overviewPlaces.raw.length} raw only</span>
+            </div>
+          )}
           {cityOverview === 'Morocco' && (
             <>
               {transferReports.find(r => r.region.id === 'MA-RIF-MIDDLE-ATLAS-V1' && r.status === 'evaluated') && (

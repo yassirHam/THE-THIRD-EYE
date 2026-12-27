@@ -207,7 +207,7 @@ function buildCaseSynthesis(
           badge: 'Parallel universe · Reversed headline',
           headline: `You published "${picked}" — and the same-sensor Aqua check disagrees.`,
           body: `In this parallel universe, your report announces "${picked}", while same-sensor MODIS Aqua actually observed "${LABEL_PLAIN[ref.label]}" (${fmtSigned(ref.effect)}). With only VIIRS available, the calibrated shift (${fmtSigned(ai.effect)}) stays inside the ±${gate} uncertainty band.`,
-          consequence: 'Publishing inside the sensor-switch error band sends out a false trend. Switch to "Not enough proof" to see the safe call.',
+          consequence: 'Publishing inside the sensor-switch error band announces a false change. Switch to "Not enough proof" to see the safe call.',
           recommendedCall: 'insufficient_evidence',
         }
       }
@@ -250,7 +250,7 @@ function buildCaseSynthesis(
       badge: 'Parallel universe · Fooled by the satellite switch',
       headline: `You published "${picked}" — the exact opposite of what MODIS Aqua observed!`,
       body: `In this parallel universe, your briefing reports "${picked}"${raw.label === judgeCall ? ` (trusting raw VIIRS at ${fmtSigned(raw.effect)})` : ''}. Meanwhile, same-sensor MODIS Aqua actually recorded "${LABEL_PLAIN[ref.label]}" (${fmtSigned(ref.effect)}), and Residual AI recovered that true direction (${fmtSigned(ai.effect)}).`,
-      consequence: `Readers get a reversed fire trend. Try clicking "${CALL_SHORT[expectedCall]}" above to see the supported universe.`,
+      consequence: `Readers get the opposite of what happened. Try clicking "${CALL_SHORT[expectedCall]}" above to see the supported universe.`,
       recommendedCall: expectedCall,
     }
   }
@@ -300,7 +300,7 @@ function ReversalScale({ c }: { c: BenchmarkCase }) {
   return (
     <div className="ms__rev">
       <p className="ms__deep-lead">
-        <strong>What this scale tests:</strong> how much the VIIRS-to-Aqua correction factor would have to shift before the trend reverses sign.
+        <strong>What this scale tests:</strong> how much the VIIRS-to-Aqua correction factor would have to shift before the change reverses sign.
       </p>
       <p className="ms__sub">{sc.plain_explanation}</p>
       <div className="ms__scale" aria-label="Correction factor reversal scale">
@@ -662,7 +662,7 @@ export default function Mission() {
   const missionTourSteps: TourStep[] = useMemo(() => {
     if (tab === 'failures') return [
       { id: 'failure', selector: '.ms__stack .ms__title', title: 'Where the methods disagree', body: 'Start with the featured month. Compare each method with Aqua to see which reversed the direction and which withheld a call.' },
-      { id: 'inspect', selector: '.ms__stack .ms__btnrow', title: 'Trace a decision', body: 'Open the case to inspect the observation calendar. The table below lists other months worth checking.' },
+      { id: 'inspect', selector: '.ms__stack .ms__btnrow', title: 'Trace a decision', body: 'Open the case to inspect the observation calendar. Open the list below to find other months worth checking.' },
     ]
     if (tab === 'reproduce') return [
       { id: 'version', selector: '.ms__kv', title: 'Check the benchmark version', body: 'Compare this fingerprint with the file you downloaded before comparing results.' },
@@ -1741,7 +1741,7 @@ export default function Mission() {
                   <div className="res-panel">
                     <div className="ms__headrow">
                       <p className="ms__sub" style={{ margin: 0 }}>
-                        Reversals are opposite-sign errors; missed changes call flat when Aqua moved; unsupported claims call a trend while Aqua stayed inside ±0.01.
+                        Reversals are opposite-sign errors; missed changes call flat when Aqua moved; unsupported claims announce a change while Aqua stayed inside ±0.01.
                       </p>
                       <div className="ms__toggle" role="group" aria-label="Select scope">
                         <button type="button" className={`ms__tbtn ${resultsScope === 'eligible72' ? 'is-viirs' : ''}`} onClick={() => setResultsScope('eligible72')}>
@@ -1908,24 +1908,24 @@ export default function Mission() {
               <section className="ms__card">
                 <h2 className="ms__title">Where correction still breaks — and the cost of holding back</h2>
                 <p className="ms__sub">
-                  {bench.featured_failure_reason} Across the 72 paired-eligible 2022–2025 months, Residual AI withheld <strong>10 decisive trends</strong> (including 4 where single-factor a_H answered correctly) to avoid false directional calls.
+                  {bench.featured_failure_reason} Across the 72 paired-eligible 2022–2025 months, Residual AI withheld <strong>10 clear changes</strong> (including 4 where single-factor a_H answered correctly) to avoid false directional calls.
                 </p>
                 <div className="ms__btnrow">
                   <button type="button" className="ms__primarybtn" onClick={() => { selectCase(bench.featured_failure_case_id); switchTab('case') }}>
-                    Inspect {bench.featured_failure_case_id} in Guided Audit →
+                    Open British Columbia, November 2022 →
                   </button>
                   {bench.featured_incomplete_case_id && (
                     <button type="button" className="chip chip--quiet" onClick={() => { selectCase(bench.featured_incomplete_case_id!); switchTab('case') }}>
-                      Inspect missing-days case ({bench.featured_incomplete_case_id})
+                      Open the missing-days case: California, July 2024
                     </button>
                   )}
                 </div>
               </section>
 
-              <section className="ms__card">
-                <h2 className="ms__title">All paired-eligible 2022–2025 discrepancies &amp; abstentions</h2>
+              <details className="ms__card foldout">
+                <summary>See every open month where a method disagreed with Aqua or withheld</summary>
                 <p className="ms__sub">
-                  Click any row&apos;s Open button to inspect its bars, coverage, and sensitivity scale directly in the Guided Audit view.
+                  Only complete months from 2022 to 2025. Open a row to see its evidence.
                 </p>
                 <div className="ms__tablewrap" tabIndex={0} role="region" aria-label="Table (scrolls sideways on small screens)">
                   <table className="ms__table">
@@ -1967,7 +1967,7 @@ export default function Mission() {
                     </tbody>
                   </table>
                 </div>
-              </section>
+              </details>
             </div>
           )}
 

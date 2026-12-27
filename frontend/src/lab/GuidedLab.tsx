@@ -293,7 +293,7 @@ export default function GuidedLab({
         oz2: 'Short intense burn weeks stand out sharply, while monthly averages smooth those spikes across calmer days.',
         changed: `Peak observed intensity rose from ${formatValue(origPeak)} (${origTop?.label ?? '—'}) to ${formatValue(updPeak)} (${updTop?.label ?? '—'}) across ${updCounts.observed} observed weeks.`,
         same: `Same ${caArea?.name} land, same MODIS Aqua (1 km) sensor, and the same multi-year fire seasons and 2020–2021 sealed window.`,
-        conclude: 'Monthly calendars reveal broad seasonal trends, while weekly calendars expose short acute wildfire surges.',
+        conclude: 'Monthly calendars show the usual fire season, while weekly calendars expose short acute wildfire surges.',
       }
     }
     return {

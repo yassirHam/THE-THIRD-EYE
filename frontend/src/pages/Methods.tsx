@@ -136,6 +136,7 @@ function ReferenceDrift() {
       <h3>Would other choices change the answers?</h3>
       <ul>
         <li>With a change margin from 0.005 to 0.04, the method gives {d.margin['0.005'].issued}, {d.margin['0.010'].issued}, {d.margin['0.020'].issued} or {d.margin['0.040'].issued} directions. All agree with Aqua.</li>
+        <li>With a margin that follows the usual activity of the month (10%, 25% or 50% of it), it gives {d.margin_relative['0.10'].issued}, {d.margin_relative['0.25'].issued} or {d.margin_relative['0.50'].issued} directions. All agree with Aqua. At 10%, it stays silent on {d.margin_relative['0.10'].clear_aqua_changes - d.margin_relative['0.10'].correct} of {d.margin_relative['0.10'].clear_aqua_changes} clear changes.</li>
         <li>With older or longer Aqua baselines in California, it gives {d.california_baseline['2003-2011'].issued} or {d.california_baseline['2012-2019'].issued} directions in place of {d.california_baseline['2016-2018 (published)'].issued}. All agree with Aqua.</li>
         <li>Always answering “fire fell” would match {d.naive_always_decrease.correct} of the {d.naive_always_decrease.clear_aqua_changes} clear changes, and be wrong on {d.naive_always_decrease.wrong} of all {FACTS.open.eligible} months.</li>
       </ul>

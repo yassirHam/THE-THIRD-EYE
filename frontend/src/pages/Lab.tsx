@@ -623,8 +623,14 @@ export default function Lab() {
                     : <p>Select an evaluated region on the Fire Calendar tab to inspect its comparison.</p>}
                 </section>
               </aside>
-              {liveView.evidence?.map((item) => item.detail && <EvidencePanel key={item.id} evidence={item.detail} />)}
-              <Composition evidence={liveView.evidence ?? []} />
+              <details className="foldout">
+                <summary>Detailed checks, region by region</summary>
+                {liveView.evidence?.map((item) => item.detail && <EvidencePanel key={item.id} evidence={item.detail} />)}
+              </details>
+              <details className="foldout">
+                <summary>Why we never average regions</summary>
+                <Composition evidence={liveView.evidence ?? []} />
+              </details>
             </div>
             <div id="reliability-lab-anchor">
               <details className="foldout" open={researchOpen} onToggle={(e) => setResearchOpen(e.currentTarget.open)}>

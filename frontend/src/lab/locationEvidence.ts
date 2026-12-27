@@ -102,7 +102,7 @@ export function regionalEvidence(b: SensorSwitchBenchmark, id: string): Location
   if (!audited) return { ...base, kind: 'city', detail: 'Local calibration is available. The rate and direction audit is incomplete.' }
   const issued = paired.filter(c => !c.predictions.residual_ai.is_abstention).length
   return { ...base, kind: 'eval',
-    detail: `Rates and trend directions were checked against Aqua across this region. The model issued ${issued} directions and withheld ${counts.eligible - issued}.` }
+    detail: `Rates and directions of change were checked against Aqua across this region. The model issued ${issued} directions and withheld ${counts.eligible - issued}.` }
 }
 
 export function transferEvidence(t: RegionalTransferReport): LocationEvidence | null {
@@ -113,7 +113,7 @@ export function transferEvidence(t: RegionalTransferReport): LocationEvidence | 
   if (!counts || counts.eligible !== t.eligible_evaluation_months) return null
   if (t.status === 'insufficient_overlap') {
     const reason = t.feasibility_reasons.includes('too_few_eligible_evaluation_months') && counts.eligible < 24
-      ? 'This pilot required 24 paired months. Scoring stopped before any trend evaluation.'
+      ? 'This pilot required 24 paired months. Scoring stopped before any direction was evaluated.'
       : 'This pilot did not meet its registered observation requirements.'
     return { id: t.region.id, name: t.region.name, ...counts, kind: 'insuff', detail: reason }
   }
@@ -128,7 +128,7 @@ export function transferEvidence(t: RegionalTransferReport): LocationEvidence | 
     name: t.region.name,
     ...counts,
     kind: 'eval',
-    detail: `Rates and trend directions were checked against Aqua across ${t.footprint_cells.toLocaleString('en-US')} native 1 km cells. Local Residual AI issued ${local.correct} correct direction${local.correct === 1 ? '' : 's'} with ${local.wrong} wrong and withheld ${local.withheld}; shared CA+BC donors issued ${shared.correct} with ${shared.wrong} wrong.`,
+    detail: `Rates and directions of change were checked against Aqua across ${t.footprint_cells.toLocaleString('en-US')} native 1 km cells. Local Residual AI issued ${local.correct} correct direction${local.correct === 1 ? '' : 's'} with ${local.wrong} wrong and withheld ${local.withheld}; shared CA+BC donors issued ${shared.correct} with ${shared.wrong} wrong.`,
     regimeNote: `2022–2025 MAE: Direct VIIRS ${raw.mae.toFixed(4)} · Fixed conversion ${fixed.mae.toFixed(4)} (${fixed.wrong} errors, 1 unsupported) · Shared residual ${shared.mae.toFixed(4)} · Local Residual AI ${local.mae.toFixed(4)} (0 false claims).`,
   }
 }
