@@ -8,6 +8,17 @@ export const evidenceLabels = {
   insuff: 'Insufficient observations',
 } as const
 
+/** How strict the test was, not how well the method did. */
+export const evidenceLevels = {
+  A: { title: 'Open test and sealed test', detail: 'Verdicts were scored on 2022–2025, and once on 2020–2021, two years kept closed until then. California and British Columbia.' },
+  B: { title: 'Open test only', detail: 'Verdicts were scored on 2022–2025. No sealed year was tested. Northern Morocco.' },
+  C: { title: 'Observations, no verdict', detail: 'The satellite rates are shown, sometimes with a check of the correction. No rule for giving a verdict has been validated here. All cities and northern Australia.' },
+} as const
+export type Level = keyof typeof evidenceLevels
+/** Regions scored in the one-shot sealed run, eval/sealed_2020_2021/sealed_manifest.json. */
+const SEALED_TEST = new Set(['GAUL-3218', 'GAUL-826'])
+export const evidenceLevel = (id: string, evaluated: boolean): Level => !evaluated ? 'C' : SEALED_TEST.has(id) ? 'A' : 'B'
+
 export interface LocationEvidence {
   id: string
   name: string

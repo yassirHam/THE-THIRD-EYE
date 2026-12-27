@@ -12,7 +12,7 @@ import '../pages/methods.css'
 import { asLang, LANGS, monthName, perHundredThousand, REGION_IDS, regionName, type Lang } from './lang'
 import { noticeText } from './notices'
 import { MAX_GEOJSON_CHARS, readArea, type AreaError } from './ownArea'
-import { asSay, buildPassport, passportVerdict, type Say } from './passport'
+import { articleText, asSay, buildPassport, passportVerdict, type Say } from './passport'
 import './passport.css'
 import { T } from './text'
 
@@ -56,6 +56,7 @@ export default function PassportPage() {
   const [bench, setBench] = useState<SensorSwitchBenchmark | null | undefined>(undefined)
   const [text, setText] = useState(() => params.get('claim') ?? '')
   const [notice, setNotice] = useState<{ english: string; refusal?: Refusal } | null>(null)
+  const [article, setArticle] = useState('')
   const [copied, setCopied] = useState('')
   const result = useRef<HTMLElement>(null)
   const [issued] = useState(() => new Date().toISOString().slice(0, 10))
@@ -130,6 +131,7 @@ export default function PassportPage() {
   }
 
   const o = active?.observations
+  const articleNow = passport ? articleText(passport, lang, link(), issued, SOURCES) : ''
   return (
     <div className="doc pp" lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
       <SiteHeader active="passport" />
@@ -220,11 +222,18 @@ export default function PassportPage() {
 
             <div className="pp__actions">
               <button type="button" className="pp__go" onClick={() => void copy('sentence', passport.sentence)}>{t.copySentence}</button>
+              <button type="button" className="chip" onClick={() => { setArticle(articleNow); void copy('article', articleNow) }}>{t.copyArticle}</button>
               <button type="button" className="chip" onClick={() => void copy('link', link())}>{t.copyLink}</button>
               <button type="button" className="chip" onClick={() => window.print()}>{t.print}</button>
               <button type="button" className="chip" onClick={download}>{t.download}</button>
               <span role="status" className="pp__small">{copied === 'failed' ? t.copyFailed : copied && t.copied}</span>
             </div>
+            {article && article === articleNow && (
+              <div className="pp__article" role="group" aria-label={t.articleCopied}>
+                <strong>{t.articleCopied}</strong>
+                {article.split('\n').map((line) => <p key={line} dir="auto">{line}</p>)}
+              </div>
+            )}
 
             <section className="doc__section pp__numbers">
               <h2>{t.numbersTitle}</h2>

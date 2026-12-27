@@ -51,6 +51,21 @@ const checks = [
     await page.locator('.pp__card--contradicted').waitFor()
     assert.equal(await page.locator('.pp__id').innerText(), id)
   }],
+  ['passport: the text for an article is copied in the page language', async () => {
+    const page = await open()
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+    await go(page, claim('British Columbia fire activity rose in September 2022', 'fr'))
+    await page.getByRole('button', { name: 'Copier le texte pour un article' }).click()
+    await page.locator('.pp__article').waitFor()
+    const text = await page.evaluate(() => navigator.clipboard.readText())
+    assert.match(text, /Verdict : Confirmé/)
+    assert.match(text, /TTE-826-202209-UP/)
+    assert.match(text, /\/passport\?case=/)
+    // Another verdict must not leave the old text on the page.
+    await page.locator('.pp__pickers select').last().selectOption('decrease')
+    await page.locator('.pp__card--contradicted').waitFor()
+    assert.equal(await page.locator('.pp__article').count(), 0)
+  }],
   ['passport: a sealed year gets no verdict', async () => {
     const page = await open()
     await go(page, claim('California fires rose in August 2020'))
@@ -151,6 +166,19 @@ const checks = [
       seen.push(await page.locator('#pl-round').innerText())
     }
     assert.equal(seen[0], seen[1])
+  }],
+  ['lab: each place shows its evidence level', async () => {
+    const page = await open()
+    await go(page, '/lab?mode=expert')
+    const level = page.locator('.wb__level summary')
+    const menu = page.locator('.wb__place')
+    await level.filter({ hasText: 'Evidence level A' }).waitFor()
+    await menu.selectOption({ label: 'Northern Morocco (Rif & Middle Atlas)' })
+    await level.filter({ hasText: 'Evidence level B' }).waitFor()
+    await menu.selectOption({ index: 5 })
+    await level.filter({ hasText: 'Evidence level C' }).waitFor()
+    await level.click()
+    assert.equal(await page.locator('.wb__level li').count(), 3)
   }],
   ['lab: the map shows where a simple correction helps', async () => {
     const page = await open()

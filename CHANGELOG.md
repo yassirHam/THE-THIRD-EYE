@@ -27,6 +27,9 @@ written on 2026-12-06 as a separate pilot. It is fixed before that pilot's score
   Regions and those 5 cities have a before and after view.
   The other 45 cities stay on the map, with the number of months in which fire was detected.
 
+- **2026-12-27** · Each place in the Lab shows how strictly it was tested: A (open and sealed test), B (open test only), C (observations, no verdict).
+  The Trend Passport can copy a text for an article, with the verdict, its limits, the source and the link. No result changed.
+
 ## Draft protocols
 
 - **2026-12-27** · Portugal and Greece ([draft](docs/PORTUGAL_GREECE_PROTOCOL.md)). Only NASA's file catalogue was read; no fire count, no result.

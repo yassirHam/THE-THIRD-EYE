@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { cityEvidence, regionalEvidence, transferEvidence } from '../src/lab/locationEvidence.ts'
+import { cityEvidence, evidenceLevel, regionalEvidence, transferEvidence } from '../src/lab/locationEvidence.ts'
 import { CSV_HEADER, analyzeBytes, MAX_BYTES, parseDailyCsv, sampleCsv } from '../src/lab/analystCsv.ts'
 import { evidenceReport } from '../src/lab/analystReport.ts'
 import {
@@ -382,6 +382,8 @@ test('map labels reflect published evidence scope, independent of the winning es
   assert.equal(regionalEvidence(published, 'GAUL-3218')?.eligible, 37)
   assert.equal(regionalEvidence(published, 'GAUL-826')?.eligible, 35)
   assert.equal(regionalEvidence(published, 'unknown'), null)
+  assert.deepEqual(['GAUL-3218', 'GAUL-826', 'MA-RIF-MIDDLE-ATLAS-V1'].map((id) => evidenceLevel(id, true)), ['A', 'A', 'B'])
+  assert.equal(evidenceLevel(pilot.region.id, transferEvidence(pilot)?.kind === 'eval'), 'C')
   const city = cities[0]
   assert.equal(cityEvidence({ ...city, calibration: null }), null)
   city.monthly_2022_2025[0].ym = city.monthly_2022_2025[1].ym

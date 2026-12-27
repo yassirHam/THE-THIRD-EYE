@@ -1,5 +1,6 @@
 import type { BenchmarkCase } from '../mission/benchmarkLoader'
 import { inRegion, monthYear, type Lang } from './lang.ts'
+import { T } from './text.ts'
 
 export type Say = 'increase' | 'decrease' | 'no_change'
 export type Verdict = 'supported' | 'contradicted' | 'cannot_say'
@@ -160,4 +161,17 @@ export function buildPassport(c: BenchmarkCase, say: Say, lang: Lang, sha256: st
     sentence: defensible(c, lang),
     limits: limits(c, lang, delay),
   }
+}
+
+/** Plain text for an article or an e-mail: the verdict never travels without its limits and its source. */
+export function articleText(p: Passport, lang: Lang, url: string, issued: string, sources: string[]): string {
+  const t = T[lang]
+  return [
+    `${t.claim}${t.colon} ${p.claim}`,
+    `${t.verdict}${t.colon} ${t.verdicts[p.verdict]}`,
+    `${t.sentence}${t.colon} ${p.sentence}`,
+    `${t.limits}${t.colon} ${p.limits.join(' ')}`,
+    `${t.sources}${t.colon} The Third Eye, ${p.id}, ${issued}. NASA ${sources.join(', ')}.`,
+    url,
+  ].join('\n')
 }

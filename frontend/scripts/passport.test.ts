@@ -7,7 +7,7 @@ import { evaluateBriefingClaim, type SensorSwitchBenchmark } from '../src/missio
 import { LANGS, monthYear, perHundredThousand } from '../src/passport/lang.ts'
 import { readArea } from '../src/passport/ownArea.ts'
 import { noticeText } from '../src/passport/notices.ts'
-import { buildPassport, claimText, passportVerdict, type Say } from '../src/passport/passport.ts'
+import { articleText, buildPassport, claimText, passportVerdict, type Say } from '../src/passport/passport.ts'
 import { T } from '../src/passport/text.ts'
 import { aiCall, betPoints, CHANCE, cleanCode, duelFor, headlineFor, playable, tally, type Confidence } from '../src/play/games.ts'
 import { PLAY } from '../src/play/text.ts'
@@ -172,6 +172,15 @@ test('each episode has one right answer, and every language has the same structu
     assert.deepEqual(shape(T[id]), shape(T.en))
     for (const e of PLAY[id].episodes) assert.equal(e.choices.filter((c) => c.right).length, 1)
     assert.deepEqual(PLAY[id].episodes.map((e) => e.choices.findIndex((c) => c.right)), PLAY.en.episodes.map((e) => e.choices.findIndex((c) => c.right)))
+  }
+})
+
+test('the text for an article keeps the verdict, every limit, the source and the link', () => {
+  const c = byId('GAUL-3218:2024-07')
+  for (const { id } of LANGS) {
+    const p = buildPassport(c, 'decrease', id, 'abcdef0123', 12)
+    const text = articleText(p, id, 'https://example.test/passport?x=1', '2026-12-27', ['MYD14A1.061', 'VNP14A1.002'])
+    for (const part of [p.claim, T[id].verdicts[p.verdict], p.sentence, ...p.limits, p.id, 'MYD14A1.061', 'https://example.test/passport?x=1']) assert.ok(text.includes(part), `${id}: ${part}`)
   }
 })
 

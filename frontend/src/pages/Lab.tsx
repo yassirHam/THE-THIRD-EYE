@@ -16,6 +16,7 @@ import Calendar from '../lab/Calendar'
 import Chart from '../lab/Chart'
 import Comparison from '../lab/Comparison'
 import Composition from '../lab/Composition'
+import EvidenceLevel from '../lab/EvidenceLevel'
 import EvidencePanel from '../lab/EvidencePanel'
 import GuidedLab, { type LabExperimentId } from '../lab/GuidedLab'
 import LongCaliforniaCalendar from '../lab/LongCaliforniaCalendar'
@@ -23,6 +24,7 @@ import PeriodDetail from '../lab/PeriodDetail'
 import { loadGlobalCities, loadRegionalTransferReports } from '../lab/globalCitiesLoader'
 import { benchmarkMonths } from '../lab/correction'
 import { loadBenchmark, type SensorSwitchBenchmark } from '../mission/benchmarkLoader'
+import { evidenceLevel } from '../lab/locationEvidence'
 import { labPlaces, type LabPlace } from '../lab/places'
 import { findingVisible } from '../lab/adapter'
 import { loadBundle } from '../lab/loader'
@@ -587,6 +589,8 @@ export default function Lab() {
                         <strong>Plain-English unit:</strong> how many squares showed fire out of every 1,000 clear, cloud-free squares the satellite could actually see. Counting only clear sky keeps cloudy weeks from looking like zero fire.
                       </div>
                     )}
+
+                    {(place || area) && <EvidenceLevel key={place?.id ?? areaId} level={evidenceLevel(place?.id ?? areaId, !place || place.kind === 'region')} />}
 
                     {place && (
                       <div className="wb__placenote" role="note">

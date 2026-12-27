@@ -51,6 +51,8 @@
 }
 .pp__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
 .pp__actions .chip { min-height: 48px; text-transform: none; letter-spacing: 0.02em; font-size: 15px; }
+.pp__article { margin-top: 14px; padding: 14px 18px; border: 1px solid var(--ivory-faint); background: var(--void); overflow-wrap: anywhere; user-select: text; }
+.pp__article p { margin: 6px 0 0; font: 400 16px/1.5 var(--sans); }
 .pp__numbers dd { color: var(--ivory); font-variant-numeric: tabular-nums; }
 .pp__file { display: inline-block; font: 500 15px var(--ui); }
 .pp__file input { display: block; margin-top: 6px; max-width: 100%; font: 15px var(--sans); color: var(--ivory); }
@@ -60,7 +62,7 @@
 @media print {
   @page { margin: 16mm; }
   html, body, #root { height: auto !important; overflow: visible !important; background: #fff !important; }
-  .stour, .doc__header, .pp__top, .pp__ask, .pp__actions, .pp__area, .pp .doc__back, .pp .doc__title, .pp .doc__lead, .pl .no-print { display: none !important; }
+  .stour, .doc__header, .pp__top, .pp__ask, .pp__actions, .pp__article, .pp__area, .pp .doc__back, .pp .doc__title, .pp .doc__lead, .pl .no-print { display: none !important; }
   .pp, .pl { background: #fff; color: #111; --ivory: #111; --ivory-dim: #444; --ivory-faint: #bbb; --void: #fff; --void-2: #fff; --void-3: #fff; --amber: #7a4e00; }
   .pp__card, .pp__card header { border-color: #111; color: #111; background: #fff; }
   .pp__card header { border-bottom: 1px solid #111; }

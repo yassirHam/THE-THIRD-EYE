@@ -2,7 +2,8 @@ import { CityScores } from './CityAudit'
 import { memo, useMemo, useState } from 'react'
 import type { GlobalCitiesArtifact, RegionalTransferReport } from './globalCitiesLoader'
 import type { SensorSwitchBenchmark } from '../mission/benchmarkLoader'
-import { cityEvidence, regionalEvidence, transferEvidence, evidenceLabels, openYears, type LocationEvidence } from './locationEvidence'
+import { EvidenceScale } from './EvidenceLevel'
+import { cityEvidence, evidenceLevel, regionalEvidence, transferEvidence, evidenceLabels, openYears, type LocationEvidence } from './locationEvidence'
 
 function Profile({ profile }: { profile: LocationEvidence }) {
   return (
@@ -11,6 +12,7 @@ function Profile({ profile }: { profile: LocationEvidence }) {
         <strong>{profile.name}</strong>
         <span className={`gmap__tag gmap__tag--${profile.kind}`}>{profile.calibration ?? evidenceLabels[profile.kind]}</span>
       </div>
+      <p className="gmap__level">Evidence level <b>{evidenceLevel(profile.id, profile.kind === 'eval')}</b></p>
       <div className="gmap__years">
         {profile.byYear.map((count, index) => (
           <span key={openYears[index]}>
@@ -70,6 +72,8 @@ export default memo(function LocationEvidencePanel({ selected, benchmark, cities
           <li><b className="gmap__tag--raw">Calibration unavailable</b> — raw observations only.</li>
           <li><b className="gmap__tag--insuff">Insufficient observations</b> — no paired months or a failed coverage requirement.</li>
         </ul>
+        <h3>Evidence levels</h3>
+        <EvidenceScale />
         <p>A white ring marks the selected city. City colors always show calibration status. A city inside an evaluated region cannot inherit its results.</p>
       </details>
     </section>

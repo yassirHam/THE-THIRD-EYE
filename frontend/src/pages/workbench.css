@@ -235,6 +235,17 @@
 .wb__placenote strong { color: var(--ivory); }
 .wb__placenote p { margin: 2px 0 0; text-wrap: pretty; }
 
+.wb__level { font: 400 14px/1.5 var(--sans); color: var(--ivory-dim); }
+.wb__level summary { display: flex; align-items: center; gap: 10px; min-height: 32px; width: fit-content; cursor: pointer; color: var(--ivory); }
+.wb__level summary > span { text-decoration: underline dotted; text-underline-offset: 4px; }
+.wb__level ul, .gmap__evidence .wb__levels { margin: 8px 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+:is(.wb__level, .gmap__evidence) li:has(> .wb__levelmark) { display: flex; gap: 10px; align-items: flex-start; list-style: none; }
+.wb__level p { margin: 0; }
+.wb__levelmark { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; font: 600 14px/1 var(--ui); color: var(--ivory); border: 1px solid var(--ivory-dim); }
+.gmap__evidence li .wb__levelmark { border: 1px solid var(--ivory-dim); }
+.wb__levelmark.is-A, .gmap__evidence li .wb__levelmark.is-A { color: var(--void); background: var(--ivory); }
+.wb__levelmark.is-C, .gmap__evidence li .wb__levelmark.is-C { border-style: dashed; }
+
 /* Main split layout */
 .wb__body { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.55fr); gap: clamp(20px, 3.2vw, 48px); align-items: start; }
 .wb__side > * { min-width: 0; }
