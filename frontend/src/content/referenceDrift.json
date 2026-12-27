@@ -124,6 +124,29 @@
       "withheld": 47
     }
   },
+  "margin_relative": {
+    "0.10": {
+      "clear_aqua_changes": 63,
+      "issued": 38,
+      "correct": 38,
+      "wrong": 0,
+      "withheld": 34
+    },
+    "0.25": {
+      "clear_aqua_changes": 54,
+      "issued": 32,
+      "correct": 32,
+      "wrong": 0,
+      "withheld": 40
+    },
+    "0.50": {
+      "clear_aqua_changes": 40,
+      "issued": 23,
+      "correct": 23,
+      "wrong": 0,
+      "withheld": 49
+    }
+  },
   "california_baseline": {
     "2016-2018 (published)": {
       "clear_aqua_changes": 25,

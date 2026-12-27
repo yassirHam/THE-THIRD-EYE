@@ -43,6 +43,16 @@ The delay is real. Its effect on the comparison is unproven. Open-period agreeme
 | 0.020 | 41 | 30 | 30 | 0 |
 | 0.040 | 29 | 25 | 25 | 0 |
 
+**A margin that follows the month.** The same 0.01 is large in a quiet winter month and tiny in a big fire month. Here the margin is a share of the usual rate of that month in 2016–2018, never below 0.001. The three shares were chosen before looking at the scores, and all three are shown.
+
+| Margin | Clear Aqua changes | Directions given | Correct | Wrong |
+|---|---:|---:|---:|---:|
+| 10% of the usual rate | 63 | 38 | 38 | 0 |
+| 25% of the usual rate | 54 | 32 | 32 | 0 |
+| 50% of the usual rate | 40 | 23 | 23 | 0 |
+
+No answer becomes wrong. With the 10% margin, more small changes count as real, and the method stays silent on 25 of 63.
+
 **Aqua baseline.** California only, 37 months. The long calendar exists only there.
 
 | Baseline | Clear Aqua changes | Directions given | Correct | Wrong |

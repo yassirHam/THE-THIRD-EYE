@@ -6,6 +6,8 @@ The simple factor had a lower error than no correction in 15 of 42 boxes. Lowest
 
 This table was made after the open results were known. It describes these boxes and cannot be used to choose a method for one of them. Boxes can overlap, share weather and have few fires, so the rows are not independent tests. A factor from one box must not be used in another place.
 
+The same comparison is on the map in the [Research Lab](https://the-third-eye-redemption.vercel.app/lab?mode=expert): choose “All 62 cities”, then “Where does a simple correction help?”.
+
 Refresh with `python benchmark/city_method_table.py --write`.
 
 | City box | Months | No correction | Simple factor | Seasonal factor | Residual AI |

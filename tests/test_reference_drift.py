@@ -27,6 +27,14 @@ def test_published_decisions_are_reproduced_at_the_published_margin():
     assert study["margin"]["0.010"] == {"clear_aqua_changes": 48, "issued": 38, "correct": 38, "wrong": 0, "withheld": 34}
 
 
+def test_monthly_margins_never_change_which_months_are_scored():
+    study = drift.load(drift.OUT)["margin_relative"]
+    assert set(study) == {"0.10", "0.25", "0.50"}
+    for row in study.values():
+        assert row["issued"] + row["withheld"] == 72
+        assert row["correct"] + row["wrong"] == row["issued"]
+
+
 def test_overpass_is_counted_once_and_night_or_terra_rows_are_ignored():
     square = [[-121, 39], [-119, 39], [-119, 41], [-121, 41]]
     head = "latitude,longitude,acq_date,acq_time,satellite,daynight\n"

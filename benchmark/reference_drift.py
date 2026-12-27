@@ -8,6 +8,7 @@
 2. A naive rule (always answer "decrease") beside the published decisions.
 3. The published decisions under other change margins.
 4. California decisions under other Aqua baselines.
+5. The published decisions when the margin follows the usual activity of the month.
 Everything here was designed after the open results were known, so none of it is confirmatory.
 """
 from __future__ import annotations
@@ -27,6 +28,8 @@ REGIONS = {"GAUL-3218": "California", "GAUL-826": "British Columbia"}
 STABLE = range(2013, 2020)
 OPEN = range(2022, 2026)
 SEALED = {2020, 2021}
+RELATIVE_MARGINS = (0.10, 0.25, 0.50)
+MARGIN_FLOOR = 0.001  # a month with no usual fire would otherwise have a margin of zero
 
 
 def load(path: Path):
@@ -74,8 +77,9 @@ def score(cases, tau, baseline=None) -> dict:
     for c in cases:
         o, ai = c["observations"], c["predictions"]["residual_ai"]
         base = baseline(c) if baseline else o["aqua_baseline_rate"]
-        ref = direction(o["aqua_target_rate"] - base, tau)
-        call = direction(ai["target_rate"] - base, tau + ai["sigma_hat"])
+        margin = tau(base) if callable(tau) else tau
+        ref = direction(o["aqua_target_rate"] - base, margin)
+        call = direction(ai["target_rate"] - base, margin + ai["sigma_hat"])
         out["clear_aqua_changes"] += ref != 0
         out["issued"] += call != 0
         out["withheld"] += call == 0
@@ -131,6 +135,7 @@ def estimate() -> dict:
         "naive_always_decrease": {"clear_aqua_changes": sum(r != 0 for r in refs), "correct": refs.count(-1),
                                   "wrong": len(refs) - refs.count(-1)},
         "margin": {f"{t:.3f}": score(cases, t) for t in (0.005, 0.01, 0.02, 0.04)},
+        "margin_relative": {f"{r:.2f}": score(cases, lambda base, r=r: max(MARGIN_FLOOR, r * base)) for r in RELATIVE_MARGINS},
         "california_baseline": {"2016-2018 (published)": score(ca_cases, tau),
                                 **{f"{a}-{b}": score(ca_cases, tau, baseline(a, b))
                                    for a, b in ((2003, 2011), (2012, 2019), (2003, 2019))}},

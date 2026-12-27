@@ -33,6 +33,9 @@ written on 2026-12-06 as a separate pilot. It is fixed before that pilot's score
 
 ## Site
 
+- 2026-12-27 · Readable pictures on the home page cards, a map of where a simple correction helps, a test with a change margin
+  that follows the month, folded expert tables, and “change” in place of “trend” where one month is compared with 2016–2018.
+  No model, factor, margin or published score changed.
 - 2026-12-26 · Trend Passport (`/passport`), the Phantom Fire game (`/play`), a four-group menu, tours only on request,
   a glossary, corrected number formats and withheld labels. Added the `third_eye` audit tool, an open benchmark table,
   the Aqua drift study, a city table and a draft NOAA-20 protocol. No model, factor, margin or published score changed.
