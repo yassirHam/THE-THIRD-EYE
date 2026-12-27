@@ -6,6 +6,8 @@
  * years (2020–2021) and out-of-scope geographies are explicitly refused.
  */
 
+import { readHeadline, type Refusal, type RefusalCode } from './headline.ts'
+
 export type DirectionLabel = 'increase' | 'decrease' | 'within_margin' | 'insufficient_evidence' | 'unavailable'
 
 export interface MethodPrediction {
@@ -423,6 +425,8 @@ export function loadBenchmark(base: string): Promise<SensorSwitchBenchmark | nul
 export interface ClaimParseResult {
   status: 'matched' | 'sealed_refused' | 'out_of_scope' | 'needs_period' | 'unreadable'
   message: string
+  /** Why the sentence was not checked, for pages that explain it in another language. */
+  refusal?: Refusal
   matchedCase?: BenchmarkCase
   claimedDirection?: 'increase' | 'decrease' | 'no_change' | null
   verdictOnClaim?: 'supported' | 'contradicted' | 'insufficient_evidence'
@@ -431,149 +435,48 @@ export interface ClaimParseResult {
 /** Example shown whenever a sentence cannot be read. */
 export const CLAIM_TEMPLATE = "Try: '[California | British Columbia] fire activity [rose | fell | stayed flat] in [Month YYYY]'."
 
-// English and French month names and abbreviations (French accents are stripped before matching).
-const MONTH_PATTERNS: Array<[RegExp, number]> = [
-  [/\b(jan(?:uary)?|janv(?:ier)?)\b/i, 1],
-  [/\b(feb(?:ruary)?|fevr?(?:ier)?)\b/i, 2],
-  [/\b(mar(?:ch)?|mars)\b/i, 3],
-  [/\b(apr(?:il)?|avr(?:il)?)\b/i, 4],
-  [/\b(may|mai)\b/i, 5],
-  [/\b(jun(?:e)?|juin)\b/i, 6],
-  [/\b(jul(?:y)?|juil(?:let)?)\b/i, 7],
-  [/\b(aug(?:ust)?|aout)\b/i, 8],
-  [/\b(sep(?:t(?:ember)?)?|septembre)\b/i, 9],
-  [/\b(oct(?:ober|obre)?)\b/i, 10],
-  [/\b(nov(?:ember|embre)?)\b/i, 11],
-  [/\b(dec(?:ember|embre)?)\b/i, 12],
-]
+/** English sentence for each refusal. The passport page has the French and Arabic ones (src/passport/notices.ts). */
+function refusalMessage({ code, regionId, year }: Refusal): string {
+  const region = regionId === 'GAUL-3218' ? 'California' : 'British Columbia'
+  switch (code) {
+    case 'empty': return `Type a sentence to check. ${CLAIM_TEMPLATE}`
+    case 'unreadable': return `I couldn't read that claim. ${CLAIM_TEMPLATE}`
+    case 'no_region': return `I couldn't find an evaluated region in that sentence. Verdicts are issued only for California and British Columbia. ${CLAIM_TEMPLATE}`
+    case 'morocco': return 'The Research Lab evaluates the Northern Morocco Rif and Middle Atlas separately. Its results do not apply to the whole country or any of the 21 Moroccan city boxes. This claim checker covers California and British Columbia.'
+    case 'australia': return 'Northern Australia was a preregistered transfer pilot: only 22 of 48 months were eligible, below the minimum of 24, so no verdicts are issued there.'
+    case 'elsewhere': return 'That place is outside the two evaluated regions. Calibration factors are never copied to other places, so verdicts are issued only for California and British Columbia. US cities can be explored in the Research Lab.'
+    case 'sealed': return '2020–2021 is the sealed holdout. Its monthly verdicts are not shown, so they cannot leak into model choices. Pick a month in 2022–2025 (open) or 2019 (development).'
+    case 'one_place': return 'Check one evaluated region at a time. Other locations require separate calibration.'
+    case 'several': return `Check one region and one month at a time. ${CLAIM_TEMPLATE}`
+    case 'outcome': return 'This check covers the direction of satellite fire detection rates only. It cannot assess area burned, severity or other outcomes.'
+    case 'comparison': return 'This check compares each month with the same calendar month in the 2016–2018 Aqua baseline. It does not test another comparison period.'
+    case 'quantity': return 'This check tests direction of the satellite detection rate only. Remove any event count or change magnitude before checking the direction.'
+    case 'subregion': return 'This check covers California and British Columbia at the region level. It cannot assess a city, county or other subregion.'
+    case 'part_month': return 'Verdicts cover a whole calendar month. This check cannot assess a day, a week or part of a month.'
+    case 'year_out': return `${year} is outside the evaluated period. Evaluated months are 2022–2025 (open) and 2019 (development); 2020–2021 is sealed.`
+    case 'no_year': return `Found ${region}, but no year. Add a month and year in 2022–2025, for example "${region} fire activity rose in September 2022".`
+    case 'no_month': return `Found ${region} (${year}), but no month. Verdicts are monthly: add a month such as July or 07/${year}.`
+    case 'no_fire': return `Specify a fire detection trend. ${CLAIM_TEMPLATE}`
+    case 'not_a_statement': return `Write a statement about a past month, not a question or a forecast. ${CLAIM_TEMPLATE}`
+    case 'direction': return `State one direction directly (rise, fall or no change). ${CLAIM_TEMPLATE}`
+  }
+}
 
-const INCREASE_RE = /\b(increas\w*|higher|rose|risen|rise[sn]?|up|went\s+up|surged?|spiked?|jump\w*|doubl\w*|tripl\w*|grew|grow\w*|climb\w*|more\s+fires?|augment\w*|hausse|monte\w*|plus\s+de\s+feux)\b/i
-const DECREASE_RE = /\b(decreas\w*|lower|fell|fallen|falls?|down|went\s+down|drop\w*|declin\w*|shrank|halv\w*|less\s+fires?|fewer\s+fires?|reduc\w*|baiss\w*|diminu\w*|recul\w*|moins\s+de\s+feux)\b/i
-const FLAT_RE = /\b(unchanged|no\s+change|flat|stable|steady|similar|same|stayed\s+flat|inchang\w*)\b/i
-
-// Strip only a named, supported comparator before collecting years and directions.
-// Otherwise "same" reads as a flat trend and 2016–2018 as extra target years.
-const AQUA_BASELINE_RE = /\b(?:compared? (?:to|with|against)|relative to|versus|vs\.?|against|than|from) (?:the )?(?:same (?:calendar )?month (?:in|of|during|from) (?:the )?)?(?:2016 *- *2018 (?:modis )?aqua (?:([a-z]+) )?baseline|(?:modis )?aqua baseline (?:for |from |of )?2016 *- *2018)(?: for the same (?:calendar )?month)?\b/i
-
-// These predicates describe comparisons the benchmark does not make.
-const ALTERNATE_BASELINE_RE = /\b(?:month[-\s]+(?:over|on|to)[-\s]+month|year[-\s]+(?:over|on|to)[-\s]+year|m\/?o\/?m|y\/?o\/?y|(?:previous|prior|preceding|last|earlier|before)\s+(?:month|year|season)|(?:same|equivalent)\s+(?:month|period)\s+last\s+year|compared?\s+(?:to|with|against)|relative\s+to|versus|vs|par\s+rapport\s+a|comparee?\s+a|d['\u2019]un\s+mois\s+a\s+l['\u2019]autre|(?:mois|annee|saison)\s+(?:precedent\w*|derni(?:er|ere)))\b/i
-const RELATIVE_PERIOD_RE = /\b(?:(?:month|year|season) (?:ago|earlier|before|prior)|mois sur mois|en glissement (?:mensuel|annuel))\b/i
-const EVENT_COUNT_RE = /\b(?:counts?|totals?|tall(?:y|ies)|numbers?|incidents?|occurrences?|ignitions?|events?|nombre|departs? de feu|(?:more|fewer|less|additional|new) (?:wildfires|fires|hotspots|detections)|(?:plus|moins) d(?:e |')(?:feux|incendies))\b/i
-const NUMERIC_COUNT_RE = /\b(?:to|from|at|reached) \d+|\b\d+ (?:wildfires?|fires?|hotspots?|detections?)\b/i
-const NUMERIC_DATE_RE = /\b(?:20\d{2}[-/.](0?[1-9]|1[0-2])|(0?[1-9]|1[0-2])[-/.]20\d{2})\b/g
-const MAGNITUDE_RE = /(?:\b(?:doubl\w*|tripl\w*|quadrupl\w*|halv\w*|twice|moitie|twofold|threefold|pourcent)\b|\b\d+(?:[.,]\d+)?\s*(?:%|(?:percent(?:age)?|pour\s+cent|times|x|fois)\b)|\b(?:by|de)\s+\d+(?:[.,]\d+)?\b)/i
-const SUBREGION_RE = /\b(?:(?:northern|southern|eastern|western|central|coastal)\s+(?:california|british\s+columbia)|(?:california|californie|british\s+columbia|colombie[-\s]britannique)\s+(?:county|comte|coast)|county|city|comte)/i
-
-/** Other places people commonly ask about. Verdicts are only issued for the two evaluated regions. */
-const OTHER_PLACES: Array<[RegExp, string]> = [
-  [/\b(morocco|maroc|casablanca|tetouan|rabat|marrakech|tangier|tanger|fes|agadir)\b/i,
-    'The Research Lab evaluates the Northern Morocco Rif and Middle Atlas separately. Its results do not apply to the whole country or any of the 21 Moroccan city boxes. This claim checker covers California and British Columbia.'],
-  [/\b(australia|australie|top\s*end|darwin|queensland|new\s+south\s+wales|nsw)\b/i,
-    'Northern Australia was a preregistered transfer pilot: only 22 of 48 months were eligible, below the minimum of 24, so no verdicts are issued there.'],
-  [/\b(oregon|washington|arizona|colorado|texas|florida|hawaii|maui|nevada|alberta|canada|usa|united\s+states)\b/i,
-    'That place is outside the two evaluated regions. Calibration factors are never copied to other places, so verdicts are issued only for California and British Columbia. US cities can be explored in the Research Lab.'],
-]
+const REFUSAL_STATUS: Partial<Record<RefusalCode, ClaimParseResult['status']>> = {
+  empty: 'unreadable', unreadable: 'unreadable', several: 'unreadable', no_fire: 'unreadable', not_a_statement: 'unreadable', direction: 'unreadable',
+  sealed: 'sealed_refused', year_out: 'needs_period', no_year: 'needs_period', no_month: 'needs_period',
+}
 
 /** Deterministic parser for seasonal briefing sentences (no LLM decides scientific admissibility). Always returns a message. */
 export function evaluateBriefingClaim(text: string, benchmark: SensorSwitchBenchmark): ClaimParseResult {
-  const normalized = text.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[\u2010-\u2015\u2212]/g, '-').replace(/’/g, "'").replace(/\s+/g, ' ')
-  const baselineMonth = normalized.match(AQUA_BASELINE_RE)?.[1]
-  const clean = normalized.replace(AQUA_BASELINE_RE, ' ')
-  if (!clean) {
-    return { status: 'unreadable', message: `Type a sentence to check. ${CLAIM_TEMPLATE}` }
-  }
-
-  // Detect region
-  const ca = /\b(?:california|californie|ca|GAUL-3218)\b/i.test(clean)
-  const bc = /\b(?:british\s+columbia|colombie[-\s]britannique|b\.?c\.?|GAUL-826)\b/i.test(clean)
-  const regionId = ca ? 'GAUL-3218' : bc ? 'GAUL-826' : null
-
-  // Detect year and month (accepts "September 2022", "Sept 2022", "2022-09", "09/2022", "9/2022")
-  const years = Array.from(clean.matchAll(/\b(20\d{2})\b/g)).map((m) => Number(m[1]))
-  const months = new Set(MONTH_PATTERNS.filter(([re]) => re.test(clean)).map(([, m]) => m))
-  for (const match of clean.matchAll(NUMERIC_DATE_RE)) {
-    months.add(Number(match[1] ?? match[2]))
-  }
-  const [month] = months
-  const directions = [INCREASE_RE, DECREASE_RE, FLAT_RE].filter(re => re.test(clean))
-  const hasDirection = directions.length > 0
-
-  if (!regionId) {
-    for (const [re, msg] of OTHER_PLACES) {
-      if (re.test(clean)) return { status: 'out_of_scope', message: msg }
-    }
-    if (!years.length && !month && !hasDirection) {
-      return { status: 'unreadable', message: `I couldn't read that claim. ${CLAIM_TEMPLATE}` }
-    }
-    return {
-      status: 'out_of_scope',
-      message: `I couldn't find an evaluated region in that sentence. Verdicts are issued only for California and British Columbia. ${CLAIM_TEMPLATE}`,
-    }
-  }
-  const regionName = regionId === 'GAUL-3218' ? 'California' : 'British Columbia'
-
-  if (years.some((y) => y === 2020 || y === 2021)) {
-    return {
-      status: 'sealed_refused',
-      message: '2020–2021 is the sealed holdout. Its monthly verdicts are not shown, so they cannot leak into model choices. Pick a month in 2022–2025 (open) or 2019 (development).',
-    }
-  }
-  if (/\b(?:morocco|maroc|australia|australie|oregon|arizona|nevada|alberta|texas|florida)\b/i.test(clean)) {
-    return { status: 'out_of_scope', message: 'Check one evaluated region at a time. Other locations require separate calibration.' }
-  }
-  if ((ca && bc) || new Set(years).size > 1 || months.size > 1) {
-    return { status: 'unreadable', message: `Check one region and one month at a time. ${CLAIM_TEMPLATE}` }
-  }
-  if (/\b(?:burnt|burned|acres?|hectares?|severity|intensity|fatalities|emissions|temperature|rainfall|deaths|evacuations|superficie|brulee?|gravite)\b/i.test(clean)) {
-    return { status: 'out_of_scope', message: 'This check covers the direction of satellite fire detection rates only. It cannot assess area burned, severity or other outcomes.' }
-  }
-  const wrongMonth = baselineMonth && !MONTH_PATTERNS.some(([re, m]) => m === month && re.test(baselineMonth))
-  if (wrongMonth || ALTERNATE_BASELINE_RE.test(clean) || RELATIVE_PERIOD_RE.test(clean)) {
-    return { status: 'out_of_scope', message: 'This check compares each month with the same calendar month in the 2016–2018 Aqua baseline. It does not test another comparison period.' }
-  }
-  const withoutDates = clean.replace(NUMERIC_DATE_RE, ' ').replace(/\b(?:20\d{2}|GAUL-(?:826|3218))\b/gi, ' ')
-  if (EVENT_COUNT_RE.test(clean) || NUMERIC_COUNT_RE.test(withoutDates) || MAGNITUDE_RE.test(clean)) {
-    return { status: 'out_of_scope', message: 'This check tests direction of the satellite detection rate only. Remove any event count or change magnitude before checking the direction.' }
-  }
-  if (SUBREGION_RE.test(clean)) {
-    return { status: 'out_of_scope', message: 'This check covers California and British Columbia at the region level. It cannot assess a city, county or other subregion.' }
-  }
-  const targetYear = years.find((y) => [2019, 2022, 2023, 2024, 2025].includes(y))
-  if (!targetYear) {
-    return {
-      status: 'needs_period',
-      message: years.length
-        ? `${years[0]} is outside the evaluated period. Evaluated months are 2022–2025 (open) and 2019 (development); 2020–2021 is sealed.`
-        : `Found ${regionName}, but no year. Add a month and year in 2022–2025, for example "${regionName} fire activity rose in September 2022".`,
-    }
-  }
-  if (!month) {
-    return {
-      status: 'needs_period',
-      message: `Found ${regionName} (${targetYear}), but no month. Verdicts are monthly: add a month such as July or 07/${targetYear}.`,
-    }
-  }
-
-  const negated = /\b(?:not|never|neither|without|no(?!\s+change\b)|pas|aucune?|jamais|sans)\b|n['’]t\b/i.test(clean)
-  if (!/\b(?:fires?|wildfires?|hotspots?|detections?|feux|feu|incendies?)\b/i.test(clean)) {
-    return { status: 'unreadable', message: `Specify a fire detection trend. ${CLAIM_TEMPLATE}` }
-  }
-  if (directions.length !== 1 || negated) {
-    return { status: 'unreadable', message: `State one direction directly (rise, fall or no change). ${CLAIM_TEMPLATE}` }
-  }
-
-  const caseId = `${regionId}:${targetYear}-${String(month).padStart(2, '0')}`
+  const read = readHeadline(text)
+  if (!read.ok) return { status: REFUSAL_STATUS[read.code] ?? 'out_of_scope', message: refusalMessage(read), refusal: read }
+  const claimed = read.say
+  const caseId = `${read.regionId}:${read.year}-${String(read.month).padStart(2, '0')}`
   const found = benchmark.cases.find((c) => c.case_id === caseId)
   if (!found) {
-    return { status: 'out_of_scope', message: `No paired satellite record exists for ${regionName}, ${targetYear}-${String(month).padStart(2, '0')}.` }
+    return { status: 'out_of_scope', message: `No paired satellite record exists for ${read.regionId === 'GAUL-3218' ? 'California' : 'British Columbia'}, ${caseId.split(':')[1]}.` }
   }
-
-  // Detect claimed direction
-  let claimed: 'increase' | 'decrease' | 'no_change' | null = null
-  if (INCREASE_RE.test(clean)) claimed = 'increase'
-  else if (DECREASE_RE.test(clean)) claimed = 'decrease'
-  else if (FLAT_RE.test(clean)) claimed = 'no_change'
 
   const ai = found.predictions.residual_ai
   const where = `${found.region_name}, ${found.period_label}`
@@ -585,18 +488,16 @@ export function evaluateBriefingClaim(text: string, benchmark: SensorSwitchBench
     message = `${where}: not enough evidence. ${coverageSummary(found)} No trend is published for this month.`
   } else if (ai.is_abstention || ai.label === 'insufficient_evidence') {
     verdictOnClaim = 'insufficient_evidence'
-    message = `${where}: not enough evidence. The adjusted change stays inside the uncertainty gate, so The Third Eye stays silent. Do not publish ${claimed ? claimWord : 'a trend'} for this month.`
+    message = `${where}: not enough evidence. The adjusted change stays inside the uncertainty gate, so The Third Eye stays silent. Do not publish ${claimWord} for this month.`
   } else if (claimed === 'no_change') {
     verdictOnClaim = 'contradicted'
     message = `${where}: your sentence says no change, but the evidence supports ${ai.label === 'increase' ? 'a rise' : 'a drop'} that survives the satellite switch.`
-  } else if (claimed && claimed === ai.label) {
+  } else if (claimed === ai.label) {
     verdictOnClaim = 'supported'
     message = `${where}: supported for the direction of the satellite detection rate relative to the 2016–2018 Aqua baseline. The check does not verify individual fires or the size of a change.`
-  } else if (claimed && claimed !== ai.label) {
+  } else {
     verdictOnClaim = 'contradicted'
     message = `${where}: contradicted. Your sentence claims ${claimWord}, but the evidence supports ${ai.label === 'increase' ? 'a rise' : 'a drop'} (raw VIIRS alone says ${found.predictions.raw_handover.label.replace(/_/g, ' ')}).`
-  } else {
-    return { status: 'unreadable', message: CLAIM_TEMPLATE }
   }
 
   return { status: 'matched', message, matchedCase: found, claimedDirection: claimed, verdictOnClaim }

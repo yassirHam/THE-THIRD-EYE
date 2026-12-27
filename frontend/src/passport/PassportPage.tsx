@@ -6,10 +6,12 @@ import { FACTS } from '../content/facts'
 import { setPageTitle } from '../content/pageTitles'
 import referenceDrift from '../content/referenceDrift.json'
 import { evaluateBriefingClaim, loadBenchmark, type SensorSwitchBenchmark } from '../mission/benchmarkLoader'
+import type { Refusal } from '../mission/headline'
 import '../pages/methods.css'
 import { asLang, LANGS, monthName, perHundredThousand, REGION_IDS, regionName, type Lang } from './lang'
+import { noticeText } from './notices'
 import { MAX_GEOJSON_CHARS, readArea, type AreaError } from './ownArea'
-import { asSay, buildPassport, type Say } from './passport'
+import { asSay, buildPassport, passportVerdict, type Say } from './passport'
 import './passport.css'
 import { T } from './text'
 
@@ -51,7 +53,7 @@ export default function PassportPage() {
   const t = T[lang]
   const [bench, setBench] = useState<SensorSwitchBenchmark | null | undefined>(undefined)
   const [text, setText] = useState(() => params.get('claim') ?? '')
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState<{ english: string; refusal?: Refusal } | null>(null)
   const [copied, setCopied] = useState('')
   const result = useRef<HTMLElement>(null)
   const [issued] = useState(() => new Date().toISOString().slice(0, 10))
@@ -85,10 +87,10 @@ export default function PassportPage() {
     if (!bench) return
     const r = evaluateBriefingClaim(sentence, bench)
     if (r.status === 'matched' && r.matchedCase && r.claimedDirection) {
-      setNotice('')
+      setNotice(null)
       update({ case: r.matchedCase.case_id, say: r.claimedDirection })
       result.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
-    } else setNotice(r.message)
+    } else setNotice({ english: r.message, refusal: r.refusal })
   }
 
   // A shared link may carry a sentence instead of a month.
@@ -101,7 +103,7 @@ export default function PassportPage() {
   })
 
   const pick = (region: string, year: number, month: number) =>
-    { setNotice(''); update({ case: `${region}:${year}-${String(month).padStart(2, '0')}` }) }
+    { setNotice(null); update({ case: `${region}:${year}-${String(month).padStart(2, '0')}` }) }
 
   const link = () => {
     const p = new URLSearchParams({ case: active?.case_id ?? DEFAULT_CASE, say })
@@ -153,7 +155,12 @@ export default function PassportPage() {
               <button type="submit" className="pp__go" disabled={!bench}>{t.check}</button>
             </div>
           </form>
-          {notice && <p className="pp__notice" role="status" dir="ltr" lang="en">{notice}</p>}
+          {notice && <p className="pp__notice" role="status">{noticeText(notice.refusal, notice.english, lang)}</p>}
+          {notice?.refusal && bench && (
+            <MissingDate refusal={notice.refusal} bench={bench} lang={lang}
+              onYear={(year) => setNotice({ english: notice.english, refusal: { ...notice.refusal!, code: 'no_month', year } })}
+              onCase={(id, s) => { setNotice(null); update({ case: id, say: s }) }} />
+          )}
           <p className="pp__or">{t.or}</p>
           <div className="pp__pickers">
             <label>{t.place}
@@ -172,7 +179,7 @@ export default function PassportPage() {
               </select>
             </label>
             <label>{t.headlineSays}
-              <select value={say} disabled={!active} onChange={(e) => { setNotice(''); update({ say: e.target.value as Say }) }}>
+              <select value={say} disabled={!active} onChange={(e) => { setNotice(null); update({ say: e.target.value as Say }) }}>
                 {(['increase', 'decrease', 'no_change'] as const).map((s) => <option key={s} value={s}>{t.say[s]}</option>)}
               </select>
             </label>
@@ -235,6 +242,34 @@ export default function PassportPage() {
         <OwnArea lang={lang} />
         <p className="doc__back"><Link to="/play">{t.toPlay}</Link> · <Link to="/methods">{t.toMethods}</Link> · <Link to="/pilot">{t.toPilot}</Link></p>
       </main>
+    </div>
+  )
+}
+
+/** Most real headlines give a place and a direction but no full date. Keep what was understood and ask for the rest. */
+function MissingDate({ refusal, bench, lang, onYear, onCase }: {
+  refusal: Refusal; bench: SensorSwitchBenchmark; lang: Lang; onYear: (year: number) => void; onCase: (caseId: string, say: Say) => void
+}) {
+  const t = T[lang]
+  const { code, regionId, year, month, say } = refusal
+  if ((code !== 'no_year' && code !== 'no_month') || !regionId || !say) return null
+  const cases = bench.cases.filter((c) => c.region_id === regionId && (year ? c.year === year : c.month === month))
+  const needMonth = year !== undefined
+  return (
+    <div className="pp__missing" role="group" aria-label={needMonth ? t.month : t.year}>
+      <p>{needMonth ? t.pickMonth : t.pickYear}</p>
+      <div>
+        {!needMonth && !month
+          ? YEARS.map((y) => <button key={y} type="button" onClick={() => onYear(y)}>{y}</button>)
+          : cases.map((c) => {
+              const verdict = passportVerdict(c, say)
+              return (
+                <button key={c.case_id} type="button" className={`is-${verdict}`} onClick={() => onCase(c.case_id, say)}>
+                  {needMonth ? monthName(c.month, lang) : c.year}<small>{t.verdicts[verdict]}</small>
+                </button>
+              )
+            })}
+      </div>
     </div>
   )
 }

@@ -48,6 +48,36 @@ const checks = [
     await page.locator('.pp__notice').waitFor()
     assert.equal(await page.locator('.pp__card').count(), 0)
   }],
+  ['passport: an Arabic headline is read, and a refusal is explained in Arabic', async () => {
+    const page = await open()
+    await go(page, claim('ارتفاع نشاط الحرائق في كولومبيا البريطانية في سبتمبر 2022', 'ar'))
+    await page.locator('.pp__card--supported').waitFor()
+    await page.locator('#pp-claim').fill('تضاعف الحرائق في كاليفورنيا في يوليو 2024')
+    await page.locator('.pp__ask button[type=submit]').click()
+    assert.match(await page.locator('.pp__notice').innerText(), /كمية/)
+    assert.equal(await page.locator('.pp__card').count(), 0)
+  }],
+  ['passport: a headline without a date asks for the year, then the month', async () => {
+    const page = await open()
+    await go(page, claim('California fire activity fell'))
+    await page.locator('.pp__missing button', { hasText: '2024' }).click()
+    assert.equal(await page.locator('.pp__missing button').count(), 12)
+    const july = page.locator('.pp__missing button', { hasText: 'July' })
+    assert.match(await july.innerText(), /Impossible to say/)
+    const axe = await new AxeBuilder({ page }).include('.pp__ask').analyze()
+    assert.deepEqual(axe.violations.map((v) => v.id), [])
+    await july.click()
+    await page.locator('.pp__card--cannot_say').waitFor()
+    assert.match(await page.locator('.pp__claim').innerText(), /fell in California in July 2024/)
+  }],
+  ['passport: the 3D library is not downloaded', async () => {
+    const page = await open()
+    const files = []
+    page.on('request', (r) => files.push(r.url()))
+    await go(page, '/passport')
+    await page.locator('.pp__card').waitFor()
+    assert.deepEqual(files.filter((f) => /\/three-/.test(f)), [])
+  }],
   ['passport: another place is not evaluated', async () => {
     const page = await open()
     await go(page, '/passport')

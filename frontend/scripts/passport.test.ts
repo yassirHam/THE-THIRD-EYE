@@ -6,10 +6,13 @@ import { readFileSync } from 'node:fs'
 import { evaluateBriefingClaim, type SensorSwitchBenchmark } from '../src/mission/benchmarkLoader.ts'
 import { LANGS, monthYear, perHundredThousand } from '../src/passport/lang.ts'
 import { readArea } from '../src/passport/ownArea.ts'
+import { noticeText } from '../src/passport/notices.ts'
 import { buildPassport, claimText, passportVerdict, type Say } from '../src/passport/passport.ts'
 import { T } from '../src/passport/text.ts'
 import { aiCall, betPoints, CHANCE, cleanCode, duelFor, headlineFor, playable, tally, type Confidence } from '../src/play/games.ts'
 import { PLAY } from '../src/play/text.ts'
+// @ts-expect-error plain script without types
+import { score } from './headline-score.mjs'
 
 const bench = JSON.parse(readFileSync(new URL('../public/artifacts/ieee_benchmark/sensor_switch_benchmark.json', import.meta.url), 'utf8')) as SensorSwitchBenchmark
 const byId = (id: string) => bench.cases.find((c) => c.case_id === id)!
@@ -17,21 +20,71 @@ const SAYS: Say[] = ['increase', 'decrease', 'no_change']
 
 test('the passport and the headline checker give the same verdict for every month', () => {
   for (const c of bench.cases) for (const say of SAYS) {
-    const r = evaluateBriefingClaim(claimText(c, say, 'en').replace('did not change', 'stayed flat'), bench)
+    const r = evaluateBriefingClaim(claimText(c, say, 'en'), bench)
     assert.equal(r.status, 'matched', `${c.case_id} ${say}: ${r.message}`)
     assert.equal(r.matchedCase?.case_id, c.case_id)
     assert.equal(r.verdictOnClaim === 'insufficient_evidence' ? 'cannot_say' : r.verdictOnClaim, passportVerdict(c, say), `${c.case_id} ${say}`)
   }
 })
 
-test('French headlines written by the site are read back correctly', () => {
-  for (const c of bench.cases) for (const say of ['increase', 'decrease'] as Say[]) {
-    const r = evaluateBriefingClaim(claimText(c, say, 'fr'), bench)
-    assert.equal(r.status, 'matched', `${claimText(c, say, 'fr')} ${r.message}`)
-    assert.equal(r.claimedDirection, say)
+test('headlines written by the site are read back correctly in the three languages', () => {
+  for (const { id } of LANGS) {
+    for (const c of bench.cases) for (const say of SAYS) {
+      const r = evaluateBriefingClaim(claimText(c, say, id), bench)
+      assert.equal(r.matchedCase?.case_id, c.case_id, `${claimText(c, say, id)} ${r.message}`)
+      assert.equal(r.claimedDirection, say)
+    }
+    assert.equal(evaluateBriefingClaim(T[id].placeholder, bench).status, 'matched')
   }
-  assert.equal(evaluateBriefingClaim(T.fr.placeholder, bench).status, 'matched')
-  assert.equal(evaluateBriefingClaim(T.en.placeholder, bench).status, 'matched')
+})
+
+test('the sentence we advise is itself supported when checked again', () => {
+  let n = 0
+  for (const { id } of LANGS) for (const c of bench.cases) {
+    if (passportVerdict(c, 'increase') === 'cannot_say') continue
+    const { sentence } = buildPassport(c, 'increase', id, '', null)
+    assert.equal(evaluateBriefingClaim(sentence, bench).verdictOnClaim, 'supported', sentence)
+    n += 1
+  }
+  assert.ok(n > 100)
+})
+
+test('headline sets: no wrong reading, and no loss of understanding', () => {
+  for (const [set, least] of [['dev', 63], ['test', 62]] as const) {
+    const { rows, summary } = score(set)
+    assert.deepEqual(rows.filter((r) => r.outcome === 'wrong').map((r) => r.text), [])
+    assert.ok(summary.all.ok >= least, `${set}: ${summary.all.ok}`)
+  }
+})
+
+test('a headline without its month keeps what was understood, in the reader’s language', () => {
+  const r = evaluateBriefingClaim('Les feux ont augmenté en Californie en 2024', bench)
+  assert.deepEqual(r.refusal, { ok: false, code: 'no_month', regionId: 'GAUL-3218', year: 2024, month: undefined, say: 'increase' })
+  assert.match(noticeText(r.refusal, r.message, 'fr'), /en Californie, 2024/)
+  assert.match(noticeText(r.refusal, r.message, 'ar'), /كاليفورنيا/)
+  assert.equal(noticeText(r.refusal, r.message, 'en'), r.message)
+})
+
+test('words that look like a place, a month or a direction are not mistaken', () => {
+  const read = (t: string) => evaluateBriefingClaim(t, bench).claimedDirection
+  for (const t of [
+    'Ça chauffe : les feux augmentent en juillet 2024', // "ca" without its accent
+    'Baja California fires rose in July 2024',
+    'Colombie : les feux augmentent en juillet 2024',
+    'The Park Fire grows in California in July 2024', // one named fire
+    'Le feu progresse en Californie en juillet 2024',
+    'California fires rose in early July 2024',
+    'California fires rose since July 2024',
+    'Northern B.C. fire activity rose in September 2022',
+    'Les feux n’augmentent plus en Californie en juillet 2024',
+    'Les feux augmenteront en Californie en juillet 2025',
+    'California fires may rise in July 2025',
+    'It is false that California fires rose in July 2024',
+    'سترتفع الحرائق في كاليفورنيا في يوليو 2025',
+    'قد ترتفع الحرائق في كاليفورنيا في يوليو 2025',
+  ]) assert.equal(read(t), undefined, t)
+  assert.equal(read('لقد ارتفع نشاط الحرائق في كاليفورنيا في يوليو 2024'), 'increase')
+  assert.equal(read('California fire activity fell in July 2024'), 'decrease')
 })
 
 test('an incomplete month never gives a direction, in any language', () => {

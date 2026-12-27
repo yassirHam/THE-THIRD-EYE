@@ -1,0 +1,109 @@
+lang	label	headline
+en	CA 2024-07 increase	California wildfire activity surges in July 2024
+en	CA 2022-09 decrease	Fire activity in California eased in September 2022
+en	BC 2023-08 increase	British Columbia: wildfire activity climbed sharply in August 2023
+en	BC 2022-07 decrease	Wildfire activity across B.C. dipped in July 2022
+en	CA 2025-01 increase	January 2025 brought heightened fire activity to California
+en	CA 2023-06 no_change	California fire activity held steady in June 2023
+en	BC 2024-05 no_change	Little change in B.C. fire activity in May 2024
+en	BC 2025-06 increase	BC wildfires intensify in June 2025
+en	CA 2019-10 decrease	Californian fires were less active in October 2019
+en	CA 2024-11 no_change	California fires did not change in November 2024
+en	BC 2022-10 increase	Oct. 2022: fires on the rise in British Columbia
+en	CA 2023-08 decrease	A quieter August 2023 for California fires
+en	BC 2019-08 decrease	Fire activity plunged in British Columbia in August 2019
+en	CA 2025-09 decrease	Fire detections in California tumbled in September 2025
+en	BC 2023-05 increase	B.C. sees spike in fire activity in May 2023
+en	CA 2022-07 no_change	No significant change in California fire activity in July 2022
+en	CA 2024-06 increase	Fires flare up in California in June 2024
+en	BC 2025-08 decrease	Wildfire activity slowed in British Columbia in August 2025
+en	CA 2023-10 decrease	California's fire activity was down in 10/2023
+en	BC 2024-07 increase	British Columbia fire activity soared in July 2024
+en	CA 2022-05 increase	Stronger fire activity detected over California in May 2022
+en	refuse:sealed	California fires surged in August 2020
+en	refuse:sealed	B.C. fire activity eased in July 2021
+en	refuse:place	Oregon fires surged in August 2024
+en	refuse:place	Southern California fire activity fell in January 2025
+en	refuse:place	Fire activity eased in Greece in August 2023
+en	refuse:period	California fire activity rose in 2024
+en	refuse:period	British Columbia fires eased last summer
+en	refuse:period	California fire activity rose in July 2026
+en	refuse:quantity	California wildfires doubled in July 2024
+en	refuse:quantity	B.C. records 400 new wildfires in August 2023
+en	refuse:outcome	Burned area in California soared in July 2024
+en	refuse:comparison	B.C. fire activity eased in August 2023 compared with a year earlier
+en	refuse:unclear	California fires did not rise in July 2024
+en	refuse:unclear	Will California fire activity fall in September 2025?
+en	refuse:unclear	California house prices rose in July 2024
+fr	CA 2024-07 increase	Californie : forte hausse des feux en juillet 2024
+fr	CA 2022-09 decrease	L’activité des feux recule en Californie en septembre 2022
+fr	BC 2023-08 increase	Les incendies s’intensifient en Colombie-Britannique en août 2023
+fr	BC 2022-07 decrease	Accalmie sur le front des feux en Colombie-Britannique en juillet 2022
+fr	CA 2025-01 increase	Les feux ont bondi en Californie en janvier 2025
+fr	CA 2023-06 no_change	Les feux n’ont pas changé en Californie en juin 2023
+fr	BC 2024-05 no_change	Activité des feux stable en Colombie-Britannique en mai 2024
+fr	BC 2025-06 increase	L’activité des incendies progresse en Colombie-Britannique en juin 2025
+fr	CA 2019-10 decrease	Baisse des feux californiens en octobre 2019
+fr	CA 2024-11 no_change	Aucun changement de l’activité des feux en Californie en novembre 2024
+fr	BC 2022-10 increase	Feux en hausse en octobre 2022 en Colombie-Britannique
+fr	CA 2023-08 decrease	Les incendies se calment en Californie en août 2023
+fr	BC 2019-08 decrease	L’activité des feux a chuté en Colombie-Britannique en août 2019
+fr	CA 2025-09 decrease	Les détections de feux s’effondrent en Californie en septembre 2025
+fr	BC 2023-05 increase	Les feux ont explosé en Colombie-Britannique en mai 2023
+fr	CA 2022-07 no_change	L’activité des feux reste stable en Californie en juillet 2022
+fr	CA 2024-06 increase	Regain d’activité des feux en Californie en juin 2024
+fr	BC 2025-08 decrease	Ralentissement des incendies en Colombie-Britannique en août 2025
+fr	CA 2023-10 decrease	Californie, 10/2023 : l’activité des feux est en baisse
+fr	BC 2024-07 increase	Flambée des feux en Colombie-Britannique en juillet 2024
+fr	CA 2022-05 increase	Les feux sont plus actifs en Californie en mai 2022
+fr	refuse:sealed	Les feux explosent en Californie en août 2020
+fr	refuse:sealed	Colombie-Britannique : les incendies reculent en juillet 2021
+fr	refuse:place	Les feux bondissent au Portugal en août 2024
+fr	refuse:place	Les incendies reculent dans le sud de la Californie en janvier 2025
+fr	refuse:place	Baisse des feux de forêt au Maroc en août 2023
+fr	refuse:period	Les feux ont augmenté en Californie en 2024
+fr	refuse:period	Les incendies reculent en Colombie-Britannique cet été
+fr	refuse:period	Hausse des feux en Californie en juillet 2026
+fr	refuse:quantity	Deux fois plus de feux en Californie en juillet 2024
+fr	refuse:quantity	400 nouveaux incendies en Colombie-Britannique en août 2023
+fr	refuse:outcome	Les surfaces brûlées explosent en Californie en juillet 2024
+fr	refuse:comparison	Les feux reculent en Colombie-Britannique en août 2023 par rapport à l’année dernière
+fr	refuse:unclear	Les feux n’ont pas augmenté en Californie en juillet 2024
+fr	refuse:unclear	Les feux vont-ils baisser en Californie en septembre 2025 ?
+fr	refuse:unclear	Les loyers augmentent en Californie en juillet 2024
+ar	CA 2024-07 increase	ارتفاع نشاط الحرائق في كاليفورنيا في يوليو 2024
+ar	CA 2022-09 decrease	انخفاض نشاط الحرائق في كاليفورنيا في سبتمبر 2022
+ar	BC 2023-08 increase	تصاعد الحرائق في كولومبيا البريطانية في أغسطس 2023
+ar	BC 2022-07 decrease	تراجع نشاط الحرائق في كولومبيا البريطانية في يوليوز 2022
+ar	CA 2025-01 increase	حرائق كاليفورنيا تزداد في يناير 2025
+ar	CA 2023-06 no_change	لم يتغير نشاط الحرائق في كاليفورنيا في يونيو 2023
+ar	BC 2024-05 no_change	استقرار نشاط الحرائق في كولومبيا البريطانية في ماي 2024
+ar	BC 2025-06 increase	زيادة نشاط الحرائق في كولومبيا البريطانية خلال شهر يونيو 2025
+ar	CA 2019-10 decrease	انخفض نشاط الحرائق في كاليفورنيا في أكتوبر 2019
+ar	CA 2024-11 no_change	نشاط الحرائق مستقر في كاليفورنيا في نونبر 2024
+ar	BC 2022-10 increase	ارتفعت الحرائق في كولومبيا البريطانية في تشرين الأول 2022
+ar	CA 2023-08 decrease	هدوء الحرائق في كاليفورنيا في غشت 2023
+ar	BC 2019-08 decrease	تراجعت حرائق الغابات في كولومبيا البريطانية في آب 2019
+ar	CA 2025-09 decrease	هبوط حاد في نشاط الحرائق بكاليفورنيا في شتنبر 2025
+ar	BC 2023-05 increase	قفزة في نشاط الحرائق في كولومبيا البريطانية في مايو 2023
+ar	CA 2022-07 no_change	لا تغيير في نشاط الحرائق في كاليفورنيا في تموز 2022
+ar	CA 2024-06 increase	اشتداد الحرائق في كاليفورنيا في يونيو ٢٠٢٤
+ar	BC 2025-08 decrease	تقلص نشاط الحرائق في كولومبيا البريطانية في أغسطس 2025
+ar	CA 2023-10 decrease	كاليفورنيا 10/2023: انخفاض نشاط الحرائق
+ar	BC 2024-07 increase	الحرائق تشتد في كولومبيا البريطانية في يوليو 2024
+ar	CA 2022-05 increase	نشاط الحرائق أعلى في كاليفورنيا في مايو 2022
+ar	refuse:sealed	ارتفاع نشاط الحرائق في كاليفورنيا في أغسطس 2020
+ar	refuse:sealed	تراجع الحرائق في كولومبيا البريطانية في يوليو 2021
+ar	refuse:place	ارتفاع الحرائق في الجزائر في أغسطس 2023
+ar	refuse:place	انخفاض نشاط الحرائق في جنوب كاليفورنيا في يناير 2025
+ar	refuse:place	تراجع حرائق الغابات في المغرب في غشت 2023
+ar	refuse:period	ارتفاع نشاط الحرائق في كاليفورنيا في 2024
+ar	refuse:period	تراجع الحرائق في كولومبيا البريطانية هذا الصيف
+ar	refuse:period	ارتفاع نشاط الحرائق في كاليفورنيا في يوليو 2026
+ar	refuse:quantity	تضاعف الحرائق في كاليفورنيا في يوليو 2024
+ar	refuse:quantity	ارتفاع عدد الحرائق في كولومبيا البريطانية في أغسطس 2023
+ar	refuse:outcome	ارتفاع المساحات المحروقة في كاليفورنيا في يوليو 2024
+ar	refuse:comparison	تراجع نشاط الحرائق في كولومبيا البريطانية في أغسطس 2023 مقارنة بالعام الماضي
+ar	refuse:unclear	لم يرتفع نشاط الحرائق في كاليفورنيا في يوليو 2024
+ar	refuse:unclear	هل ينخفض نشاط الحرائق في كاليفورنيا في سبتمبر 2025؟
+ar	refuse:unclear	ارتفاع أسعار المنازل في كاليفورنيا في يوليو 2024

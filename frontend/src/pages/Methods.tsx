@@ -364,6 +364,13 @@ export default function Methods() {
             (a_H is recomputed inside each fold), and it grows with the fire rate and with missing coverage. If Δ sits inside the band,
             the answer is "not enough evidence".
           </p>
+          <h3 id="headlines">Reading a headline</h3>
+          <p>
+            The Trend Passport reads English, French and Arabic with fixed word lists. It finds the place, the month and the direction; the rules above
+            give the verdict. On 108 headlines kept aside, it read 61 of 63 correctly (12 before) and made no wrong reading, where a small learned
+            classifier made at least 27. We wrote these headlines ourselves, so real press is harder.{' '}
+            <a href={`${REPO}/blob/ieee/submission/benchmark/headlines/README.md`}>Test set and limits</a>.
+          </p>
         </section>
 
         <section id="metrics" className="doc__section">

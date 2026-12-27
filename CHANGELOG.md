@@ -45,6 +45,12 @@ written on 2026-12-06 as a separate pilot. It is fixed before that pilot's score
 
 ## Site
 
+- **2026-12-27** · The Trend Passport reads headlines in Arabic as well as English and French, explains every refusal in the
+  reader's language, and asks for the missing month instead of giving up. On 108 headlines kept aside: 61 of 63 read correctly
+  (12 before), 0 wrong readings (4 before); [test set and limits](benchmark/headlines/README.md). Reading pages no longer download the
+  3D library. The film highlights the right chapter with reduced motion, and the phone menu fits on one row,
+  and the home page opens faster when you come back to it.
+  No verdict, model, factor or margin changed.
 - 2026-12-27 · Readable pictures on the home page cards, a map of where a simple correction helps, a test with a change margin
   that follows the month, folded expert tables, and “change” in place of “trend” where one month is compared with 2016–2018.
   No model, factor, margin or published score changed.
