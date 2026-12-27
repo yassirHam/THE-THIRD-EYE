@@ -137,9 +137,9 @@ export default function PassportPage() {
         <div className="pp__top">
           <p className="doc__kicker">{t.kicker}</p>
           <LangSwitch lang={lang} onChange={(l) => update({ lang: l })} />
-          <span dir="ltr" lang="en">
+          <span>
             {/* The only tour on the site that opens by itself, once. */}
-            <PageTour tourKey="passport" autoOpen ready={Boolean(passport)} steps={[
+            <PageTour tourKey="passport" autoOpen translated ready={Boolean(passport)} steps={[
               { id: 'claim', selector: '.pp__ask', title: '1. Give a headline', body: 'Type a sentence, or pick a place, a month and a direction.' },
               { id: 'verdict', selector: '.pp__card', title: '2. Read the verdict', body: 'It can be supported, contradicted, or impossible to say. The reasons are below it.' },
               { id: 'share', selector: '.pp__actions', title: '3. Take it with you', body: 'Copy the sentence you can defend, share the link, or print the passport.' },

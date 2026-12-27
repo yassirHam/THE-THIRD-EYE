@@ -8,3 +8,9 @@
   font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Geeza Pro', sans-serif;
 }
 svg [lang='ar'], [lang='ar'] svg text { letter-spacing: 0; font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', sans-serif; }
+
+/* Charts keep time and zero on the left, whatever the language. */
+[dir='rtl'] :is(.ms__track, .orez-samechart__bars, .orez-samechart__scale, .orez-cityspark) { direction: ltr; }
+/* French labels are longer: leave the bottom bar on one line. The current page is already marked in it. */
+@media (max-width: 1400px) { .sitenav[lang='fr'] .sitenav__here { display: none; } }
+[dir='rtl'] .ms__preset, [dir='rtl'] .ms__filmbanner { text-align: start; }

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useT, useTextDir } from '../i18n'
+import { EnglishOnly } from '../i18n/LangSelect'
 import './spotlight-tour.css'
 
 export interface TourStep {
@@ -23,6 +25,8 @@ export interface SpotlightTourProps {
   onFinish?: () => void
   /** Tours open on request (“? Tour”). Only the Trend Passport opens one by itself, on a first visit. */
   autoOpen?: boolean
+  /** The page translates its steps: their text goes through the dictionary. */
+  translated?: boolean
 }
 
 interface BoxRect {
@@ -62,7 +66,12 @@ export default function SpotlightTour({
   replayNonce,
   onFinish,
   autoOpen = false,
+  translated = false,
 }: SpotlightTourProps) {
+  const t = useT()
+  const text = useTextDir()
+  const step = translated ? t : (s: string) => s
+  const stepText = translated ? {} : ({ lang: 'en', dir: 'ltr' } as const)
   const [open, setOpen] = useState(false)
   const [stepIdx, setStepIdx] = useState(0)
   const [rect, setRect] = useState<BoxRect | null>(null)
@@ -261,7 +270,7 @@ export default function SpotlightTour({
   const isLast = stepIdx + 1 >= steps.length
 
   return createPortal(
-    <div className="stour" role="dialog" aria-modal="false" aria-label={`Interactive walkthrough: ${currentStep.title}`}>
+    <div className="stour" role="dialog" aria-modal="false" aria-label={`${t('Interactive walkthrough')}: ${step(currentStep.title)}`}>
       {/* Non-blocking dimming cutout around the live target so users can click right through */}
       {rect ? (() => {
         const clampedTop = Math.max(4, rect.top - pad)
@@ -289,6 +298,7 @@ export default function SpotlightTour({
       {/* Coachmark card positioned beside/above/below the spotlight */}
       <div
         ref={card}
+        {...text}
         className={`stour__card stour__card--${placement}`}
         style={{
           top: Math.max(12, Math.min(cardTop, vh - estCardH - 12)),
@@ -298,7 +308,7 @@ export default function SpotlightTour({
       >
         <div className="stour__head">
           <div className="stour__meta">
-            <span className="stour__badge">Quick Tour · {stepIdx + 1} / {steps.length}</span>
+            <span className="stour__badge">{t('Quick Tour')} · {stepIdx + 1} / {steps.length}</span>
             <div className="stour__pips" aria-hidden="true">
               {steps.map((s, i) => (
                 <span
@@ -312,33 +322,34 @@ export default function SpotlightTour({
             type="button"
             className="stour__close"
             onClick={closeTour}
-            title="Skip entire tour (Esc)"
+            title={t('Skip entire tour (Esc)')}
           >
-            Skip tour ×
+            {t('Skip tour')} ×
           </button>
         </div>
 
-        <h3 className="stour__title">{currentStep.title}</h3>
-        <p className="stour__body">{currentStep.body}</p>
+        {!translated && <EnglishOnly />}
+        <h3 className="stour__title" {...stepText}>{step(currentStep.title)}</h3>
+        <p className="stour__body" {...stepText}>{step(currentStep.body)}</p>
         {currentStep.actionHint && (
-          <p className="stour__hint">{currentStep.actionHint}</p>
+          <p className="stour__hint" {...stepText}>{step(currentStep.actionHint)}</p>
         )}
 
         <div className="stour__actions">
           <div className="stour__left">
             {stepIdx > 0 && (
               <button type="button" className="stour__btn stour__btn--ghost" onClick={prevStep}>
-                ← Back
+                {t('←')} {t('Back')}
               </button>
             )}
             {!isLast && (
               <button type="button" className="stour__btn stour__btn--quiet" onClick={nextStep}>
-                Skip step
+                {t('Skip step')}
               </button>
             )}
           </div>
           <button type="button" className="stour__btn stour__btn--primary" onClick={nextStep}>
-            {isLast ? 'Start exploring ✓' : 'Next →'}
+            {isLast ? `${t('Start exploring')} ✓` : `${t('Next')} ${t('→')}`}
           </button>
         </div>
       </div>

@@ -1,3 +1,7 @@
+import { useLang, useT, useTextDir, type T } from '../i18n'
+import { dataText, useDataText } from '../i18n/data'
+import { EnglishOnly } from '../i18n/LangSelect'
+import type { Lang } from '../passport/lang'
 import { cityStatus } from '../lab/globalCitiesLoader'
 import { CityScores } from '../lab/CityAudit'
 import MonthPicker from './MonthPicker'
@@ -53,39 +57,55 @@ function monthNameOf(periodLabel: string): string {
   return periodLabel.split(' ')[0] || periodLabel
 }
 
-function blockDateLabel(periodLabel: string, days: number[]): string {
-  const m = monthNameOf(periodLabel)
+function blockDateLabel(periodLabel: string, days: number[], lang: Lang): string {
+  const m = dataText(lang, monthNameOf(periodLabel))
   if (!days.length) return m
-  return `${m} ${days[0]}–${days[days.length - 1]}`
+  const range = `${days[0]}–${days[days.length - 1]}`
+  return lang === 'en' ? `${m} ${range}` : `${range} ${m}`
 }
 
-function buildConclusionSentence(c: BenchmarkCase): { sentence: string; detail: string; mood: ProfessorMood } {
+/** Coverage in the reader's language. The data file states it in English. */
+function coverageText(c: BenchmarkCase, lang: Lang, t: T): string {
+  if (lang === 'en') return coverageSummary(c)
+  const v = c.coverage_check
+  const days = t('Aqua {a}/{n} days, VIIRS {v}/{n} days.', { a: v.aqua_days_with_file, v: v.viirs_days_with_file, n: v.days_in_period })
+  return v.ineligible_reasons.includes('low_processed_coverage') ? `${days} ${t('Part of the study area was not processed.')}` : days
+}
+
+function buildConclusionSentence(c: BenchmarkCase, lang: Lang, t: T): { sentence: string; detail: string; mood: ProfessorMood } {
   const ai = c.predictions.residual_ai
   const ref = c.reference_aqua_to_aqua
+  const place = dataText(lang, c.region_name)
+  const period = dataText(lang, c.period_label)
   if (!c.paired_comparison_eligible) {
     return {
-      sentence: `Insufficient coverage for ${c.period_label}. ${coverageSummary(c)}`,
-      detail: dateReplay(c) || 'The comparison requires complete daily files and a fully processed footprint.',
+      sentence: `${t('Insufficient coverage for {period}.', { period })} ${coverageText(c, lang, t)}`,
+      detail: (lang === 'en' && dateReplay(c)) || t('The comparison requires complete daily files and a fully processed footprint.'),
       mood: 'thinking',
     }
   }
   if (ai.label === 'insufficient_evidence') {
     const gate = (c.practical_margin_tau + (ai.sigma_hat ?? 0)).toFixed(4)
     return {
-      sentence: `Evidence is insufficient for ${c.region_name} in ${c.period_label}: the adjusted shift stays inside the ±${gate} sensor-switch uncertainty band.`,
-      detail: ai.withhold_reason ?? `Cross-sensor calibration error could still flip the direction, so the verdict is withheld.`,
+      sentence: t('Evidence is insufficient for {place} in {period}: the adjusted shift stays inside the ±{gate} sensor-switch uncertainty band.', { place, period, gate }),
+      detail: (lang === 'en' && ai.withhold_reason) || t('Cross-sensor calibration error could still flip the direction, so the verdict is withheld.'),
       mood: 'thinking',
     }
   }
-  const verb = ai.label === 'increase' ? 'rose' : 'fell'
+  const rose = ai.label === 'increase'
   const agrees = ref.label === ai.label
   return {
     sentence: agrees
-      ? `The estimated fire detection rate in ${c.region_name} ${verb} in ${c.period_label}, and same-sensor MODIS Aqua agrees.`
-      : `Adjusted VIIRS estimates fire ${verb} in ${c.region_name} (${c.period_label}), though same-sensor MODIS Aqua reads ${LABEL_PLAIN[ref.label] ?? ref.label}.`,
-    detail: `Residual AI estimates ${fmtRate(ai.target_rate)} vs. the ${c.baseline_label} of ${fmtRate(c.observations.aqua_baseline_rate)} (clear of the ±${(c.practical_margin_tau + (ai.sigma_hat ?? 0)).toFixed(4)} gate).`,
+      ? t(rose ? 'The estimated fire detection rate in {place} rose in {period}, and same-sensor MODIS Aqua agrees.' : 'The estimated fire detection rate in {place} fell in {period}, and same-sensor MODIS Aqua agrees.', { place, period })
+      : t(rose ? 'Adjusted VIIRS estimates fire rose in {place} ({period}), though same-sensor MODIS Aqua reads {label}.' : 'Adjusted VIIRS estimates fire fell in {place} ({period}), though same-sensor MODIS Aqua reads {label}.', { place, period, label: t(LABEL_PLAIN[ref.label] ?? ref.label) }),
+    detail: t('Residual AI estimates {rate} vs. the {baseline} of {base} (clear of the ±{gate} gate).', { rate: fmtRate(ai.target_rate), baseline: baselineText(c, lang, t), base: fmtRate(c.observations.aqua_baseline_rate), gate: (c.practical_margin_tau + (ai.sigma_hat ?? 0)).toFixed(4) }),
     mood: agrees ? 'correct' : 'thinking',
   }
+}
+
+/** "2016–2018 Aqua September baseline". */
+function baselineText(c: BenchmarkCase, lang: Lang, t: T): string {
+  return lang === 'en' ? c.baseline_label : t('2016–2018 Aqua baseline for {month}', { month: dataText(lang, monthNameOf(c.period_label)) })
 }
 
 export interface GuidedFireCasesProps {
@@ -127,6 +147,13 @@ export default function GuidedFireCases({
   onOpenSimulator,
   onTestHeadline,
 }: GuidedFireCasesProps) {
+  const t = useT()
+  const lang = useLang()
+  const text = useTextDir()
+  const d = useDataText()
+  const english = lang === 'en' ? {} : ({ lang: 'en', dir: 'ltr' } as const)
+  const place = d(activeCase.region_name)
+  const period = d(activeCase.period_label)
   const [showCaseSwitcher, setShowCaseSwitcher] = useState(false)
   const [showSameSensorAqua, setShowSameSensorAqua] = useState(false)
   const [placeScope, setPlaceScope] = useState<'statewide' | 'cities' | 'transfer'>('statewide')
@@ -215,7 +242,7 @@ export default function GuidedFireCases({
       .filter((x): x is { item: BenchmarkCase; tag: string } => x !== null)
   }, [bench.cases])
 
-  const conclusion = useMemo(() => buildConclusionSentence(activeCase), [activeCase])
+  const conclusion = useMemo(() => buildConclusionSentence(activeCase, lang, t), [activeCase, lang, t])
 
   // Scientific provenance derived strictly from the activeCase driving the verdict
   const verdictWhyDetails: WhyDetailItem[] = useMemo(() => {
@@ -238,7 +265,7 @@ export default function GuidedFireCases({
     const ar = revealedBlock.after_reveal
     return [
       { label: 'Simulated gap', value: `${activeReplay.mask_label} (${activeReplay.before_masked.visible_days_count}/${activeReplay.days_in_month} visible days before reveal)` },
-      { label: 'Revealed 3-day block', value: `${blockDateLabel(activeReplay.period_label, revealedBlock.days)} · ${revealedBlock.revealed_viirs_d.toLocaleString('en-US')} fire / ${revealedBlock.revealed_viirs_o.toLocaleString('en-US')} clear cell-days (VIIRS ${revealedBlock.revealed_viirs_rate.toFixed(4)})` },
+      { label: 'Revealed 3-day block', value: `${blockDateLabel(activeReplay.period_label, revealedBlock.days, 'en')} · ${revealedBlock.revealed_viirs_d.toLocaleString('en-US')} fire / ${revealedBlock.revealed_viirs_o.toLocaleString('en-US')} clear cell-days (VIIRS ${revealedBlock.revealed_viirs_rate.toFixed(4)})` },
       { label: 'Updated 24-day estimate', value: `VIIRS ${ar.combined_viirs_rate.toFixed(4)} → Residual AI ${ar.ai_pred_rate.toFixed(4)} (Δ ${ar.ai_effect_vs_baseline >= 0 ? '+' : ''}${ar.ai_effect_vs_baseline.toFixed(4)})` },
       { label: 'Decision gate', value: `Practical margin ±${activeReplay.practical_margin_tau} + OOF σ (${ar.ai_sigma.toFixed(4)}) = ±${ar.ai_gate_threshold.toFixed(4)}` },
       { label: 'Full-month Aqua reference', value: `${LABEL_PLAIN[activeReplay.aqua_reference_direction]} (${activeReplay.aqua_full_target_rate.toFixed(4)} vs. baseline ${activeReplay.aqua_baseline_rate.toFixed(4)})` },
@@ -248,26 +275,26 @@ export default function GuidedFireCases({
 
   // Build Orez's step copy and real primary action
   const orezConfig = useMemo(() => {
-    const directIntro = fromStory
+    const directIntro = t(fromStory
       ? 'Continuing from Story Mode — now let’s test a real NASA fire month together.'
-      : 'Fire Cases checks whether an apparent fire trend still holds across a satellite switch and missing days.'
+      : 'Fire Cases checks whether an apparent fire trend still holds across a satellite switch and missing days.')
 
     if (placeScope === 'cities' && selectedCity) {
       const isCal = cityStatus(selectedCity) === 'calibrated_local'
       return {
-        stepTitle: 'Explore 62 live NASA cities',
+        stepTitle: t('Explore 62 live NASA cities'),
         nextPreview: 'Return to a 5-step statewide investigation',
-        question: `What do real NASA satellites observe over ${selectedCity.name} (${selectedCity.country})?`,
+        question: t('What do real NASA satellites observe over {city} ({country})?', { city: selectedCity.name, country: t(selectedCity.country) }),
         lines: [
           isCal
-            ? `${selectedCity.name} is locally calibrated on its own 2016–2018 overlap (${selectedCity.audit?.n_paired_eligible ?? selectedCity.eval_2022_2025.n_paired_eligible} paired months).`
-            : `${selectedCity.name} shows raw NASA LP DAAC observations only — we never copy California or British Columbia factors here.`,
-          'Pick another US or Morocco city on the right, or jump back to a step-by-step California or British Columbia case.',
+            ? t('{city} is locally calibrated on its own 2016–2018 overlap ({n} paired months).', { city: selectedCity.name, n: selectedCity.audit?.n_paired_eligible ?? selectedCity.eval_2022_2025.n_paired_eligible })
+            : t('{city} shows raw NASA LP DAAC observations only — we never copy California or British Columbia factors here.', { city: selectedCity.name }),
+          t('Pick another US or Morocco city here, or jump back to a step-by-step California or British Columbia case.'),
         ],
         mood: (isCal ? 'explaining' : 'thinking') as ProfessorMood,
-        fromStoryNote: `${globalCities?.auditSummary ? 'V2 city audit' : 'Historical V1 rates'} · ${globalCities?.auditSummary?.n_calibrated ?? globalCities?.progress.n_cities_calibrated} calibrated locally and ${globalCities?.auditSummary?.n_raw_only ?? globalCities?.progress.n_cities_raw_only} raw-only. No city inherits regional results.`,
+        fromStoryNote: `${t(globalCities?.auditSummary ? 'V2 city audit' : 'Historical V1 rates')} · ${t('{a} calibrated locally and {b} raw-only. No city inherits regional results.', { a: globalCities?.auditSummary?.n_calibrated ?? globalCities?.progress.n_cities_calibrated ?? '—', b: globalCities?.auditSummary?.n_raw_only ?? globalCities?.progress.n_cities_raw_only ?? '—' })}`,
         primaryAction: {
-          label: 'Next: Step through British Columbia, Sep 2022 →',
+          label: `${t('Next: {name}', { name: d('British Columbia, Sep 2022') })} ${t('→')}`,
           onClick: () => {
             setPlaceScope('statewide')
             onSelectCase('GAUL-826:2022-09')
@@ -276,31 +303,31 @@ export default function GuidedFireCases({
         },
         secondaryActions: [
           {
-            label: 'Back to California, Jun 2025',
+            label: d('California, Jun 2025'),
             onClick: () => {
               setPlaceScope('statewide')
               onSelectCase('GAUL-3218:2025-06')
               onStepChange(1)
             },
           },
-          { label: 'Open in Expert', onClick: () => onOpenExpert('case') },
+          { label: t('Open in Expert'), onClick: () => onOpenExpert('case') },
         ],
       }
     }
 
     if (placeScope === 'transfer' && transferReport) {
       return {
-        stepTitle: 'Northern Australia transfer pilot',
+        stepTitle: t('Northern Australia transfer pilot'),
         nextPreview: 'Investigate a complete evaluated month',
-        question: `Can we score ${transferReport.region.name} under the frozen transfer rules?`,
+        question: t('Can we score {place} under the frozen transfer rules?', { place: lang === 'en' ? transferReport.region.name : t('Northern Australia') }),
         lines: [
-          `Only ${transferReport.eligible_evaluation_months} of 48 evaluation months passed paired NASA coverage — below our preregistered 24-month gate.`,
-          'So test scores stay closed instead of cherry-picking partial savanna months.',
+          t('Only {n} of 48 evaluation months passed paired NASA coverage — below our preregistered 24-month gate.', { n: transferReport.eligible_evaluation_months }),
+          t('So test scores stay closed instead of cherry-picking partial savanna months.'),
         ],
         mood: 'thinking' as ProfessorMood,
-        fromStoryNote: `Preregistered regional transfer pilot (${transferReport.footprint_cells.toLocaleString('en-US')} native 1 km cells · ${transferReport.protocol_version}).`,
+        fromStoryNote: t('Preregistered regional transfer pilot ({cells} native 1 km cells · {version}).', { cells: transferReport.footprint_cells.toLocaleString('en-US'), version: transferReport.protocol_version ?? '' }),
         primaryAction: {
-          label: 'Next: Investigate California missing-days case →',
+          label: `${t('Next: Investigate California missing-days case')} ${t('→')}`,
           onClick: () => {
             setPlaceScope('statewide')
             onSelectCase('GAUL-3218:2024-07')
@@ -309,113 +336,113 @@ export default function GuidedFireCases({
         },
         secondaryActions: [
           {
-            label: 'Explore 62 live cities',
+            label: t('Explore 62 live cities'),
             onClick: () => setPlaceScope('cities'),
           },
-          { label: 'Open in Expert', onClick: () => onOpenExpert('case') },
+          { label: t('Open in Expert'), onClick: () => onOpenExpert('case') },
         ],
       }
     }
 
     if (clampedStep === 1) {
       return {
-        stepTitle: GUIDED_STEP_NAMES[0],
+        stepTitle: t(GUIDED_STEP_NAMES[0]),
         nextPreview: GUIDED_STEP_NAMES[1],
-        question: `Did fire activity change in ${activeCase.region_name} in ${activeCase.period_label}?`,
+        question: t('Did fire activity change in {place} in {period}?', { place, period }),
         lines: [
-          `Let’s look at ${activeCase.region_name} in ${activeCase.period_label}.`,
-          'Can we tell whether fire activity changed, or could switching satellites explain it?',
+          t('Let’s look at {place} in {period}.', { place, period }),
+          t('Can we tell whether fire activity changed, or could switching satellites explain it?'),
         ],
         mood: 'thinking' as ProfessorMood,
         fromStoryNote: directIntro,
         primaryAction: {
-          label: 'Start with this month →',
+          label: `${t('Start with this month')} ${t('→')}`,
           onClick: () => onStepChange(2),
         },
         secondaryActions: [
-          { label: 'Open in Expert', onClick: () => onOpenExpert('case') },
+          { label: t('Open in Expert'), onClick: () => onOpenExpert('case') },
         ],
       }
     }
 
     if (clampedStep === 2) {
       return {
-        stepTitle: GUIDED_STEP_NAMES[1],
+        stepTitle: t(GUIDED_STEP_NAMES[1]),
         nextPreview: GUIDED_STEP_NAMES[2],
-        question: 'What are the two satellites and the historical baseline showing?',
+        question: t('What are the two satellites and the historical baseline showing?'),
         lines: [
-          'The top bar is the usual fire level for this month, measured by the old satellite (MODIS Aqua) in 2016–2018.',
-          'The next bars show this month from the new satellite (VIIRS): raw, then adjusted to the old satellite’s scale. Compare each one with the dashed line.',
+          t('The top bar is the usual fire level for this month, measured by the old satellite (MODIS Aqua) in 2016–2018.'),
+          t('The next bars show this month from the new satellite (VIIRS): raw, then adjusted to the old satellite’s scale. Compare each one with the dashed line.'),
         ],
         mood: 'explaining' as ProfessorMood,
         fromStoryNote: null,
         primaryAction: {
-          label: 'Next: Read the verdict →',
+          label: `${t('Next: {name}', { name: t('Read the verdict') })} ${t('→')}`,
           onClick: () => onStepChange(3),
         },
         secondaryActions: [
-          { label: showSameSensorAqua ? 'Hide MODIS Aqua check' : 'Show same-sensor Aqua check', onClick: () => setShowSameSensorAqua((v) => !v) },
+          { label: t(showSameSensorAqua ? 'Hide MODIS Aqua check' : 'Show same-sensor Aqua check'), onClick: () => setShowSameSensorAqua((v) => !v) },
         ],
       }
     }
 
     if (clampedStep === 3) {
       const nextCaseId = activeCase.region_id === 'GAUL-3218' ? 'GAUL-826:2022-09' : 'GAUL-3218:2025-06'
-      const nextCaseLabel = activeCase.region_id === 'GAUL-3218' ? 'British Columbia, Sep 2022' : 'California, Jun 2025 (3-day replay)'
+      const nextCaseLabel = d(activeCase.region_id === 'GAUL-3218' ? 'British Columbia, Sep 2022' : 'California, Jun 2025')
       return {
-        stepTitle: GUIDED_STEP_NAMES[2],
+        stepTitle: t(GUIDED_STEP_NAMES[2]),
         nextPreview: hasReplay ? GUIDED_STEP_NAMES[3] : `Try another place: ${nextCaseLabel}`,
-        question: 'What can we actually conclude for this month?',
+        question: t('What can we actually conclude for this month?'),
         lines: [conclusion.sentence, conclusion.detail],
         mood: conclusion.mood,
         fromStoryNote: null,
         primaryAction: hasReplay
           ? {
-              label: 'Next: What if 9 days were missing? →',
+              label: `${t('Next: What if 9 days were missing?')} ${t('→')}`,
               onClick: () => {
                 onRevealBlockIdx(null)
                 onStepChange(4)
               },
             }
           : {
-              label: `Next: Try ${nextCaseLabel} →`,
+              label: `${t('Next: {name}', { name: nextCaseLabel })} ${t('→')}`,
               onClick: () => {
                 onSelectCase(nextCaseId)
                 onStepChange(1)
               },
             },
         secondaryActions: [
-          { label: 'Choose another month', onClick: () => onStepChange(1) },
+          { label: t('Choose another month'), onClick: () => onStepChange(1) },
           ...(onOpenSimulator && activeCase.split === 'open_applicability_2022_2025'
-            ? [{ label: 'Simulate outages & k* →', onClick: onOpenSimulator }]
+            ? [{ label: `${t('Simulate outages & k*')} ${t('→')}`, onClick: onOpenSimulator }]
             : []),
-          { label: 'Open in Expert', onClick: () => onOpenExpert('case') },
+          { label: t('Open in Expert'), onClick: () => onOpenExpert('case') },
         ],
       }
     }
 
     if (clampedStep === 4 && activeReplay) {
       const winnerBlk = activeReplay.candidate_blocks[activeReplay.winner_block_index]
-      const winnerLabel = blockDateLabel(activeReplay.period_label, winnerBlk.days)
+      const winnerLabel = blockDateLabel(activeReplay.period_label, winnerBlk.days, lang)
       return {
-        stepTitle: GUIDED_STEP_NAMES[3],
+        stepTitle: t(GUIDED_STEP_NAMES[3]),
         nextPreview: GUIDED_STEP_NAMES[4],
-        question: `Imagine nine days were missing from ${activeReplay.period_label}. Which three days would you recover?`,
+        question: t('Imagine nine days were missing from {period}. Which three days would you recover?', { period: d(activeReplay.period_label) }),
         lines: [
-          `This simulation uses the ${activeReplay.before_masked.visible_days_count} visible days. Even after recovering three days, six are missing and the public calendar would still withhold the comparison.`,
-          'Pick a block to see how it changes the estimate, or let the uncertainty-spread rule choose.',
+          t('This simulation uses the {n} visible days. Even after recovering three days, six are missing and the public calendar would still withhold the comparison.', { n: activeReplay.before_masked.visible_days_count }),
+          t('Pick a block to see how it changes the estimate, or let the uncertainty-spread rule choose.'),
         ],
         mood: 'thinking' as ProfessorMood,
         fromStoryNote: null,
         primaryAction: {
-          label: `Pick for me: ${winnerLabel} →`,
+          label: `${t('Pick for me: {days}', { days: winnerLabel })} ${t('→')}`,
           onClick: () => {
             onRevealBlockIdx(winnerBlk.block_index)
             onStepChange(5)
           },
         },
         secondaryActions: [
-          { label: 'Open in Expert', onClick: () => onOpenExpert('results') },
+          { label: t('Open in Expert'), onClick: () => onOpenExpert('results') },
         ],
       }
     }
@@ -423,31 +450,36 @@ export default function GuidedFireCases({
     // Step 5: Compare choices
     if (activeReplay && revealedBlock) {
       const ar = revealedBlock.after_reveal
-      const pickedLabel = blockDateLabel(activeReplay.period_label, revealedBlock.days)
+      const pickedLabel = blockDateLabel(activeReplay.period_label, revealedBlock.days, lang)
       const aiPick = activeReplay.candidate_blocks.find((b) => b.selected_by.includes('ai_evidence_selector'))
       const spreadPick = activeReplay.candidate_blocks.find((b) => b.selected_by.includes('uncertainty_aware_spread'))
+      const lost = aiPick?.after_reveal.outcome_vs_before === 'lost_correct'
       const selectorNote = aiPick
-        ? aiPick.after_reveal.outcome_vs_before === 'lost_correct'
-          ? `Our AI selector picked ${blockDateLabel(activeReplay.period_label, aiPick.days)} here, and that was the wrong choice. The model-assisted uncertainty-spread rule had the highest net score in these trials${spreadPick ? ` (here it picked ${blockDateLabel(activeReplay.period_label, spreadPick.days)})` : ''}. We show this failure on purpose.`
-          : `Our AI selector picked ${blockDateLabel(activeReplay.period_label, aiPick.days)} here. The model-assisted uncertainty-spread rule had the highest net score in these trials${spreadPick ? ` (here it picked ${blockDateLabel(activeReplay.period_label, spreadPick.days)})` : ''}.`
+        ? [
+            t(lost ? 'Our AI selector picked {days} here, and that was the wrong choice.' : 'Our AI selector picked {days} here.', { days: blockDateLabel(activeReplay.period_label, aiPick.days, lang) }),
+            spreadPick
+              ? t('The model-assisted uncertainty-spread rule had the highest net score in these trials (here it picked {days}).', { days: blockDateLabel(activeReplay.period_label, spreadPick.days, lang) })
+              : t('The model-assisted uncertainty-spread rule had the highest net score in these trials.'),
+            ...(lost ? [t('We show this failure on purpose.')] : []),
+          ].join(' ')
         : null
 
       // End screen: shown after the visitor presses Finish.
       if (finished) {
         const nextCaseId = activeCase.region_id === 'GAUL-3218' ? 'GAUL-826:2022-09' : 'GAUL-3218:2024-07'
-        const nextCaseLabel = activeCase.region_id === 'GAUL-3218' ? 'British Columbia, Sep 2022' : 'California, Jul 2024'
+        const nextCaseLabel = d(activeCase.region_id === 'GAUL-3218' ? 'British Columbia, Sep 2022' : 'California, Jul 2024')
         return {
-          stepTitle: 'Case complete',
+          stepTitle: t('Case complete'),
           nextPreview: `Try ${nextCaseLabel}, open Expert, or test a headline`,
-          question: `You audited ${activeCase.region_name}, ${activeCase.period_label}. Here is what you learned.`,
+          question: t('You audited {place}, {period}. Here is what you learned.', { place, period }),
           lines: [
-            `You compared ${comparedBlocks.length} different 3-day recoveries. The same budget of three days can keep a correct verdict or lose it, depending on which days you recover.`,
-            selectorNote ?? 'The Third Eye only publishes a direction when it survives the uncertainty gate.',
+            t('You compared {n} different 3-day recoveries. The same budget of three days can keep a correct verdict or lose it, depending on which days you recover.', { n: comparedBlocks.length }),
+            selectorNote ?? t('The Third Eye only publishes a direction when it survives the uncertainty gate.'),
           ],
           mood: 'correct' as ProfessorMood,
           fromStoryNote: null,
           primaryAction: {
-            label: `Try another case: ${nextCaseLabel} →`,
+            label: `${t('Try another case: {name}', { name: nextCaseLabel })} ${t('→')}`,
             onClick: () => {
               setFinished(false)
               onRevealBlockIdx(null)
@@ -456,9 +488,9 @@ export default function GuidedFireCases({
             },
           },
           secondaryActions: [
-            ...(onOpenSimulator ? [{ label: 'Simulate outages & k* →', onClick: onOpenSimulator }] : []),
-            { label: 'Open Expert', onClick: () => onOpenExpert('case') },
-            { label: 'Test a headline', onClick: () => onTestHeadline?.() },
+            ...(onOpenSimulator ? [{ label: `${t('Simulate outages & k*')} ${t('→')}`, onClick: onOpenSimulator }] : []),
+            { label: t('Open in Expert'), onClick: () => onOpenExpert('case') },
+            { label: t('Test a headline'), onClick: () => onTestHeadline?.() },
           ],
         }
       }
@@ -473,68 +505,69 @@ export default function GuidedFireCases({
         activeReplay.candidate_blocks.find((b) => b.block_index !== revealedBlock.block_index && !comparedBlocks.includes(b.block_index))
       // After one comparison the visitor has seen the point; offer Finish instead of another toggle.
       const canFinish = comparedBlocks.length >= 2 || !altBlock
-      const altLabel = altBlock && !canFinish ? blockDateLabel(activeReplay.period_label, altBlock.days) : null
+      const altLabel = altBlock && !canFinish ? blockDateLabel(activeReplay.period_label, altBlock.days, lang) : null
 
+      const dir = t(activeReplay.aqua_reference_direction)
       let line1 = ''
       let line2 = ''
       let mood: ProfessorMood = 'explaining'
       if (ar.outcome_vs_before === 'kept_correct') {
-        line1 = `Revealing ${pickedLabel} preserved the correct ${activeReplay.aqua_reference_direction} conclusion (rate error ${ar.abs_error_vs_aqua.toFixed(4)}).`
+        line1 = t('Revealing {days} preserved the correct {dir} conclusion (rate error {error}).', { days: pickedLabel, dir, error: ar.abs_error_vs_aqua.toFixed(4) })
         line2 = altLabel
-          ? `Now compare ${altLabel} to see why choosing different days changes the verdict.`
-          : 'Try another place or open Expert to inspect the full benchmark.'
+          ? t('Now compare {days} to see why choosing different days changes the verdict.', { days: altLabel })
+          : t('Try another place or open Expert to inspect the full benchmark.')
         mood = 'correct'
       } else if (ar.outcome_vs_before === 'lost_correct') {
-        line1 = `Revealing ${pickedLabel} pulled the estimate inside the uncertainty gate, withdrawing the correct ${activeReplay.aqua_reference_direction} conclusion.`
+        line1 = t('Revealing {days} pulled the estimate inside the uncertainty gate, withdrawing the correct {dir} conclusion.', { days: pickedLabel, dir })
         line2 = altLabel
-          ? `Compare ${altLabel} next to see how a different 3-day choice preserves the conclusion.`
-          : 'Try another block to compare how the choice affects the conclusion.'
+          ? t('Compare {days} next to see how a different 3-day choice preserves the conclusion.', { days: altLabel })
+          : t('Try another block to compare how the choice affects the conclusion.')
         mood = 'wrong'
       } else if (ar.outcome_vs_before === 'recovered_correct') {
-        line1 = `Revealing ${pickedLabel} pushed the shift past the uncertainty gate, recovering the correct ${activeReplay.aqua_reference_direction} conclusion.`
+        line1 = t('Revealing {days} pushed the shift past the uncertainty gate, recovering the correct {dir} conclusion.', { days: pickedLabel, dir })
         line2 = activeReplay.case_id === 'GAUL-3218:2025-09'
-          ? 'In September 2025 any of the 3 blocks recovers the verdict; try California, June 2025 to see where choosing which block matters.'
-          : 'Compare another block or explore another place.'
+          ? t('In September 2025 any of the 3 blocks recovers the verdict; try California, June 2025 to see where choosing which block matters.')
+          : t('Compare another block or explore another place.')
         mood = 'correct'
       } else {
-        line1 = `Revealing ${pickedLabel} left the verdict as ${LABEL_PLAIN[ar.ai_verdict] ?? ar.ai_verdict}.`
-        line2 = altLabel ? `Compare ${altLabel} to see whether another 3-day window changes the result.` : 'Explore another place or open Expert.'
+        line1 = t('Revealing {days} left the verdict as {label}.', { days: pickedLabel, label: t(LABEL_PLAIN[ar.ai_verdict] ?? ar.ai_verdict) })
+        line2 = altLabel ? t('Compare {days} to see whether another 3-day window changes the result.', { days: altLabel }) : t('Explore another place or open Expert.')
       }
 
       if (canFinish && selectorNote) line2 = selectorNote
 
       return {
-        stepTitle: GUIDED_STEP_NAMES[4],
+        stepTitle: t(GUIDED_STEP_NAMES[4]),
         nextPreview: canFinish ? 'Finish this case' : `Compare ${altLabel}`,
-        question: 'What did revealing those three days change?',
+        question: t('What did revealing those three days change?'),
         lines: [line1, line2],
         mood,
         fromStoryNote: null,
         primaryAction: canFinish
           ? {
-              label: 'Finish this case →',
+              label: `${t('Finish this case')} ${t('→')}`,
               onClick: () => setFinished(true),
             }
           : {
-              label: `Next: Compare ${altLabel} →`,
+              label: `${t('Next: Compare {days}', { days: altLabel ?? '' })} ${t('→')}`,
               onClick: () => onRevealBlockIdx(altBlock!.block_index),
             },
         secondaryActions: [
-          { label: 'Choose another month', onClick: () => { onRevealBlockIdx(null); onStepChange(1) } },
-          { label: 'Open in Expert', onClick: () => onOpenExpert('case') },
+          { label: t('Choose another month'), onClick: () => { onRevealBlockIdx(null); onStepChange(1) } },
+          { label: t('Open in Expert'), onClick: () => onOpenExpert('case') },
         ],
       }
     }
 
     return {
-      stepTitle: GUIDED_STEP_NAMES[4],
+      stepTitle: t(GUIDED_STEP_NAMES[4]),
       nextPreview: 'Pick a 3-day block to inspect',
-      question: 'Choose a 3-day block to inspect.',
-      lines: ['Pick any 3-day block on the right to see how it updates the verdict.'],
+      question: t('Choose a 3-day block to inspect.'),
+      lines: [t('Pick any 3-day block to see how it updates the verdict.')],
       mood: 'explaining' as ProfessorMood,
       fromStoryNote: null,
       primaryAction: undefined,
-      secondaryActions: [{ label: 'Open in Expert', onClick: () => onOpenExpert('case') }],
+      secondaryActions: [{ label: t('Open in Expert'), onClick: () => onOpenExpert('case') }],
     }
   }, [
     activeCase,
@@ -559,6 +592,11 @@ export default function GuidedFireCases({
     showCaseSwitcher,
     showSameSensorAqua,
     transferReport,
+    t,
+    d,
+    lang,
+    place,
+    period,
   ])
 
   const baseRate = activeCase.observations.aqua_baseline_rate
@@ -584,7 +622,7 @@ export default function GuidedFireCases({
   }
 
   return (
-    <div className={`orez-stage ${paused ? 'orez-stage--paused' : ''}`}>
+    <div className={`orez-stage ${paused ? 'orez-stage--paused' : ''}`} {...text}>
       <div className="orez-stage__rail">
         <OrezGuide
           step={placeScope === 'statewide' ? clampedStep : 1}
@@ -608,7 +646,7 @@ export default function GuidedFireCases({
       <div className="orez-stage__main">
       {/* ONE NAMED STEP BAR: where am I, what comes next. Earlier steps are clickable. */}
       {placeScope === 'statewide' && (
-        <ol className="gfc-steps" aria-label={`Step ${clampedStep} of ${totalSteps}`}>
+        <ol className="gfc-steps" aria-label={t('Step {n} of {total}', { n: clampedStep, total: totalSteps })}>
           {GUIDED_STEP_NAMES.slice(0, totalSteps).map((name, i) => {
             const n = i + 1
             const state = n < clampedStep ? 'done' : n === clampedStep ? 'now' : 'todo'
@@ -616,10 +654,10 @@ export default function GuidedFireCases({
               <li key={name} className={`gfc-steps__item is-${state}`} aria-current={state === 'now' ? 'step' : undefined}>
                 {state === 'done' ? (
                   <button type="button" onClick={() => { if (n < 5) onRevealBlockIdx(null); onStepChange(n) }}>
-                    <span className="gfc-steps__n" aria-hidden="true">✓</span>{name}
+                    <span className="gfc-steps__n" aria-hidden="true">✓</span>{t(name)}
                   </button>
                 ) : (
-                  <span><span className="gfc-steps__n" aria-hidden="true">{n}</span>{name}</span>
+                  <span><span className="gfc-steps__n" aria-hidden="true">{n}</span>{t(name)}</span>
                 )}
               </li>
             )
@@ -629,15 +667,15 @@ export default function GuidedFireCases({
 
       {/* PLACE CHOOSER: only when choosing a case (step 1) or browsing cities / the transfer pilot */}
       {(placeScope !== 'statewide' || clampedStep === 1) && (
-      <div className="orez-scopebar" role="group" aria-label="Choose a place" data-tour="mission-places">
-        <span className="orez-scopebar__label">Place:</span>
+      <div className="orez-scopebar" role="group" aria-label={t('Choose a place')} data-tour="mission-places">
+        <span className="orez-scopebar__label">{t('Place:')}</span>
         <button
           type="button"
           className={`chip ${placeScope === 'statewide' && activeCase.region_id === 'GAUL-3218' ? '' : 'chip--quiet'}`}
           aria-pressed={placeScope === 'statewide' && activeCase.region_id === 'GAUL-3218'}
           onClick={() => pickCase('GAUL-3218:2025-06')}
         >
-          California
+          {d('California')}
         </button>
         <button
           type="button"
@@ -645,7 +683,7 @@ export default function GuidedFireCases({
           aria-pressed={placeScope === 'statewide' && activeCase.region_id === 'GAUL-826'}
           onClick={() => pickCase('GAUL-826:2022-09')}
         >
-          British Columbia
+          {d('British Columbia')}
         </button>
         <button
           type="button"
@@ -653,7 +691,7 @@ export default function GuidedFireCases({
           aria-pressed={placeScope === 'cities'}
           onClick={() => setPlaceScope('cities')}
         >
-          {globalCities?.progress.n_cities_completed ?? 62} cities (US &amp; Morocco)
+          {t('{n} cities (US & Morocco)', { n: globalCities?.progress.n_cities_completed ?? 62 })}
         </button>
         {transferReport && (
           <button
@@ -662,7 +700,7 @@ export default function GuidedFireCases({
             aria-pressed={placeScope === 'transfer'}
             onClick={() => setPlaceScope('transfer')}
           >
-            Northern Australia (pilot)
+            {t('Northern Australia (pilot)')}
           </button>
         )}
       </div>
@@ -670,7 +708,8 @@ export default function GuidedFireCases({
 
       {/* NASA LP DAAC city boxes with per-city calibration status */}
       {placeScope === 'cities' && selectedCity && (
-        <section className="ms__card ms__card--main" aria-label="62 live NASA cities evaluation">
+        <section className="ms__card ms__card--main" {...english} aria-label="62 live NASA cities evaluation">
+          <EnglishOnly />
           <div className="ms__headrow">
             <div>
               <span className="ms__kicker">
@@ -775,7 +814,8 @@ export default function GuidedFireCases({
 
       {/* PREREGISTERED NORTHERN AUSTRALIA TOP END TRANSFER PILOT */}
       {placeScope === 'transfer' && transferReport && (
-        <section className="ms__card ms__card--main" aria-label="Northern Australia Top End transfer pilot">
+        <section className="ms__card ms__card--main" {...english} aria-label="Northern Australia Top End transfer pilot">
+          <EnglishOnly />
           <div className="ms__card-meta">
             <span className="ms__id">{transferReport.region.id}</span>
             <span>{transferReport.footprint_cells.toLocaleString('en-US')} native 1 km cells</span>
@@ -812,19 +852,19 @@ export default function GuidedFireCases({
 
       {/* STEP 1: PICK A MONTH. One title, one row of suggested months, calendar for the full record. */}
       {placeScope === 'statewide' && (clampedStep === 1 || showCaseSwitcher) && (
-        <section className="ms__card" aria-label="Choose a fire case" data-tour="mission-case">
+        <section className="ms__card" aria-label={t('Choose a fire case')} data-tour="mission-case">
           <h2 className="ms__title" style={{ margin: 0 }}>
-            {activeCase.region_name} · {activeCase.period_label}
+            {place} · {period}
           </h2>
           <p className="ms__sub" style={{ margin: 0 }}>
             {activeCase.paired_comparison_eligible
-              ? `Both satellites recorded all ${activeCase.coverage_check.days_in_period} days of this month.`
-              : coverageSummary(activeCase)}
-            {' '}Compared with the usual {monthNameOf(activeCase.period_label)} level in 2016–2018.
+              ? t('Both satellites recorded all {n} days of this month.', { n: activeCase.coverage_check.days_in_period })
+              : coverageText(activeCase, lang, t)}
+            {' '}{t('Compared with the usual {month} level in 2016–2018.', { month: d(monthNameOf(activeCase.period_label)) })}
           </p>
 
           <div className="gfc-pick">
-            <span className="gfc-pick__label" id="gfc-suggested">Suggested months</span>
+            <span className="gfc-pick__label" id="gfc-suggested">{t('Suggested months')}</span>
             <div className="ms__btnrow" role="group" aria-labelledby="gfc-suggested">
               {quickCases.map(({ item, tag }) => (
                 <button
@@ -834,24 +874,24 @@ export default function GuidedFireCases({
                   aria-pressed={item.case_id === activeCase.case_id}
                   onClick={() => pickCase(item.case_id)}
                 >
-                  <strong>{item.region_name === 'British Columbia' ? 'BC' : 'California'} · {item.period_label}</strong>
-                  <span>{tag}</span>
+                  <strong>{lang === 'en' && item.region_name === 'British Columbia' ? 'BC' : d(item.region_name)} · {d(item.period_label)}</strong>
+                  <span>{t(tag)}</span>
                 </button>
               ))}
             </div>
             <div className="gfc-pick__all">
-              <span>Explore all {bench.cases.length} months</span>
-              <MonthPicker id="guided-month" label="Choose a month" options={bench.cases.map(c => benchmarkMonth(c, 'guided'))}
+              <span>{t('Explore all {n} months', { n: bench.cases.length })}</span>
+              <MonthPicker id="guided-month" label={t('Choose a month')} options={bench.cases.map(c => benchmarkMonth(c, 'guided'))} translated
                 value={activeCase.case_id} onChange={pickCase} />
             </div>
           </div>
 
           {clampedStep === 1 && (
-            <div className="ms__barlist" style={{ marginTop: 12 }} role="img" aria-label="Starting comparison of historical MODIS Aqua baseline and raw VIIRS for the selected month">
+            <div className="ms__barlist" style={{ marginTop: 12 }} role="img" aria-label={t('Starting comparison of historical MODIS Aqua baseline and raw VIIRS for the selected month')}>
               <div className="ms__baritem">
                 <div className="ms__barlbl">
-                  <strong>Usual level · old satellite (MODIS Aqua)</strong>
-                  <span>{activeCase.baseline_label} (1 km grid)</span>
+                  <strong>{t('Usual level · old satellite (MODIS Aqua)')}</strong>
+                  <span>{baselineText(activeCase, lang, t)} ({t('1 km grid')})</span>
                 </div>
                 <div className="ms__track">
                   <div className="ms__fill ms__fill--base" style={{ width: barPct(baseRate) }} />
@@ -861,8 +901,8 @@ export default function GuidedFireCases({
               </div>
               <div className="ms__baritem">
                 <div className="ms__barlbl">
-                  <strong>This month · new satellite (VIIRS), raw</strong>
-                  <span>{activeCase.period_label} (1 km grid · unadjusted)</span>
+                  <strong>{t('This month · new satellite (VIIRS), raw')}</strong>
+                  <span>{period} ({t('1 km grid')} · {t('unadjusted')})</span>
                 </div>
                 <div className="ms__track">
                   <div className="ms__fill ms__fill--viirs" style={{ width: barPct(viirsRate) }} />
@@ -877,27 +917,27 @@ export default function GuidedFireCases({
 
       {/* STEPS 2 & 3: COMPARISON CHART; AT STEP 3 THE VERDICT LEADS */}
       {placeScope === 'statewide' && (clampedStep === 2 || clampedStep === 3) && (
-        <section className="ms__card ms__card--main" aria-label="Satellite comparison evidence">
+        <section className="ms__card ms__card--main" aria-label={t('Satellite comparison evidence')}>
           {clampedStep === 3 && (
             <div className={`gfc-verdict gfc-verdict--${activeCase.predictions.residual_ai.label === 'insufficient_evidence' ? 'hold' : 'ok'}`} role="status">
-              <span className="gfc-verdict__label">Verdict</span>
-              <strong>{LABEL_PLAIN[activeCase.predictions.residual_ai.label] ?? activeCase.predictions.residual_ai.label}</strong>
+              <span className="gfc-verdict__label">{t('Verdict')}</span>
+              <strong>{t(LABEL_PLAIN[activeCase.predictions.residual_ai.label] ?? activeCase.predictions.residual_ai.label)}</strong>
               <p>{conclusion.sentence}</p>
             </div>
           )}
 
           <h2 className="ms__title" style={{ margin: 0 }}>
-            {activeCase.region_name}, {activeCase.period_label}: compared with the usual level
+            {t('{place}, {period}: compared with the usual level', { place, period })}
           </h2>
           <p className="ms__sub" style={{ margin: 0 }}>
-            Bars show fire cell-days per 1,000 clear land cell-days. The dashed line is the usual 2016–2018 level ({fmtRate(baseRate)}).
+            {t('Bars show fire cell-days per 1,000 clear land cell-days. The dashed line is the usual 2016–2018 level ({rate}).', { rate: fmtRate(baseRate) })}
           </p>
 
-          <div className="ms__barlist" role="img" aria-label="Labeled comparison of historical MODIS Aqua baseline, raw VIIRS, and sensor-switch adjusted Residual AI">
+          <div className="ms__barlist" role="img" aria-label={t('Labeled comparison of historical MODIS Aqua baseline, raw VIIRS, and sensor-switch adjusted Residual AI')}>
             <div className="ms__baritem">
               <div className="ms__barlbl">
-                <strong>Usual level · old satellite (MODIS Aqua)</strong>
-                <span>{activeCase.baseline_label} (1 km grid)</span>
+                <strong>{t('Usual level · old satellite (MODIS Aqua)')}</strong>
+                <span>{baselineText(activeCase, lang, t)} ({t('1 km grid')})</span>
               </div>
               <div className="ms__track">
                 <div className="ms__fill ms__fill--base" style={{ width: barPct(baseRate) }} />
@@ -908,8 +948,8 @@ export default function GuidedFireCases({
 
             <div className="ms__baritem">
               <div className="ms__barlbl">
-                <strong>This month · new satellite (VIIRS), raw</strong>
-                <span>{activeCase.period_label} (1 km grid · {(activeCase.observations.viirs_usable_fraction * 100).toFixed(0)}% usable)</span>
+                <strong>{t('This month · new satellite (VIIRS), raw')}</strong>
+                <span>{period} ({t('1 km grid')} · {t('{n}% usable', { n: (activeCase.observations.viirs_usable_fraction * 100).toFixed(0) })})</span>
               </div>
               <div className="ms__track">
                 <div className="ms__fill ms__fill--viirs" style={{ width: barPct(viirsRate) }} />
@@ -920,8 +960,8 @@ export default function GuidedFireCases({
 
             <div className="ms__baritem">
               <div className="ms__barlbl">
-                <strong>This month · VIIRS adjusted (Residual AI)</strong>
-                <span>Rescaled to the old satellite’s scale (typical error ±{fmtRate(activeCase.predictions.residual_ai.sigma_hat)})</span>
+                <strong>{t('This month · VIIRS adjusted (Residual AI)')}</strong>
+                <span>{t('Rescaled to the old satellite’s scale (typical error ±{error})', { error: fmtRate(activeCase.predictions.residual_ai.sigma_hat) })}</span>
               </div>
               <div className="ms__track">
                 <div className="ms__fill ms__fill--ai" style={{ width: barPct(aiRate) }} />
@@ -933,8 +973,8 @@ export default function GuidedFireCases({
             {(showSameSensorAqua || clampedStep === 3) && aquaTargetRate !== null && (
               <div className="ms__baritem">
                 <div className="ms__barlbl">
-                  <strong>This month · old satellite (check)</strong>
-                  <span>MODIS Aqua, same satellite as the usual level: the answer we compare against</span>
+                  <strong>{t('This month · old satellite (check)')}</strong>
+                  <span>{t('MODIS Aqua, same satellite as the usual level: the answer we compare against')}</span>
                 </div>
                 <div className="ms__track">
                   <div className="ms__fill ms__fill--aqua" style={{ width: barPct(aquaTargetRate) }} />
@@ -959,14 +999,14 @@ export default function GuidedFireCases({
 
       {/* STEPS 4 & 5: SIMULATED 9-DAY GAP ARCHIVE REPLAY (ONLY FOR CASES WITH REAL REPLAY DATA) */}
       {placeScope === 'statewide' && (clampedStep === 4 || clampedStep === 5) && activeReplay && (
-        <section className="ms__card ms__card--main" aria-label="Simulated 9-day gap archive replay">
+        <section className="ms__card ms__card--main" aria-label={t('Simulated 9-day gap archive replay')}>
           <div className="ms__headrow">
             <h2 className="ms__title" style={{ margin: 0 }}>
-              {activeReplay.region_name}, {activeReplay.period_label}: {activeReplay.before_masked.hidden_days.length || 9} days hidden
+              {t('{place}, {period}: {n} days hidden', { place: d(activeReplay.region_name), period: d(activeReplay.period_label), n: activeReplay.before_masked.hidden_days.length || 9 })}
             </h2>
             {caseReplays.length > 1 && (
-              <div className="ms__btnrow" role="group" aria-label="Which days are hidden">
-                <span className="ms__note" style={{ alignSelf: 'center' }}>Hidden days:</span>
+              <div className="ms__btnrow" role="group" aria-label={t('Which days are hidden')}>
+                <span className="ms__note" style={{ alignSelf: 'center' }}>{t('Hidden days:')}</span>
                 {caseReplays.map((rp) => (
                   <button
                     key={rp.replay_id}
@@ -979,7 +1019,7 @@ export default function GuidedFireCases({
                       onStepChange(4)
                     }}
                   >
-                    {rp.mask_id === 'mid_month_9d' ? 'One gap mid-month' : rp.mask_id === 'split_jul2024_9d' ? 'Two separate gaps' : 'Late-month gap'}
+                    {t(rp.mask_id === 'mid_month_9d' ? 'One gap mid-month' : rp.mask_id === 'split_jul2024_9d' ? 'Two separate gaps' : 'Late-month gap')}
                   </button>
                 ))}
               </div>
@@ -987,25 +1027,24 @@ export default function GuidedFireCases({
           </div>
 
           <div className="ms__replay-before">
-            <span className="ms__vlabel">Simulated decision with {activeReplay.before_masked.visible_days_count} of {activeReplay.days_in_month} days visible</span>
+            <span className="ms__vlabel">{t('Simulated decision with {a} of {n} days visible', { a: activeReplay.before_masked.visible_days_count, n: activeReplay.days_in_month })}</span>
             <p className="gfc-before">
-              <strong>{LABEL_PLAIN[activeReplay.before_masked.ai_verdict] ?? activeReplay.before_masked.ai_verdict}</strong>
+              <strong>{t(LABEL_PLAIN[activeReplay.before_masked.ai_verdict] ?? activeReplay.before_masked.ai_verdict)}</strong>
               <span>
-                Adjusted change {activeReplay.before_masked.ai_effect_vs_baseline >= 0 ? '+' : ''}{activeReplay.before_masked.ai_effect_vs_baseline.toFixed(4)};
-                a direction is published only beyond ±{activeReplay.before_masked.ai_gate_threshold.toFixed(4)}.
+                {t('Adjusted change {change}; a direction is published only beyond ±{gate}.', { change: `${activeReplay.before_masked.ai_effect_vs_baseline >= 0 ? '+' : ''}${activeReplay.before_masked.ai_effect_vs_baseline.toFixed(4)}`, gate: activeReplay.before_masked.ai_gate_threshold.toFixed(4) })}
               </span>
             </p>
           </div>
 
           <p className="gfc-pick__label" id="gfc-blocks" style={{ margin: 0 }}>
-            {revealedBlockIdx === null ? 'Choose 3 days to recover:' : 'Try another block to compare:'}
+            {t(revealedBlockIdx === null ? 'Choose 3 days to recover:' : 'Try another block to compare:')}
           </p>
           <div className="ms__replay-blocks" role="group" aria-labelledby="gfc-blocks">
             {activeReplay.candidate_blocks.map((blk) => {
               const isWin = blk.block_index === activeReplay.winner_block_index
               const isPicked = revealedBlockIdx === blk.block_index
               const tried = comparedBlocks.includes(blk.block_index)
-              const dateRange = blockDateLabel(activeReplay.period_label, blk.days)
+              const dateRange = blockDateLabel(activeReplay.period_label, blk.days, lang)
               // Benchmark hints stay hidden until the visitor has made a first choice.
               const showHints = revealedBlockIdx !== null
               const out = OUTCOME_BADGE[blk.after_reveal.outcome_vs_before]
@@ -1022,16 +1061,16 @@ export default function GuidedFireCases({
                 >
                   <div className="ms__rblock-head">
                     <strong>{dateRange}</strong>
-                    {showHints && isWin && <span className="ms__tag ms__tag--ok">Best choice here</span>}
+                    {showHints && isWin && <span className="ms__tag ms__tag--ok">{t('Best choice here')}</span>}
                   </div>
-                  {tried && out && <span className={`ms__tag ${out.cls}`} style={{ alignSelf: 'flex-start' }}>{out.text}</span>}
+                  {tried && out && <span className={`ms__tag ${out.cls}`} style={{ alignSelf: 'flex-start' }}>{t(out.text)}</span>}
                   {showHints && (
                     <span className="ms__rblock-meta">
-                      Picked by: {blk.selected_by.length ? blk.selected_by.map((s) => SELECTOR_SHORT[s] ?? s).join(', ') : 'no method'}
+                      {t('Picked by: {names}', { names: blk.selected_by.length ? blk.selected_by.map((s) => t(SELECTOR_SHORT[s] ?? s)).join(t(', ')) : t('no method') })}
                     </span>
                   )}
                   <span className="ms__rblock-cta">
-                    {isPicked ? 'Shown below ↓' : `Recover ${dateRange} →`}
+                    {isPicked ? t('Shown below ↓') : `${t('Recover {days}', { days: dateRange })} ${t('→')}`}
                   </span>
                 </button>
               )
@@ -1041,36 +1080,36 @@ export default function GuidedFireCases({
           {clampedStep === 5 && revealedBlock && (() => {
             const ar = revealedBlock.after_reveal
             const out = OUTCOME_BADGE[ar.outcome_vs_before] ?? { text: ar.outcome_vs_before, cls: '' }
-            const dateRange = blockDateLabel(activeReplay.period_label, revealedBlock.days)
+            const dateRange = blockDateLabel(activeReplay.period_label, revealedBlock.days, lang)
             return (
-              <div className="ms__replay-after" role="region" aria-label="Before and after reveal comparison">
+              <div className="ms__replay-after" role="region" aria-label={t('Before and after reveal comparison')}>
                 <div className="ms__headrow">
-                  <strong>You recovered {dateRange}: now {ar.combined_days_count} of {activeReplay.days_in_month} days are visible</strong>
-                  <span className={`ms__tag ${out.cls}`}>{out.text}</span>
+                  <strong>{t('You recovered {days}: now {a} of {n} days are visible', { days: dateRange, a: ar.combined_days_count, n: activeReplay.days_in_month })}</strong>
+                  <span className={`ms__tag ${out.cls}`}>{t(out.text)}</span>
                 </div>
                 <div className="ms__briefcard" style={{ marginTop: 10 }}>
                   <div className="ms__briefcol">
-                    <span className="ms__vlabel">Before ({activeReplay.before_masked.visible_days_count} days)</span>
+                    <span className="ms__vlabel">{t('Before ({n} days)', { n: activeReplay.before_masked.visible_days_count })}</span>
                     <p style={{ margin: 0, color: 'var(--ivory)' }}>
-                      <strong>{LABEL_PLAIN[activeReplay.before_masked.ai_verdict]}</strong>
+                      <strong>{t(LABEL_PLAIN[activeReplay.before_masked.ai_verdict])}</strong>
                     </p>
                     <span className="ms__note">
-                      Distance from the full-month answer: {activeReplay.before_masked.abs_error_vs_aqua.toFixed(4)}
+                      {t('Distance from the full-month answer:')} {activeReplay.before_masked.abs_error_vs_aqua.toFixed(4)}
                     </span>
                   </div>
                   <div className="ms__briefcol ms__briefcol--def">
-                    <span className="ms__vlabel">After ({ar.combined_days_count} days)</span>
+                    <span className="ms__vlabel">{t('After ({n} days)', { n: ar.combined_days_count })}</span>
                     <p style={{ margin: 0, color: 'var(--ivory)' }}>
-                      <strong>{LABEL_PLAIN[ar.ai_verdict]}</strong>
+                      <strong>{t(LABEL_PLAIN[ar.ai_verdict])}</strong>
                     </p>
                     <span className="ms__note">
-                      Distance from the full-month answer: <strong>{ar.abs_error_vs_aqua.toFixed(4)}</strong>. The full month really was: {LABEL_PLAIN[activeReplay.aqua_reference_direction]}.
+                      {t('Distance from the full-month answer:')} <strong>{ar.abs_error_vs_aqua.toFixed(4)}</strong>. {t('The full month really was: {label}.', { label: t(LABEL_PLAIN[activeReplay.aqua_reference_direction]) })}
                     </span>
                   </div>
                 </div>
 
                 <WhyThisResult
-                  summary={`Revealing ${dateRange} added ${revealedBlock.revealed_viirs_d.toLocaleString('en-US')} fire cell-days across ${revealedBlock.revealed_viirs_o.toLocaleString('en-US')} clear cell-days, moving the Residual AI shift from ${activeReplay.before_masked.ai_effect_vs_baseline.toFixed(4)} to ${ar.ai_effect_vs_baseline.toFixed(4)} against the ±${ar.ai_gate_threshold.toFixed(4)} gate.`}
+                  summary={t('Revealing {days} added {fire} fire cell-days across {clear} clear cell-days, moving the Residual AI shift from {a} to {b} against the ±{gate} gate.', { days: dateRange, fire: revealedBlock.revealed_viirs_d.toLocaleString('en-US'), clear: revealedBlock.revealed_viirs_o.toLocaleString('en-US'), a: activeReplay.before_masked.ai_effect_vs_baseline.toFixed(4), b: ar.ai_effect_vs_baseline.toFixed(4), gate: ar.ai_gate_threshold.toFixed(4) })}
                   details={replayWhyDetails}
                   note="This simulated 9-day outage replay is separate from the 2019 historical calibration-week diagnostic in Expert mode."
                 />

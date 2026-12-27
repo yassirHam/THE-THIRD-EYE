@@ -1,6 +1,8 @@
 import PageTour from '../components/PageTour'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Hud from '../components/Hud'
+import { useT } from '../i18n'
+import { EnglishOnly } from '../i18n/LangSelect'
 import SiteNav from '../components/SiteNav'
 import {
   loadBenchmark,
@@ -151,6 +153,7 @@ function median(nums: number[]): number {
  * Strictly hides target MODIS Aqua observations until ALL 8 decisions are submitted.
  */
 export default function Pilot() {
+  const t = useT()
   const [bench, setBench] = useState<SensorSwitchBenchmark | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -509,7 +512,7 @@ export default function Pilot() {
   return (
     <Hud
       className="mission"
-      objective={{ title: 'Blind Pilot', hint: 'Judge 8 real fire months before seeing the answer.' }}
+      objective={{ title: t('Blind Pilot'), hint: t('Judge 8 real fire months before seeing the answer.') }}
       top={<>
         <span className="ms__kicker">BLIND CHALLENGE · 8 REAL FIRE MONTHS</span>
         {phase === 'setup' && <PageTour tourKey="pilot" ready={!loading && !!bench} steps={[
@@ -520,6 +523,7 @@ export default function Pilot() {
       bottom={<SiteNav active="pilot" />}
     >
       <div className="ms__scroll" ref={scrollRef}>
+        <EnglishOnly />
         <div className="ms__container">
           {loading && <section className="ms__card"><p className="ms__sub">Loading verified pilot cases…</p></section>}
 

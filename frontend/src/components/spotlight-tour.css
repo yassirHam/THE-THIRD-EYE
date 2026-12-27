@@ -146,7 +146,7 @@
 .stour__hint {
   margin: 0;
   padding: 9px 12px;
-  border-left: 3px solid var(--teal);
+  border-inline-start: 3px solid var(--teal);
   background: rgba(114, 156, 158, 0.16);
   font: 500 13.5px/1.48 var(--sans);
   color: #c8f1f4;

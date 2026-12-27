@@ -47,7 +47,9 @@ export function translate(lang: Lang, english: string, vars?: Vars): string {
     if (entry) text = entry[lang === 'fr' ? 1 : 2]
     else (window.__i18nMissing ??= new Set()).add(english)
   }
-  return vars ? text.replace(/\{(\w+)\}/g, (whole, name: string) => String(vars[name] ?? whole)) : text
+  if (vars) text = text.replace(/\{(\w+)\}/g, (whole, name: string) => String(vars[name] ?? whole))
+  // In right-to-left text a sign would jump to the far side of its number (0.0231-): keep them together.
+  return lang === 'ar' ? text.replace(/(^|[\s(\u200f])([±+\u2212-]\d[\d.,]*\d|[±+\u2212-]\d)/g, '$1\u2066$2\u2069') : text
 }
 
 const subscribe = (notify: () => void) => { listeners.add(notify); return () => { listeners.delete(notify) } }

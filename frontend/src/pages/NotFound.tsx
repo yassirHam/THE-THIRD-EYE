@@ -35,7 +35,7 @@ export default function NotFound() {
             {window.history.length > 1 && (
               <button type="button" className="chip" onClick={() => window.history.back()}>{t('←')} {t('Back')}</button>
             )}
-            <PageTour tourKey="not-found" steps={[
+            <PageTour tourKey="not-found" translated steps={[
               { id: 'links', selector: '.notfound__links', title: 'Find your way back', body: 'This address is unavailable. Choose Home to start again or jump directly to a section below.' },
             ]} />
             <Link className="chip" to="/">{t('Home')}</Link>

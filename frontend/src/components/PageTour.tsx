@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { useT } from '../i18n'
 import SpotlightTour, { type SpotlightTourProps } from './SpotlightTour'
 import './page-tour.css'
 
 type Props = Omit<SpotlightTourProps, 'replayNonce'> & { onReplay?: () => void }
 
 export default function PageTour({ onReplay, ...props }: Props) {
+  const t = useT()
   const [nonce, setNonce] = useState(0)
   return (
     <>
@@ -17,7 +19,7 @@ export default function PageTour({ onReplay, ...props }: Props) {
           onReplay?.()
           setNonce((n) => n + 1)
         }}
-      >? Tour</button>
+      >{t('? Tour')}</button>
       <SpotlightTour key={props.tourKey} {...props} replayNonce={nonce} />
     </>
   )

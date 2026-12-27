@@ -3,6 +3,7 @@
 // Usage: npm run build && npx vite preview --port 4173   (in another terminal)
 //        node scripts/corner-checks.mjs [baseUrl]
 import assert from 'node:assert/strict'
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { chromium, devices } from 'playwright'
 import { AxeBuilder } from '@axe-core/playwright'
 
@@ -10,9 +11,11 @@ const base = process.argv[2] ?? 'http://localhost:4173'
 const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }))
 const errors = []
 let failures = 0
+const opened = new AsyncLocalStorage()
 
 async function open(options = {}, seen = true) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', ...options })
+  opened.getStore()?.push(ctx)
   await ctx.addInitScript((s) => {
     localStorage.setItem('the-third-eye.arrival.seen', '1')
     localStorage.setItem('the-third-eye.science-briefing.seen', '1')
@@ -22,8 +25,14 @@ async function open(options = {}, seen = true) {
   page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`))
   return page
 }
+// Each check closes its pages: sixty left open together can freeze the browser. A stuck check fails after 90 s.
 async function check(name, run) {
-  try { await run(); console.log('ok  ', name) } catch (e) { failures += 1; console.log('FAIL', name, '\n    ', String(e.message).split('\n').slice(0, 6).join('\n     ')) }
+  const mine = []
+  let timer
+  const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('no answer after 90 s')), 90000) })
+  try { await Promise.race([opened.run(mine, run), late]); console.log('ok  ', name) } catch (e) { failures += 1; console.log('FAIL', name, '\n    ', String(e.message).split('\n').slice(0, 6).join('\n     ')) }
+  clearTimeout(timer)
+  await Promise.all(mine.map((ctx) => ctx.close().catch(() => {})))
 }
 const go = (page, path) => page.goto(base + path, { waitUntil: 'domcontentloaded' })
 const claim = (text, lang = 'en') => `/passport?claim=${encodeURIComponent(text)}&lang=${lang}`
@@ -250,6 +259,42 @@ const checks = [
       const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
       assert.equal(bad.length, 0, bad.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`).join('; '))
     }])),
+  // The guided pages, step by step: nothing left in English, and the page still fits a phone.
+  ...['fr', 'ar'].flatMap((lang) => [
+    ['/lab?mode=guided', 4], ['/lab?mode=guided', 4, 1], ['/lab?mode=guided', 4, 2],
+    ['/mission?view=case&mode=guided&case=GAUL-3218:2025-06', 6], ['/mission?view=case&mode=guided&case=GAUL-826:2022-09', 3],
+  ].map(([path, steps, experiment = 0]) => [`guided ${path} ${experiment} ${lang}: every step translated, phone width, contrast`, async () => {
+    const page = await open({ ...devices['iPhone SE'], defaultBrowserType: undefined })
+    await go(page, `${path}&lang=${lang}`)
+    const next = page.locator('[data-tour="mission-next"], [data-tour="lab-next"]').first()
+    await next.waitFor()
+    if (experiment) await page.locator('[data-tour="lab-experiments"] button').nth(experiment).click()
+    for (let step = 1; step <= steps; step++) {
+      await page.waitForTimeout(400)
+      assert.equal(await page.locator('.orez-stage').getAttribute('dir'), lang === 'ar' ? 'rtl' : 'ltr')
+      assert.deepEqual(await page.evaluate(() => [...(window.__i18nMissing ?? [])]), [], `step ${step}`)
+      const wide = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, window.innerWidth))
+      assert.ok(wide <= devices['iPhone SE'].viewport.width + 1, `step ${step} is ${wide}px wide`)
+      const spill = await page.evaluate(() => [...document.querySelectorAll('.orez-samechart__bars')].some((e) => e.scrollWidth > e.clientWidth + 1))
+      assert.ok(!spill, `step ${step}: the bars leave their chart`)
+      const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+      const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+      assert.equal(bad.length, 0, `step ${step}: ` + bad.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`).join('; '))
+      if (step < steps) await next.click()
+    }
+  }])),
+  ...['fr', 'ar'].flatMap((lang) => ['/lab?mode=guided', '/mission?view=case&mode=guided'].map((path) => [`tour ${path} ${lang}: translated`, async () => {
+    const page = await open()
+    await go(page, `${path}&lang=${lang}`)
+    await page.locator('[data-tour="mission-next"], [data-tour="lab-next"]').first().waitFor()
+    await page.locator('.stour__replaybtn').first().click()
+    const card = page.locator('.stour__card')
+    await card.waitFor()
+    const steps = await card.locator('.stour__pip').count()
+    for (let i = 0; i < steps; i++) await card.locator('.stour__btn--quiet, .stour__btn--primary').first().click()
+    await card.waitFor({ state: 'detached' })
+    assert.deepEqual(await page.evaluate(() => [...(window.__i18nMissing ?? [])]), [])
+  }])),
   ...['/passport?claim=British%20Columbia%20fire%20activity%20rose%20in%20September%202022', '/play?', '/play?mode=daily', '/play?mode=duel', '/play?mode=class&code=ATLAS7'].flatMap((path) =>
     ['en', 'fr', 'ar'].map((lang) => [`${path} ${lang}: direction, axe, phone width`, async () => {
       const page = await open({ ...devices['iPhone SE'], defaultBrowserType: undefined })

@@ -6,6 +6,8 @@ import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-do
 import { markScienceBriefingSeen, wantsScienceBriefing } from '../lib/firstVisit'
 import Hud from '../components/Hud'
 import PlainWords from '../components/PlainWords'
+import { useT, useTextDir } from '../i18n'
+import { EnglishOnly } from '../i18n/LangSelect'
 import SiteNav from '../components/SiteNav'
 import { ModeSwitch, arrivedFromStory, useExperienceMode } from '../components/OrezGuide'
 import SpotlightTour, { type TourStep } from '../components/SpotlightTour'
@@ -345,6 +347,8 @@ function ReversalScale({ c }: { c: BenchmarkCase }) {
 }
 
 export default function Mission() {
+  const t = useT()
+  const text = useTextDir()
   const location = useLocation()
   const navigate = useNavigate()
   const chapter = location.hash === '#replay-3day-gap' ? '#res-risk' :
@@ -762,8 +766,8 @@ export default function Mission() {
     <Hud
       className="mission"
       objective={{
-        title: tab === 'results' && effectiveMode === 'expert' ? 'Overall score' : 'Fire Cases',
-        hint: effectiveMode === 'guided'
+        title: t(tab === 'results' && effectiveMode === 'expert' ? 'Overall score' : 'Fire Cases'),
+        hint: t(effectiveMode === 'guided'
           ? 'Step through one real NASA fire month with Professor Orez.'
           : tab === 'results'
             ? 'California and British Columbia · 2022–2025 · Satellite benchmark'
@@ -771,7 +775,7 @@ export default function Mission() {
               ? 'Where harmonization breaks — and the coverage cost of holding back.'
               : tab === 'reproduce'
                 ? 'Deterministic verification commands, hashes, and sealed holdout audit.'
-                : 'Audit one month in 4 steps. Overall scores are in the tabs above.',
+                : 'Audit one month in 4 steps. Overall scores are in the tabs above.'),
       }}
       top={
         <div className="orez-topbar">
@@ -793,7 +797,7 @@ export default function Mission() {
               onClick={() => setTourNonce((n) => n + 1)}
               title="Replay interactive walkthrough"
             >
-              ? Tour
+              {t('? Tour')}
             </button>
           )}
           <Link
@@ -802,7 +806,7 @@ export default function Mission() {
             style={{ textDecoration: 'none' }}
             title="Watch the 2-minute narrated Science Briefing film"
           >
-            ▶ Science Film
+            ▶ {t('Science Film')}
           </Link>
           {effectiveMode === 'expert' && (
           <button
@@ -832,16 +836,18 @@ export default function Mission() {
         steps={missionTourSteps}
         ready={!loading && Boolean(bench && activeCase)}
         replayNonce={tourNonce}
+        translated={tab === 'case' && effectiveMode === 'guided'}
       />
       <div className="ms__scroll">
+        {effectiveMode === 'expert' && <EnglishOnly />}
         <div className={`ms__container ${tab === 'case' || tab === 'results' ? 'ms__container--wide' : ''}`}>
-          {loading && <section className="ms__card"><p className="ms__sub">Loading real satellite fire cases…</p></section>}
-          {!loading && !bench && <section className="ms__card"><p className="ms__sub">Benchmark bundle not found.</p></section>}
+          {loading && <section className="ms__card"><p className="ms__sub" {...text}>{t('Loading real satellite fire cases…')}</p></section>}
+          {!loading && !bench && <section className="ms__card"><p className="ms__sub" {...text}>{t('Benchmark bundle not found.')}</p></section>}
           {showFilmBanner && tab !== 'results' && (
-            <aside className="ms__filmbanner" aria-label="Science Film suggestion">
-              <p>New here? The 2-minute Science Film explains the satellite switch first.</p>
-              <Link className="chip" to="/briefing?next=mission" onClick={() => markScienceBriefingSeen()}>▶ Watch</Link>
-              <button type="button" className="chip chip--quiet" onClick={dismissFilmBanner}>Dismiss</button>
+            <aside className="ms__filmbanner" {...text} aria-label={t('Science Film suggestion')}>
+              <p>{t('New here? The 2-minute Science Film explains the satellite switch first.')}</p>
+              <Link className="chip" to="/briefing?next=mission" onClick={() => markScienceBriefingSeen()}>▶ {t('Watch')}</Link>
+              <button type="button" className="chip chip--quiet" onClick={dismissFilmBanner}>{t('Dismiss')}</button>
             </aside>
           )}
 

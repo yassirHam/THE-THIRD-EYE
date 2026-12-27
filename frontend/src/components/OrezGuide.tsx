@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { prefersReducedMotion } from '../lib/random'
+import { useLang, useT } from '../i18n'
+import { EnglishOnly } from '../i18n/LangSelect'
 import type { ProfessorMood } from '../story/Professor'
 import './orez-guide.css'
 
@@ -74,15 +76,16 @@ export function ModeSwitch({
   onChange: (next: ExperienceMode) => void
   label?: string
 }) {
+  const t = useT()
   return (
-    <div className="orez-modeswitch" role="group" aria-label={label}>
+    <div className="orez-modeswitch" role="group" aria-label={t(label)}>
       <button
         type="button"
         className={`orez-modeswitch__btn ${mode === 'guided' ? 'is-active' : ''}`}
         aria-pressed={mode === 'guided'}
         onClick={() => onChange('guided')}
       >
-        Guided
+        {t('Guided')}
       </button>
       <button
         type="button"
@@ -90,7 +93,7 @@ export function ModeSwitch({
         aria-pressed={mode === 'expert'}
         onClick={() => onChange('expert')}
       >
-        Expert
+        {t('Expert')}
       </button>
     </div>
   )
@@ -112,6 +115,8 @@ export function WhyThisResult({
   note?: string
   buttonLabel?: string
 }) {
+  const t = useT()
+  const english = useLang() === 'en'
   const [open, setOpen] = useState(false)
   return (
     <div className="orez-why">
@@ -121,12 +126,13 @@ export function WhyThisResult({
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        <span aria-hidden="true">{open ? '▾' : '▸'}</span> {buttonLabel}
+        <span aria-hidden="true">{open ? '▾' : '▸'}</span> {t(buttonLabel)}
       </button>
       {open && (
-        <div className="orez-why__body" role="region" aria-label="Underlying scientific details">
+        <div className="orez-why__body" role="region" aria-label={t('Underlying scientific details')}>
           <p className="orez-why__summary">{summary}</p>
-          <dl className="orez-why__grid">
+          <EnglishOnly />
+          <dl className="orez-why__grid" {...(english ? {} : { lang: 'en', dir: 'ltr' })}>
             {details.map((item) => (
               <div key={item.label}>
                 <dt>{item.label}</dt>
@@ -134,7 +140,7 @@ export function WhyThisResult({
               </div>
             ))}
           </dl>
-          {note && <p className="orez-why__note">{note}</p>}
+          {note && <p className="orez-why__note" {...(english ? {} : { lang: 'en', dir: 'ltr' })}>{note}</p>}
         </div>
       )}
     </div>
@@ -179,15 +185,16 @@ export default function OrezGuide({
   extra,
   primaryTour,
 }: OrezGuideProps) {
+  const t = useT()
   const [reduced] = useState(prefersReducedMotion)
 
   if (paused) {
     return (
-      <aside className="orez-bar" aria-label="Professor Orez guide paused">
+      <aside className="orez-bar" aria-label={t('Professor Orez guide paused')}>
         <div className="orez-bar__copy">
-          <span className="orez-bar__badge">Professor Orez · Hidden</span>
+          <span className="orez-bar__badge">{t('Professor Orez · Hidden')}</span>
           <span>
-            Step {step} of {totalSteps}: <strong>{stepTitle}</strong>
+            {t('Step {n} of {total}', { n: step, total: totalSteps })}: <strong>{stepTitle}</strong>
           </span>
         </div>
         <div className="orez-bar__actions">
@@ -197,7 +204,7 @@ export default function OrezGuide({
             </button>
           )}
           <button type="button" className="chip chip--quiet" onClick={onTogglePause}>
-            Show guide
+            {t('Show guide')}
           </button>
         </div>
       </aside>
@@ -213,7 +220,7 @@ export default function OrezGuide({
   )
 
   const progressPips = (
-    <div className="orez-card__progress" role="img" aria-label={`Step ${step} of ${totalSteps}`}>
+    <div className="orez-card__progress" role="img" aria-label={t('Step {n} of {total}', { n: step, total: totalSteps })}>
       {Array.from({ length: totalSteps }, (_, i) => (
         <span
           key={i}
@@ -225,13 +232,13 @@ export default function OrezGuide({
 
   if (layout === 'rail') {
     return (
-      <aside className="orez-card orez-card--rail" aria-label="Professor Orez guided walkthrough">
+      <aside className="orez-card orez-card--rail" aria-label={t('Professor Orez guided walkthrough')}>
         <div className="orez-card__header">
           {avatarEl}
           <div className="orez-card__header-meta">
-            <span className="orez-card__speaker">Professor Orez</span>
+            <span className="orez-card__speaker">{t('Professor Orez')}</span>
             <span className="orez-card__step">
-              Step {step} of {totalSteps} · {stepTitle}
+              {t('Step {n} of {total}', { n: step, total: totalSteps })} · {stepTitle}
             </span>
             {progressPips}
           </div>
@@ -241,7 +248,7 @@ export default function OrezGuide({
           {fromStoryNote && <p className="orez-card__storynote">{fromStoryNote}</p>}
 
           <p className="orez-card__question">
-            <span className="orez-card__qlabel">Question:</span> {question}
+            <span className="orez-card__qlabel">{t('Question:')}</span> {question}
           </p>
 
           <div className="orez-card__speech" aria-live="polite">
@@ -268,7 +275,7 @@ export default function OrezGuide({
             <div className="orez-card__links">
               {canGoBack && (
                 <button type="button" className="orez-link" onClick={onBack}>
-                  ← Back
+                  {t('←')} {t('Back')}
                 </button>
               )}
               {secondaryActions.map((act) => (
@@ -277,7 +284,7 @@ export default function OrezGuide({
                 </button>
               ))}
               <button type="button" className="orez-link orez-link--quiet" onClick={onTogglePause}>
-                Hide guide
+                {t('Hide guide')}
               </button>
             </div>
           </div>
@@ -287,15 +294,15 @@ export default function OrezGuide({
   }
 
   return (
-    <aside className="orez-card" aria-label="Professor Orez guided walkthrough">
+    <aside className="orez-card" aria-label={t('Professor Orez guided walkthrough')}>
       {avatarEl}
 
       <div className="orez-card__content">
         <div className="orez-card__top">
           <div className="orez-card__meta">
-            <span className="orez-card__speaker">Professor Orez</span>
+            <span className="orez-card__speaker">{t('Professor Orez')}</span>
             <span className="orez-card__step">
-              Step {step} of {totalSteps} · {stepTitle}
+              {t('Step {n} of {total}', { n: step, total: totalSteps })} · {stepTitle}
             </span>
           </div>
           {progressPips}
@@ -304,7 +311,7 @@ export default function OrezGuide({
         {fromStoryNote && <p className="orez-card__storynote">{fromStoryNote}</p>}
 
         <p className="orez-card__question">
-          <span className="orez-card__qlabel">Question:</span> {question}
+          <span className="orez-card__qlabel">{t('Question:')}</span> {question}
         </p>
 
         <div className="orez-card__speech" aria-live="polite">
@@ -328,7 +335,7 @@ export default function OrezGuide({
           )}
           {canGoBack && (
             <button type="button" className="orez-btn orez-btn--ghost" onClick={onBack}>
-              ← Back
+              {t('←')} {t('Back')}
             </button>
           )}
           {secondaryActions.map((act) => (
@@ -341,7 +348,7 @@ export default function OrezGuide({
             className="orez-btn orez-btn--quiet orez-btn--pause"
             onClick={onTogglePause}
           >
-            Pause guide
+            {t('Pause guide')}
           </button>
         </div>
       </div>

@@ -69,7 +69,7 @@ const fr: typeof en = {
   numbersLead: 'Imaginez 100 000 carrés de terre de 1 km de côté, vus sans nuage. Voici combien montrent un feu.',
   before: 'Même mois en 2016–2018 (Aqua)', rawNew: 'Ce mois-ci, nouveau satellite tel quel', corrected: 'Ce mois-ci, corrigé à l’échelle d’Aqua',
   openCase: 'Voir le cas complet, jour par jour (en anglais) →',
-  toPlay: 'Jouer à l’affaire du feu fantôme', toMethods: 'La méthode (en anglais)', toPilot: 'Participer à l’étude en aveugle (en anglais)',
+  toPlay: 'Jouer à l’affaire du feu fantôme', toMethods: 'La méthode (détails en anglais)', toPilot: 'Participer à l’étude en aveugle (en anglais)',
   area: {
     title: 'Un autre endroit ?',
     lead: 'Ouvrez le contour de votre zone au format GeoJSON. Il reste dans votre navigateur.',
@@ -114,7 +114,7 @@ const ar: typeof en = {
   numbersLead: 'تخيل 100,000 مربع من الأرض، ضلع كل منها 1 كم، مرئية بلا غيوم. هذا عدد المربعات التي تُظهر حريقًا.',
   before: 'الشهر نفسه في 2016–2018 (Aqua)', rawNew: 'هذا الشهر، القمر الجديد كما هو', corrected: 'هذا الشهر، بعد التصحيح إلى مقياس Aqua',
   openCase: 'عرض الحالة كاملة يومًا بيوم (بالإنجليزية) ←',
-  toPlay: 'العب قضية الحريق الشبح', toMethods: 'المنهجية (بالإنجليزية)', toPilot: 'شارك في الدراسة العمياء (بالإنجليزية)',
+  toPlay: 'العب قضية الحريق الشبح', toMethods: 'المنهجية (التفاصيل بالإنجليزية)', toPilot: 'شارك في الدراسة العمياء (بالإنجليزية)',
   area: {
     title: 'مكان آخر؟',
     lead: 'افتح حدود منطقتك بصيغة GeoJSON. يبقى الملف في متصفحك.',

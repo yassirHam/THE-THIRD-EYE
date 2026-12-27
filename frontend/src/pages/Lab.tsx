@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { markScienceBriefingSeen, wantsScienceBriefing } from '../lib/firstVisit'
 import { prefersReducedMotion } from '../lib/random'
 import Hud from '../components/Hud'
+import { useT, useTextDir } from '../i18n'
+import { EnglishOnly } from '../i18n/LangSelect'
 import SiteNav from '../components/SiteNav'
 import { Name } from '../components/Keep'
 import { ModeSwitch, arrivedFromStory, useExperienceMode } from '../components/OrezGuide'
@@ -38,6 +40,8 @@ const VALID_LAB_TABS: readonly LabTab[] = ['calendar', 'history', 'evidence', 'l
 type GuidePresetId = 'compare-eyes' | 'sealed-window' | 'peak-month' | 'partial-days' | null
 
 export default function Lab() {
+  const t = useT()
+  const text = useTextDir()
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -366,10 +370,10 @@ export default function Lab() {
     <Hud
       className="lab"
       objective={{
-        title: 'Research Lab',
-        hint: labTab === 'csv' ? 'Check daily coverage, compare raw rates and export an evidence report.' : effectiveMode === 'guided'
+        title: t('Research Lab'),
+        hint: t(labTab === 'csv' ? 'Check daily coverage, compare raw rates and export an evidence report.' : effectiveMode === 'guided'
           ? 'Change one control at a time with Professor Orez and compare before vs. after.'
-          : 'Pick a place and a satellite, then click any month.',
+          : 'Pick a place and a satellite, then click any month.'),
       }}
       top={
         <div className="orez-topbar">
@@ -395,7 +399,7 @@ export default function Lab() {
               onClick={() => setTourNonce((n) => n + 1)}
               title="Replay interactive walkthrough"
             >
-              ? Tour
+              {t('? Tour')}
             </button>
           )}
           <Link
@@ -404,7 +408,7 @@ export default function Lab() {
             style={{ textDecoration: 'none' }}
             title="Watch the 2-minute narrated Science Briefing film"
           >
-            ▶ Science Film
+            ▶ {t('Science Film')}
           </Link>
         </div>
       }
@@ -416,20 +420,22 @@ export default function Lab() {
         steps={labTourSteps}
         ready={loaded && liveView.areas.length > 0 && !(labTab === 'evidence' && location.hash === '#reliability-lab' && tourNonce === 0)}
         replayNonce={tourNonce}
+        translated={labTab === 'calendar' && effectiveMode === 'guided'}
       />
       <div className="lab__scroll">
+        {effectiveMode === 'expert' && <EnglishOnly />}
         {showFilmBanner && (
-          <aside className="ms__filmbanner" aria-label="Science Film suggestion">
-            <p>New here? The 2-minute Science Film explains the satellite switch first.</p>
-            <Link className="chip" to="/briefing?next=lab" onClick={() => markScienceBriefingSeen()}>▶ Watch</Link>
-            <button type="button" className="chip chip--quiet" onClick={dismissFilmBanner}>Dismiss</button>
+          <aside className="ms__filmbanner" {...text} aria-label={t('Science Film suggestion')}>
+            <p>{t('New here? The 2-minute Science Film explains the satellite switch first.')}</p>
+            <Link className="chip" to="/briefing?next=lab" onClick={() => markScienceBriefingSeen()}>▶ {t('Watch')}</Link>
+            <button type="button" className="chip chip--quiet" onClick={dismissFilmBanner}>{t('Dismiss')}</button>
           </aside>
         )}
         {labTab === 'calendar' && effectiveMode === 'guided' && (
           liveView.areas.length === 0 ? (
-            <section className="lab__empty wb__none" aria-live="polite">
-              <h2>{loaded ? 'No area calendars in this bundle yet' : 'Loading the artifact bundle'}</h2>
-              <p>{loaded ? 'Monthly and weekly calendars appear here once published for an area.' : 'Reading the published artifacts.'}</p>
+            <section className="lab__empty wb__none" aria-live="polite" {...text}>
+              <h2>{t(loaded ? 'No area calendars in this bundle yet' : 'Loading the artifact bundle')}</h2>
+              <p>{t(loaded ? 'Monthly and weekly calendars appear here once published for an area.' : 'Reading the published artifacts.')}</p>
             </section>
           ) : (
             <div className="lab__guidedwrap">

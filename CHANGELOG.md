@@ -45,6 +45,8 @@ written on 2026-12-06 as a separate pilot. It is fixed before that pilot's score
 
 ## Site
 
+- **2026-12-27** · French and Arabic for the guided Research Lab and the guided Fire Cases, with their tours. City and Australia cards,
+  Expert mode, the films and the blind study stay in English and say so. The Lab's side-by-side bars no longer run past their chart.
 - **2026-12-27** · French and Arabic for the menus, the home page, the scroll story, Professor Orez, the glossary and the short version of
   Methods. The language menu is in every site bar and the choice is remembered. English stays the default.
 - **2026-12-27** · Methods opens on a one-minute version. The full text is unchanged below it, folded by part; links and printing open it.

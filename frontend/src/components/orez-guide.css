@@ -375,7 +375,7 @@
   cursor: pointer;
 }
 .orez-link:hover, .orez-link:focus-visible { color: var(--amber); text-decoration-color: currentColor; }
-.orez-link--quiet { color: var(--ivory-dim); margin-left: auto; }
+.orez-link--quiet { color: var(--ivory-dim); margin-inline-start: auto; }
 
 .orez-btn--quiet {
   border-color: rgba(229, 217, 188, 0.2);
@@ -384,7 +384,7 @@
 }
 
 .orez-btn--pause {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 /* Collapsed paused resume bar */
@@ -564,24 +564,23 @@
   height: clamp(190px, 24vh, 250px);
   display: flex;
   align-items: flex-end;
-  gap: 2px;
   padding-top: 4px;
   border-bottom: 1px solid rgba(229, 217, 188, 0.34);
-  border-left: 1px solid rgba(229, 217, 188, 0.25);
+  border-inline-start: 1px solid rgba(229, 217, 188, 0.25);
   background: linear-gradient(to top, rgba(229, 217, 188, 0.04) 1px, transparent 1px);
   background-size: 100% 33%;
 }
 
 .orez-samechart__slot {
   flex: 1;
-  min-width: 2px;
+  min-width: 0;
   height: 100%;
   display: flex;
   align-items: flex-end;
 }
 
 .orez-samechart__bar {
-  width: 100%;
+  width: 72%;
   background: var(--amber);
 }
 
@@ -647,7 +646,7 @@
 }
 
 .orez-card--rail .orez-btn--pause {
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 
 /* Crisp visual delta summary strip for Guided Lab comparisons */
@@ -727,11 +726,11 @@
     font-size: 11.5px;
     max-width: 100%;
     white-space: normal;
-    text-align: left;
+    text-align: start;
   }
 
   .orez-btn--pause {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 
   .orez-labpair,
@@ -866,7 +865,7 @@
 .orez-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; list-style: none; margin: 0; padding: 0; }
 .orez-steps__item > span, .orez-steps__item > button {
   display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 10px;
-  font: 500 13.5px/1.25 var(--sans); text-align: left; color: var(--ivory-dim);
+  font: 500 13.5px/1.25 var(--sans); text-align: start; color: var(--ivory-dim);
   background: rgba(8, 11, 13, 0.6); border: 1px solid rgba(229, 217, 188, 0.16); border-bottom-width: 3px;
 }
 .orez-steps__item > button { cursor: pointer; color: var(--ivory); }
